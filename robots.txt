@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin
 Disallow: /admin.html
 
-Sitemap: https://ar-abi-traders-store.vercel.app/sitemap.xml
+Sitemap: https://arabitraders.in/sitemap.xml

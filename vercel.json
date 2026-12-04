@@ -26,6 +26,18 @@
   ],
   "redirects": [
     {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "ar-abi-traders-store.vercel.app" }],
+      "destination": "https://arabitraders.in/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "www.arabitraders.in" }],
+      "destination": "https://arabitraders.in/:path*",
+      "permanent": true
+    },
+    {
       "source": "/rice",
       "destination": "/category/rice-atta/",
       "permanent": true

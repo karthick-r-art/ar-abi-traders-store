@@ -25,11 +25,12 @@ const path = require("path");
 const vm = require("vm");
 
 const SITE = {
-  url: process.env.SITE_URL || "https://ar-abi-traders-store.vercel.app/",   // ← e.g. "https://arabitraders.in/" once the domain is connected
+  url: process.env.SITE_URL || "https://arabitraders.in/",
   name: "A.R. Abi Traders",
   nameTa: "ஏ.ஆர். அபி டிரேடர்ஸ்",                    // one Tamil spelling, used everywhere
   phone: "+919566561558", phoneShow: "+91 95665 61558",
   phone2: "+916381958057", phone2Show: "+91 63819 58057",
+  phone3: "+919486581558", phone3Show: "+91 94865 81558",   // the number on the Google Business Profile
   wa: "919566561558",
   street: "No.54/41C, Angalamman Koil Street, Manjakuppam",
   locality: "Cuddalore", region: "Tamil Nadu", postal: "607001",
@@ -217,6 +218,7 @@ function storeLd() {
     image: [abs("assets/img/logo.png"), abs("assets/img/hero-bg.jpg")].filter(u => fs.existsSync(path.join(ROOTDIR, u.slice(SITE.url.length)))),
     logo: abs("assets/img/logo.png"),
     url: SITE.url, telephone: SITE.phone, priceRange: "₹",
+    contactPoint: [SITE.phone, SITE.phone2, SITE.phone3].map(t => ({ "@type": "ContactPoint", telephone: t, contactType: "customer service", areaServed: "IN", availableLanguage: ["Tamil", "English"] })),
     address: { "@type": "PostalAddress", streetAddress: SITE.street, addressLocality: SITE.locality, addressRegion: SITE.region, postalCode: SITE.postal, addressCountry: "IN" },
     hasMap: SITE.mapsUrl,
     areaServed: [{ "@type": "City", name: "Cuddalore" }, ...AREAS.map(a => ({ "@type": "Place", name: `${a.name}, Cuddalore District` }))],
@@ -401,7 +403,7 @@ ${WHOLESALE.ranges.map(r => `        <div class="ws-range"><b>${esc(r.cat)}</b><
       <label>Products &amp; quantities *<textarea name="items" rows="4" required placeholder="e.g. Ponni rice 25kg × 10 bags, Sunflower oil 15L × 4 tins"></textarea></label>
       <p class="ws-err">Please fill your name, a 10-digit mobile number and the products you need.</p>
       <button class="btn btn-gold btn-block" type="submit">Send enquiry on WhatsApp</button>
-      <p class="ws-or">or call <a href="tel:${SITE.phone}">${SITE.phoneShow}</a> · <a href="tel:${SITE.phone2}">${SITE.phone2Show}</a><br>${esc(SITE.hoursText)}</p>
+      <p class="ws-or">or call <a href="tel:${SITE.phone}">${SITE.phoneShow}</a> · <a href="tel:${SITE.phone2}">${SITE.phone2Show}</a> · <a href="tel:${SITE.phone3}">${SITE.phone3Show}</a><br>${esc(SITE.hoursText)}</p>
     </form>
   </div>
 
