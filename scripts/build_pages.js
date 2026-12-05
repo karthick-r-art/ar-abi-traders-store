@@ -34,7 +34,7 @@ const SITE = {
   wa: "919566561558",
   street: "No.54/41C, Angalamman Koil Street, Manjakuppam",
   locality: "Cuddalore", region: "Tamil Nadu", postal: "607001",
-  geo: null,   // ← { lat: 11.xxxxx, lng: 79.xxxxx } — copy from the shop's Google Maps pin
+  geo: { lat: 11.763571, lng: 79.762468 },   // from the shop's Google Maps pin
   mapsUrl: "https://www.google.com/maps/search/?api=1&query=A.R.+Abi+Traders+Angalamman+Koil+Street+Manjakuppam+Cuddalore",
   hours: [   // keep identical to the Google Business Profile
     { days: ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"], opens: "09:00", closes: "22:00" },
