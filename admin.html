@@ -1789,11 +1789,17 @@ function initAuthGate(){
     const email=$("#lg-email").value.trim(), pass=$("#lg-pass").value;
     const err=$("#lg-err"); err.style.display="none";
     if(!email||!pass){ err.textContent="Enter your email and password."; err.style.display="block"; return; }
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ err.textContent="This email address is not correct. It should look like name@gmail.com, with only one @."; err.style.display="block"; $("#lg-email").focus(); return; }
     $("#lg-go").disabled=true; $("#lg-go").textContent="Signing in…";
     try{ await signInWithEmailAndPassword(auth,email,pass); }
     catch(e){
       console.error("[A.R. Abi] login failed:", e.code, e.message);
-      err.textContent=`Login failed — check your email and password. (${e.code||"unknown error"})`;
+      const c=e.code||"unknown error";
+      err.textContent=c==="auth/network-request-failed"?"Couldn't reach the login server. Your password was not checked. Check your internet, turn off any VPN, or try mobile data."
+        :c==="auth/too-many-requests"?"Too many wrong tries. Please wait a few minutes, or use Forgot password."
+        :c==="auth/user-disabled"?"This login has been turned off in Firebase."
+        :/invalid-credential|wrong-password|user-not-found|invalid-email|invalid-login/.test(c)?"Wrong email or password. Please check both, or use Forgot password."
+        :`Login failed. Please try again. (${c})`;
       err.style.display="block";
     }
     finally{ $("#lg-go").disabled=false; $("#lg-go").textContent="Log in"; }
