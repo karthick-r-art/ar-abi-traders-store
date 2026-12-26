@@ -636,7 +636,7 @@ body.store{
   .mini-cart{display:flex;align-items:center;justify-content:space-between;gap:12px;position:fixed;left:10px;right:10px;bottom:calc(66px + env(safe-area-inset-bottom,0px));z-index:54;
     background:var(--green);color:#fff;border-radius:13px;padding:10px 16px;text-align:left;box-shadow:0 10px 28px rgba(14,90,60,.38);animation:miniUp .3s var(--ease)}
   .mc-l b{display:block;font-size:14.5px}.mc-l small{font-size:12px;color:#D5E6DB}.mc-r{font-weight:700;font-size:14px;white-space:nowrap}
-  body.has-mini .wa-float{bottom:138px}body.has-mini:not(.ovl) .toast{bottom:138px}body.has-mini .copy-in{padding-bottom:150px}
+  body.has-mini .wa-float{bottom:138px}body.has-mini:not(.ovl) .toast{bottom:182px}body.has-mini .copy-in{padding-bottom:150px}
   body.store.ovl .mini-cart,body.store:has(#view-checkout.active) .mini-cart{display:none}
   .hx-photo{aspect-ratio:16/10}
 }
@@ -651,3 +651,48 @@ body.store{
 .card .thumb .pimg,.pd-img .pimg,.rel-im .pimg,.sg-im .pimg,.cim .pimg,.sgst-im .pimg{position:absolute!important;inset:0!important;margin:0;width:100%!important;height:100%!important;object-fit:contain}
 .pd-img .pimg{padding:7% 7% 9%}
 .card .thumb .badge,.pd-img .badge,.pd-ref{z-index:2}
+
+/* ---------- delivery auto ---------- */
+.auto{display:block;width:100%;height:auto;overflow:visible}
+.auto .aw{transform-box:fill-box;transform-origin:center}
+.auto .abeam,.auto .apuff{opacity:0}.auto .apuff circle{fill:#9aa5a0}
+@keyframes awSpin{to{transform:rotate(360deg)}}
+@keyframes aBounce{0%,100%{transform:none}30%{transform:translateY(-1.6px)}65%{transform:translateY(.8px) rotate(.25deg)}}
+@keyframes aPuff{0%{opacity:.55;transform:none}100%{opacity:0;transform:translate(-24px,-10px)}}
+@keyframes aHop{0%,100%{transform:none}35%{transform:translateY(-9px) rotate(-3deg)}70%{transform:translateY(-2px)}}
+.abar{display:block;position:relative;height:7px;border-radius:99px;background:var(--line);margin:40px 26px 4px 0;--w:70px}
+.abar .ab-fill{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,var(--green-300),var(--green));width:calc(var(--w)*.5 + (100% - var(--w)*.5)*var(--p));transition:width 1.2s cubic-bezier(.35,.1,.25,1)}
+.abar .ab-auto{position:absolute;bottom:3px;width:var(--w);left:calc((100% - var(--w))*var(--p));transition:left 1.2s cubic-bezier(.35,.1,.25,1)}
+.abar .ab-home{position:absolute;right:-26px;bottom:-4px;width:22px;height:22px;fill:var(--line);transition:fill .4s 1s}
+.abar.full .ab-home{fill:var(--gold)}
+.abar.run .aw{animation:awSpin .38s linear infinite}.abar.run.back .aw{animation-direction:reverse}
+.abar.run .abody{animation:aBounce .3s linear infinite}.abar.run:not(.back) .apuff{animation:aPuff .5s linear infinite}
+.abar.full:not(.run) .ab-auto{animation:aHop .55s ease-out 2}
+.mini-cart .abar{position:absolute;left:16px;right:84px;top:0;height:0;margin:0;background:none;--w:62px;pointer-events:none}
+.mini-cart .ab-fill,.mini-cart .ab-home{display:none}.mini-cart .ab-auto{bottom:-2px}
+.ascene{--sc-a:#CFEAF2;--sc-b:#FBF1D9;--sc-hill:#BFDDC4;--sc-leaf:#3F8F55;--sc-win:#7FA6B0;position:relative;height:190px;border-radius:18px;overflow:hidden;background:linear-gradient(var(--sc-a),var(--sc-b) 78%);margin:0 0 18px;contain:content;text-align:left}
+[data-theme="dark"] .ascene{--sc-a:#10233A;--sc-b:#2A3B4A;--sc-hill:#1D3A35;--sc-leaf:#2B6645;--sc-win:#FFD86B}
+.sc-sun{position:absolute;right:15%;top:20px;width:38px;height:38px;border-radius:50%;background:#FFD35A}
+[data-theme="dark"] .sc-sun{background:#F2EFDC;width:28px;height:28px}
+.sc-far{position:absolute;left:0;right:0;bottom:46px;height:112px;overflow:hidden}.sc-far>div{display:flex;width:1200px;height:100%}.sc-far svg{width:600px;height:100%;flex:none}
+.sc-road{position:absolute;left:0;right:0;bottom:0;height:47px;background:#4A5054;border-top:5px solid #B9A886;overflow:hidden}
+.sc-road i{position:absolute;left:0;top:20px;width:calc(100% + 80px);height:4px;background:repeating-linear-gradient(90deg,#F4E9C8 0 42px,transparent 42px 80px)}
+.sc-auto{position:absolute;bottom:15px;width:172px;left:calc(50% - 86px)}
+.sc-shop{position:absolute;left:10px;bottom:46px;width:150px}.sc-home{position:absolute;right:12px;bottom:46px;width:118px}
+.is-load .sc-auto{left:min(calc(100% - 184px),190px)}.is-home .sc-auto{left:max(8px,calc(100% - 316px))}
+@keyframes scIn{from{transform:translateX(-460px)}to{transform:none}}
+@keyframes scFar{to{transform:translateX(-600px)}}@keyframes scRoad{to{transform:translateX(-80px)}}
+@keyframes scSway{0%,100%{transform:translateX(-9px)}50%{transform:translateX(11px)}}
+.is-load .sc-auto,.is-home .sc-auto{animation:scIn 2.1s cubic-bezier(.16,.7,.3,1) both}
+.is-load .aw,.is-home .aw{animation:awSpin .5s linear 4}.is-load .abody,.is-home .abody{animation:aBounce .32s linear 6}
+.is-go .sc-far>div{animation:scFar 16s linear infinite}.is-go .sc-road i{animation:scRoad .42s linear infinite}
+.is-go .aw{animation:awSpin .45s linear infinite}.is-go .abody{animation:aBounce .34s linear infinite}.is-go .apuff{animation:aPuff .6s linear infinite}.is-go .sc-auto{animation:scSway 4.5s ease-in-out infinite}
+[data-theme="dark"] .auto .abeam{opacity:.8}
+.sc-box{position:absolute;left:92px;bottom:52px;width:20px;height:17px;border-radius:3px;background:linear-gradient(#DDA766 28%,#C58B4A 28%);opacity:0;animation:scLoad 1s ease-in-out 2.2s 3 both}.sc-box.b2{animation-delay:2.7s}
+@keyframes scLoad{0%{opacity:0;transform:none}15%{opacity:1}50%{transform:translate(70px,-52px) rotate(14deg)}88%{opacity:1}100%{opacity:0;transform:translate(136px,-22px) rotate(4deg)}}
+.sc-pop{position:absolute;right:66px;bottom:120px;width:9px;height:9px;border-radius:2px;background:var(--gold);opacity:0;animation:scPop 1.1s ease-out 2s both;--x:0px;--y:-46px}
+.p1{--x:-58px;--y:-20px}.p2{--x:-30px;--y:-46px;background:#C62F22}.p3{background:#2E8B57}.p4{--x:28px;--y:-42px;background:#3E7CB1}.p5{--x:50px;--y:-14px;background:#F07A1A}
+@keyframes scPop{0%{opacity:0;transform:scale(.3)}20%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(200deg)}}
+#coAuto .ascene{height:132px}#coAuto .sc-auto{width:128px;left:calc(50% - 64px)}#coAuto .sc-far{height:84px;bottom:40px}#coAuto .sc-road{height:41px}#coAuto .sc-road i{top:16px}#coAuto .sc-sun{top:12px;width:28px;height:28px}
+.ascene+.tick{display:none}
+@media(prefers-reduced-motion:reduce){.ascene *,.abar *{animation:none!important;transition:none!important}}

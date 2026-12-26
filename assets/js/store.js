@@ -447,18 +447,17 @@ function syncControls(id){
 function renderCart(){
   const arr=cartArr(), box=$("#ditems"), prog=$("#dprog");
   if(!arr.length){
-    prog.innerHTML=""; prog.className="dprog";
+    autoPct={}; prog.innerHTML=""; prog.className="dprog";
     box.innerHTML=`<div class="empty"><div class="big">${window.icon('basket')}</div><h3>${t('emptyCart')}</h3>
     <p>${t('emptyCartSub')}</p><button class="btn btn-primary" data-close-cart style="margin-top:16px">${t('startShop')}</button></div>`;
     $("#dfoot").style.display="none"; $("#clearCartBtn").style.display="none"; wireDynamic(); return; }
   $("#dfoot").style.display="block";
   $("#clearCartBtn").style.display="flex";
   const s=subtotal(), d=deliveryFee();
-  if(s>=SHOP.freeOver){ prog.className="dprog done"; prog.innerHTML=`✓ ${t('freeDelivDone')}`; }
-  else{
-    prog.className="dprog";
-    prog.innerHTML=`${tpl('freeDelivHint',{x:money(round2(SHOP.freeOver-s))})}<div class="bar-o"><div class="bar-i" style="width:${Math.min(100,Math.round(s/SHOP.freeOver*100))}%"></div></div>`;
-  }
+  { const keep=prog.querySelector(".abar"), full=s>=SHOP.freeOver;
+    prog.className="dprog"+(full?" done":""); prog.innerHTML=`<span class="dp-t">${full?"✓ "+t('freeDelivDone'):tpl('freeDelivHint',{x:money(round2(SHOP.freeOver-s))})}</span>`;
+    if(keep) prog.appendChild(keep);
+    if($("#drawer").classList.contains("show")||keep) autoBar(prog,"drawer"); }
   const inCart=new Set(arr.map(x=>String(x.p.id)));
   const cats=new Set(arr.map(x=>x.p.cat));
   const sugg=P.filter(p=>inStock(p)&&!inCart.has(String(p.id))&&cats.has(p.cat)).sort(popSort).slice(0,8);
@@ -483,6 +482,7 @@ function renderCart(){
   wireDynamic();
 }
 function openCart(){ closeMega(); $("#scrim").classList.add("show"); const d=$("#drawer"); d.classList.add("show"); d.setAttribute("aria-hidden","false");
+  $("#dprog").innerHTML=""; autoPct.drawer=0;   // the auto sets off from the shop each time the cart opens
   renderCart(); document.body.style.overflow="hidden"; document.body.classList.add("ovl"); }
 function closeCart(){ $("#scrim").classList.remove("show"); const d=$("#drawer"); d.classList.remove("show"); d.setAttribute("aria-hidden","true");
   if(!$("#modal").classList.contains("show")){ document.body.style.overflow=""; document.body.classList.remove("ovl"); } }
@@ -581,6 +581,7 @@ function renderCheckout(){
   renderCheckoutBody();
   const me=store.get("me",null);
   if(me) [["#f-name","name"],["#f-mobile","mobile"],["#f-address","address"]].forEach(([id,k])=>{ const e=$(id); if(e && !e.value && me[k]) e.value=me[k]; });
+  { const h=$("#coSummary"); if(h && !$("#coAuto")) h.insertAdjacentHTML("beforebegin",`<div id="coAuto">${autoScene("go")}</div>`); }
   show("checkout");
 }
 
@@ -644,7 +645,7 @@ function trackerHTML(o){
   }
   const idx=Math.max(0,STATUS_ORDER.indexOf(o.status||"received"));
   const live = window.ARFire && window.ARFire.ready;
-  return `<div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+  return autoScene(SCENE_OF[o.status]||"load")+`<div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
     <h2 style="font-size:24px">${t('st_'+(o.status||"received"))}</h2>
     <p style="color:var(--muted);font-size:12.5px;margin-top:4px">
       ${live?`<span style="color:var(--ok)">●</span> ${t('liveNote')}`:t('offlineNote')}</p>
@@ -673,14 +674,14 @@ function renderConfirm(o){
     </div>
     <p class="tk-note" style="text-align:center;margin-top:14px">${t('saveNumHint')}</p>
   </div>`;
-  $("#confirm #trackBody").innerHTML=trackerHTML(o);
+  paintTracker($("#confirm #trackBody"),o);
   show("confirm"); wireDynamic();
   if(window.ARFire && window.ARFire.ready){
     const {db,doc,onSnapshot}=window.ARFire;
     S.unsub=onSnapshot(doc(db,"orders",o.num),snap=>{
       if(!snap.exists()) return;
       const fresh=snap.data(); S.order={...S.order,...fresh};
-      const body=$("#confirm #trackBody"); if(body) body.innerHTML=trackerHTML(S.order);
+      paintTracker($("#confirm #trackBody"),S.order);
     },err=>console.warn("[A.R. Abi] tracker listener error:",err));
   }
 }
@@ -748,13 +749,13 @@ async function doTrackLookup(){
     $("#tk-result").innerHTML=`<div class="track" style="padding-top:4px">
       <p style="color:var(--muted);font-size:13px">${t('orderNum')} <b style="color:var(--green)">#${found.num}</b></p>
       <div class="tk-body"></div></div>`;
-    $("#tk-result .tk-body").innerHTML=trackerHTML(found);
+    paintTracker($("#tk-result .tk-body"),found);
     { const list=store.get("orders",[]); const i=list.findIndex(o=>o.num===found.num); if(i>=0 && found.status){ list[i].status=found.status; store.set("orders",list); refreshTrackDot(); } }
     if(window.ARFire && window.ARFire.ready){
       const {db,doc,onSnapshot}=window.ARFire;
       S.unsub=onSnapshot(doc(db,"orders",num),snap=>{
         if(!snap.exists()) return;
-        const fresh=snap.data(); const body=$("#tk-result .tk-body"); if(body) body.innerHTML=trackerHTML(fresh);
+        paintTracker($("#tk-result .tk-body"),snap.data());
       },err=>console.warn("[A.R. Abi] tracker listener error:",err));
     }
   }finally{
@@ -914,10 +915,85 @@ function renderBelt(){
   const half=Math.ceil(list.length/2);
   el.innerHTML=row(list.slice(0,half),"")+row(list.slice(half),"rev"); wireDynamic();
 }
+/* ============================================================ DELIVERY AUTO (original drawing) */
+const AUTO_DEFS=`<svg id="autoDefs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="agY" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFDB4D"/><stop offset=".45" stop-color="#F8BE12"/><stop offset="1" stop-color="#D08A00"/></linearGradient>
+<linearGradient id="agN" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E9A806"/><stop offset=".55" stop-color="#FFD640"/><stop offset="1" stop-color="#E09A00"/></linearGradient>
+<linearGradient id="agK" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A4E50"/><stop offset=".35" stop-color="#26292B"/><stop offset="1" stop-color="#131516"/></linearGradient>
+<linearGradient id="agG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EAF7FB" stop-opacity=".95"/><stop offset=".5" stop-color="#A9D3E0" stop-opacity=".65"/><stop offset="1" stop-color="#DDF1F6" stop-opacity=".85"/></linearGradient>
+<linearGradient id="agI" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#23211E"/><stop offset="1" stop-color="#4B4238"/></linearGradient>
+<radialGradient id="agR"><stop offset="0" stop-color="#F4F6F6"/><stop offset=".7" stop-color="#AEB6B8"/><stop offset="1" stop-color="#7B8486"/></radialGradient>
+<linearGradient id="agB" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFF2B0" stop-opacity=".85"/><stop offset="1" stop-color="#FFF2B0" stop-opacity="0"/></linearGradient></defs></svg>`;
+const autoWheel=(x,y,r)=>`<g class="aw"><circle cx="${x}" cy="${y}" r="${r}" fill="#17191A"/><circle cx="${x}" cy="${y}" r="${r-2.5}" fill="none" stroke="#33383A" stroke-width="2" stroke-dasharray="3 2.6"/><circle cx="${x}" cy="${y}" r="${r*.56}" fill="url(#agR)"/>${[0,60,120,180,240,300].map(a=>`<circle cx="${x+Math.cos(a*Math.PI/180)*r*.36}" cy="${y+Math.sin(a*Math.PI/180)*r*.36}" r="${r*.09}" fill="#3C4345"/>`).join("")}<circle cx="${x}" cy="${y}" r="${r*.17}" fill="#565F61"/></g>`;
+function autoSVG(){ return `<svg class="auto" viewBox="0 0 300 192" aria-hidden="true">
+<ellipse cx="148" cy="184" rx="122" ry="6" fill="#000" opacity=".2"/>
+<path class="abeam" d="M262 112 L300 96 L300 150 Z" fill="url(#agB)"/>
+<g class="apuff"><circle cx="14" cy="164" r="5"/><circle cx="6" cy="160" r="7"/><circle cx="-4" cy="155" r="9"/></g>
+<g class="abody">
+ <path d="M34 40 H216 L230 98 L224 146 H30 Z" fill="url(#agI)"/>
+ <path d="M44 74 q0-8 8-8 h6 q6 0 6 8 v44 H44z" fill="#7A2320"/><path d="M48 70 h10" stroke="#A33B35" stroke-width="2"/>
+ <g><path d="M70 118 c-5-20-3-34 4-40 l-3-7 h22 l-3 7 c8 7 10 22 5 40z" fill="#E9DDC0"/><path d="M73 78 h17" stroke="#A98E58" stroke-width="2.4"/><path d="M76 92c5 4 9 4 14 0" stroke="#C9B88D" stroke-width="1.6" fill="none"/>
+  <path d="M100 118 V80 q0-5 3-8 v-9 h9 v9 q3 3 3 8 v38z" fill="#F6B51E"/><rect x="102.500" y="58" width="10" height="7" rx="1.500" fill="#C62F22"/><rect x="100" y="90" width="15" height="14" fill="#fff"/><circle cx="107.500" cy="97" r="4" fill="#0E5A3C"/>
+  <path d="M121 84c-6-10-1-18 4-20 0 6 1 9 3 12 0-9 4-15 10-17-1 8-2 12-4 16 4-5 8-6 11-5-2 7-6 12-11 15z" fill="#4C9A3B"/><path d="M124 82c1-6 1-9 1-12M131 82c1-8 2-12 4-17" stroke="#2F6E27" stroke-width="1.500" fill="none"/>
+  <path d="M117 84h28l-3 36h-22z" fill="#C58B4A"/><path d="M117 84h28l-.8 7h-26.400z" fill="#DDA766"/><path d="M124 100h14" stroke="#8F5F2A" stroke-width="2"/></g>
+ <g><path d="M160 146 q-4-20 2-42 q4-13 17-13 q12 0 14 13 l4 26 h18 v14z" fill="#A98A56"/><path d="M196 130 h20 l2 16 h-12z" fill="#5C4A33"/><path d="M181 101 l17 12 17-9" stroke="#B99762" stroke-width="9.500" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="216" cy="103" r="4.600" fill="#9A623C"/>
+  <path d="M174 82h11v12h-11z" fill="#8A5533"/><path d="M168 68c0-11 7-16 14-16 8 0 13 6 13 15l3 6-3 1c0 8-3 12-10 12-10 0-17-7-17-18z" fill="#A66B42"/><path d="M166 72c-3-15 5-24 17-24 8 0 13 4 14 11-6-1-11 0-15 2-1 5-3 8-6 8 0 4-1 6-3 8-4-1-6-3-7-5z" fill="#1C1714"/><circle cx="190.500" cy="67" r="1.500" fill="#1C1714"/><path d="M186 74.500c3 2.500 5.500 2 8-.5l-1 3c-2 1.600-5 1.300-7-2.500z" fill="#fff"/><path d="M188 72.500c2 1.200 4 1 6.500-.2" stroke="#1C1714" stroke-width="1.700" fill="none" stroke-linecap="round"/><circle cx="177" cy="70" r="2.600" fill="#8A5533"/></g>
+ <path d="M219 102 l8 34" stroke="#2A2D2E" stroke-width="4"/><path d="M212 101 h12" stroke="#17191A" stroke-width="4.500" stroke-linecap="round"/>
+ <path d="M150 42 V136" stroke="#1B1D1E" stroke-width="5"/>
+ <path d="M18 104 H148 Q152 104 152 109 V134 H212 Q216 134 218 138 L222 152 H150 L108 152 A30 30 0 0 0 48 152 H30 Q20 152 19 140 Z" fill="url(#agY)"/>
+ <path d="M18.500 122 H152 V129 H18.700z" fill="#0E6B45"/><path d="M18 104 H148" stroke="#FFEFA8" stroke-width="2"/><path d="M152 134 H213" stroke="#8D6200" stroke-width="2.500"/>
+ <path d="M44 154 A34 34 0 0 1 112 154" fill="none" stroke="#A56F00" stroke-width="3.500"/>
+ <rect x="112" y="107.500" width="34" height="12" rx="2.500" fill="#fff"/><text x="129" y="117" text-anchor="middle" font-family="Bricolage Grotesque,Arial,sans-serif" font-weight="800" font-size="9.200" fill="#0E5A3C" textLength="28" lengthAdjust="spacingAndGlyphs">AR ABI</text>
+ <path d="M16 106 C12 74 18 40 34 27 Q40 21 54 20 L196 19 Q212 19 219 30 L224 42 L150 42 L62 43 Q52 44 52 56 L50 104 Z" fill="url(#agK)"/>
+ <path d="M34 34 Q42 27 56 26 L196 25 Q206 25 212 31" stroke="#7C8385" stroke-width="2" fill="none" opacity=".75"/><path d="M62 21v21M106 20v22M150 20v22" stroke="#0B0C0D" stroke-width="1.600"/><path d="M52 47 q2-4 9-4 H222" stroke="#F8BE12" stroke-width="2.600" fill="none"/>
+ <rect x="24" y="60" width="17" height="24" rx="5" fill="#8FA9B0" opacity=".55"/>
+ <path d="M215 40 L224 40 L245 96 L232 98 Z" fill="url(#agG)" stroke="#1B1D1E" stroke-width="3.200" stroke-linejoin="round"/><path d="M222 48 l12 34" stroke="#fff" stroke-width="2.500" opacity=".8"/><path d="M243 92 L227 66" stroke="#22262799" stroke-width="1.800"/>
+ <path d="M228 97 Q246 91 254 103 Q264 119 260 138 Q258 146 250 144 Q244 134 232 134 Q222 135 217 146 Q220 118 228 97 Z" fill="url(#agN)"/><path d="M231 100 Q246 95 252 106" stroke="#FFF0A8" stroke-width="2.200" fill="none"/><path d="M222 124 Q242 119 261 125 L260.500 131 Q241 125 220.500 130z" fill="#0E6B45"/>
+ <circle cx="256" cy="112" r="8" fill="#6E787A"/><circle cx="257.500" cy="112" r="6" fill="#FFF7D0"/><circle cx="259" cy="110" r="2" fill="#fff"/><rect x="243" y="101.500" width="6" height="4" rx="2" fill="#F07A1A"/>
+ <path d="M236 88 l9-7" stroke="#1B1D1E" stroke-width="2.200"/><rect x="243" y="73" width="6" height="11" rx="2.500" fill="#1B1D1E"/>
+ <rect x="15" y="110" width="5" height="10" rx="2" fill="#D6281C"/><path d="M14 146h16" stroke="#1B1D1E" stroke-width="5" stroke-linecap="round"/>
+</g>
+${autoWheel(78,160,22)}${autoWheel(238,161,20)}
+<path d="M214 150 Q218 134 236 134 Q254 134 262 150 L256 151 Q250 141 237 141 Q224 141 220 152 Z" fill="#E3A206" stroke="#A56F00" stroke-width="1"/>
+</svg>`; }
+const SCENERY=`<svg viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 92 Q70 66 150 84 T320 78 T470 84 T600 92 V120 H0z" fill="var(--sc-hill)"/>
+${[[40,58,1],[205,50,1.15],[372,60,.95],[540,54,1.08]].map(([x,y,k])=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 60 Q5 30 2 2" stroke="#8A6B45" stroke-width="4.500" fill="none"/><path d="M2 2Q-14-14-27-3Q-13-6 2 2Q-20 0-24 15Q-12 4 2 2Q18-15 30-4Q16-6 2 2Q22 1 27 16Q14 5 2 2Q-2-15-9-20Q4-17 2 2" fill="var(--sc-leaf)"/><circle cx="-1" cy="6" r="3" fill="#9A7A35"/><circle cx="5" cy="6" r="3" fill="#9A7A35"/></g>`).join("")}
+${[[88,"#E8C7A0","#B5573B"],[262,"#CFE0D2","#3F7D62"],[430,"#F0D9A8","#A8492F"]].map(([x,a,b])=>`<g transform="translate(${x} 66)"><path d="M0 14h66v40H0z" fill="${a}"/><path d="M-6 16 L8 0h50l14 16z" fill="${b}"/><path d="M27 28h13v26H27z" fill="#6B4A33"/><path d="M8 26h12v12H8zM48 26h11v12H48z" fill="var(--sc-win)"/></g>`).join("")}</svg>`;
+const SC_SHOP=`<svg class="sc-shop" viewBox="0 0 150 120" aria-hidden="true"><path d="M6 22h138v98H6z" fill="#F4E8D0"/><path d="M2 4h146v24H2z" fill="#0E5A3C"/><text x="75" y="20.500" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="700" font-size="13" fill="#FFD86B" textLength="128" lengthAdjust="spacingAndGlyphs">A.R. ABI TRADERS</text>
+${[0,1,2,3,4,5,6].map(i=>`<path d="M${4+i*20.300} 28h20.300v11q0 7-10.150 7t-10.150-7z" fill="${i%2?"#fff":"#E3A11B"}"/>`).join("")}
+<path d="M14 52h122v68H14z" fill="#3A3029"/><path d="M14 74h122M14 96h122" stroke="#8A6B45" stroke-width="3"/>${[20,34,48,62,76,90,104,118].map((x,i)=>`<path d="M${x} ${58}h10v14.500h-10z" fill="${["#C62F22","#F6B51E","#2E8B57","#3E7CB1"][i%4]}"/><path d="M${x+1} 82h9v12.500h-9z" fill="${["#E9DDC0","#4C9A3B","#F07A1A","#8E4A9E"][i%4]}"/>`).join("")}<path d="M18 104h30v16H18zM54 104h30v16H54z" fill="#C58B4A"/></svg>`;
+const SC_HOME=`<svg class="sc-home" viewBox="0 0 120 110" aria-hidden="true"><path d="M12 44h96v66H12z" fill="#F7DDB0"/><path d="M2 48 L26 14h68l24 34z" fill="#B5503A"/><path d="M10 38h100M18 28h84" stroke="#8F3B29" stroke-width="2"/><path d="M50 62h24v48H50z" fill="#7A4A2B"/><circle cx="69" cy="88" r="2" fill="#FFD86B"/><path d="M20 60h20v20H20zM84 60h16v20H84z" fill="#FFE9A6" stroke="#8A5B34" stroke-width="2.500"/><path d="M48 60q14 10 28 0" stroke="#4C9A3B" stroke-width="4" fill="none"/></svg>`;
+/* mode: load = waiting at the shop · go = on the road · home = reached the house */
+function autoScene(mode){
+  return `<div class="ascene is-${mode}" aria-hidden="true"><i class="sc-sun"></i><div class="sc-far"><div>${SCENERY}${SCENERY}</div></div>
+    ${mode==="load"?SC_SHOP:mode==="home"?SC_HOME:""}<div class="sc-road"><i></i></div><div class="sc-auto">${autoSVG()}</div>
+    ${mode==="load"?'<b class="sc-box b1"></b><b class="sc-box b2"></b>':mode==="home"?'<b class="sc-pop p1"></b><b class="sc-pop p2"></b><b class="sc-pop p3"></b><b class="sc-pop p4"></b><b class="sc-pop p5"></b>':""}</div>`;
+}
+const SCENE_OF={received:"load",confirmed:"load",preparing:"load",out:"go",delivered:"home"};
+/* the auto drives along the free-delivery bar: shop → home */
+let autoPct={};
+function autoBar(host,key){
+  if(!host) return;
+  const s=subtotal(), pct=Math.min(1,s/SHOP.freeOver), from=autoPct[key]||0; autoPct[key]=pct;
+  let bar=host.querySelector(".abar");
+  if(!bar){ bar=document.createElement("span"); bar.className="abar"; bar.setAttribute("aria-hidden","true");
+    bar.innerHTML=`<i class="ab-fill"></i><span class="ab-auto">${autoSVG()}</span><svg class="ab-home" viewBox="0 0 24 24"><path d="M12 3 2 12h3v9h5v-6h4v6h5v-9h3z"/></svg>`;
+    host.appendChild(bar); bar.style.setProperty("--p",from); void bar.offsetWidth; }
+  bar.style.setProperty("--p",pct); bar.classList.toggle("full",pct>=1);
+  if(pct!==from){ bar.classList.toggle("back",pct<from); bar.classList.add("run"); clearTimeout(bar._t); bar._t=setTimeout(()=>bar.classList.remove("run","back"),1300); }
+}
+/* redraw the tracker only when something the customer can see has changed, so the auto never restarts mid-drive */
+function paintTracker(body,o){
+  if(!body) return; const key=[o.status,o.cancelReason,S.lang,!!(window.ARFire&&window.ARFire.ready)].join("|");
+  if(body.dataset.key===key && body.firstChild) return; body.dataset.key=key; body.innerHTML=trackerHTML(o);
+  const list=store.get("orders",[]), i=list.findIndex(x=>x&&x.num===o.num); if(i>=0 && o.status && list[i].status!==o.status){ list[i].status=o.status; store.set("orders",list); refreshTrackDot(); }
+}
+
 function renderMiniCart(n){
-  const m=$("#miniCart"); if(!m) return; m.hidden=!n; document.body.classList.toggle("has-mini",!!n); if(!n) return;
-  const s=subtotal();
+  const m=$("#miniCart"); if(!m) return; m.hidden=!n; document.body.classList.toggle("has-mini",!!n); if(!n){ m.innerHTML=""; return; }
+  const s=subtotal(), keep=m.querySelector(".abar");
   m.innerHTML=`<span class="mc-l"><b>${n} ${n===1?t('item'):t('items')} · ${money(round2(s))}</b><small>${s>=SHOP.freeOver?t('freeDelivDone'):tpl('freeDelivHint',{x:money(round2(SHOP.freeOver-s))})}</small></span><span class="mc-r">${t('viewCart')} →</span>`;
+  if(keep) m.appendChild(keep); autoBar(m,"mini");
 }
 /* the picked product flies into the basket */
 function flyToCart(id){
@@ -992,6 +1068,7 @@ function initReveal(){
   els.forEach(e=>io.observe(e));
 }
 function init(){
+  document.body.insertAdjacentHTML("afterbegin",AUTO_DEFS);
   // restore state
   S.cart=store.get("cart",{}); S.lang=store.get("lang","en"); S.theme=store.get("theme","light");
   // drop cart entries for products that no longer exist (keeps the badge/total honest)
