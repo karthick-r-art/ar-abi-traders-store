@@ -732,6 +732,7 @@
               <option value="in">In stock</option>
               <option value="low">Low stock</option>
               <option value="out">Out of stock</option>
+              <option value="nophoto">Needs a photo</option>
             </select>
             <select class="st-sel" id="pAvail">
               <option value="">All availability</option>
@@ -979,6 +980,12 @@
             <div class="chart-body" id="reportsPaymentSplit"><div class="chart-empty"><div class="spinner"></div></div></div>
           </div>
 
+          <div class="section-label">Marketing</div>
+          <div class="panel chart-panel">
+            <div class="ph"><div><h3>Where Orders Came From</h3></div></div>
+            <div class="chart-body" id="reportsSources"><div class="chart-empty"><div class="spinner"></div></div></div>
+          </div>
+
           <div class="section-label">Inventory Performance</div>
           <div class="order-summary-strip" id="inventoryPerfStrip"></div>
           <div class="panel chart-panel">
@@ -1077,6 +1084,8 @@
 <script src="assets/js/icons.js"></script>
 <script src="assets/js/art.js"></script>
 <script src="assets/js/data.js"></script>
+<script src="assets/js/photos.js"></script>
+<script>(()=>{const L=window.PHOTO_LIB||{src:[],map:{}};(window.PRODUCTS||[]).forEach(p=>{const i=L.map[p.id];if(i!=null&&L.src[i])p.lib=L.src[i].u;});})();</script>
 <script>
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const P=window.PRODUCTS||[], M=window.CATMETA;
@@ -1116,6 +1125,19 @@ const store={get(k,d){try{const v=localStorage.getItem("arabi_"+k);return v?JSON
              set(k,v){try{localStorage.setItem("arabi_"+k,JSON.stringify(v))}catch{}}};
 // live edits overlay
 const edits=store.get("admin_edits",{});
+/* Orders are written by anonymous visitors, so nothing in them can be trusted as HTML.
+   Strip markup characters and force numbers once, here, before any page draws them. */
+const cleanText=v=>String(v??"").replace(/</g,"\u2039").replace(/>/g,"\u203A").replace(/"/g,"\u201D").replace(/`/g,"\u2019").replace(/'/g,"\u2019").slice(0,600);
+const cleanNum=v=>{ const n=Number(v); return Number.isFinite(n)?n:0; };
+function cleanOrder(o){
+  const c={...o};
+  ["name","mobile","address","notes","pay","status","src"].forEach(k=>{ if(c[k]!=null) c[k]=cleanText(c[k]); });
+  c.num=String(o.num||"").replace(/[^A-Za-z0-9]/g,"").slice(0,20);
+  c.mobile=c.mobile?c.mobile.replace(/[^0-9+ ]/g,""):"";
+  ["at","subtotal","delivery","total"].forEach(k=>c[k]=cleanNum(c[k]));
+  c.items=(Array.isArray(o.items)?o.items:[]).slice(0,300).map(i=>({...i,name:cleanText(i&&i.name),ta:cleanText(i&&i.ta),q:cleanNum(i&&i.q),price:cleanNum(i&&i.price),line:cleanNum(i&&i.line)}));
+  return c;
+}
 const val=(p,f)=>edits[p.id]&&edits[p.id][f]!=null?edits[p.id][f]:p[f];
 // avail() means "has the owner explicitly hidden this" — defaults to true (not hidden) when
 // never touched. It used to default to (stock>0), which silently reclassified every product
@@ -1606,11 +1628,11 @@ function subscribeOrders(){
   if(ordersUnsub) ordersUnsub();
   ordersFirstSnapshot=true;
   ordersUnsub=onSnapshot(query(collection(db,"orders"),orderBy("at","desc")), snap=>{
-    ordersCache=snap.docs.map(d=>d.data());
+    ordersCache=snap.docs.map(d=>cleanOrder(d.data()));
     ordersLoaded=true;
     setLive(true,"Live");
     if(!ordersFirstSnapshot){
-      const added=snap.docChanges().filter(c=>c.type==="added").map(c=>c.doc.data());
+      const added=snap.docChanges().filter(c=>c.type==="added").map(c=>cleanOrder(c.doc.data()));
       if(added.length) notifyNewOrders(added);
     }
     ordersFirstSnapshot=false;
@@ -2491,6 +2513,15 @@ function renderOrderPerformance(orders){
   el.innerHTML=`<div class="stack-bar">${segs}</div><div class="stack-legend">${legend}</div>`;
   wireChartTips(el);
 }
+/* which advert / post / QR the customer came from (utm_source on the link they opened) */
+function renderReportsSources(orders){
+  const el=$("#reportsSources"); if(!el) return;
+  if(!orders.length){ el.innerHTML=`<div class="chart-empty">No orders in this range.</div>`; return; }
+  const by={}; orders.forEach(o=>{ const k=o.src||"direct"; by[k]=by[k]||{n:0,r:0}; by[k].n++; by[k].r+=Number(o.total)||0; });
+  const max=Math.max(...Object.values(by).map(x=>x.n));
+  el.innerHTML=Object.entries(by).sort((a,b)=>b[1].n-a[1].n).slice(0,10).map(([k,v])=>`<div style="display:grid;grid-template-columns:110px 1fr auto;gap:12px;align-items:center;padding:7px 0;font-size:13.5px">
+    <b style="text-transform:capitalize;overflow:hidden;text-overflow:ellipsis">${k}</b><span style="height:10px;border-radius:6px;background:var(--line);overflow:hidden"><i style="display:block;height:100%;width:${Math.round(v.n/max*100)}%;background:#0E7A54"></i></span><span>${v.n} order${v.n===1?"":"s"} · ${money(v.r)}</span></div>`).join("");
+}
 function renderReportsPaymentSplit(orders){
   const el=$("#reportsPaymentSplit"); if(!el) return;
   if(!orders.length){ el.innerHTML=`<div class="chart-empty">No orders in this range.</div>`; return; }
@@ -2548,6 +2579,7 @@ function renderReportsPage(){
   renderTopCustomers(orders);
   renderOrderPerformance(orders);
   renderReportsPaymentSplit(orders);
+  renderReportsSources(orders);
   renderInventoryPerfStrip();
   renderReportsStockMovement();
 }
@@ -2649,7 +2681,7 @@ function renderProductSummaryStrip(){
     </div>`).join("");
 }
 function productCardHTML(p){
-  const photo=val(p,'photo'), stock=val(p,'stock'), threshold=getLowStockThreshold();
+  const photo=val(p,'photo')||p.lib, stock=val(p,'stock'), threshold=getLowStockThreshold();
   const ind=stockIndicator(stock,threshold);
   return `<div class="pcard">
     <div class="pc-head">
@@ -2683,6 +2715,7 @@ function filteredProducts(){
     if(cat && p.cat!==cat) return false;
     if(q && !(p.name.toLowerCase().includes(q) || (p.ta&&p.ta.includes(rawQ)) || String(p.id).includes(q) || p.cat.toLowerCase().includes(q))) return false;
     const stock=val(p,'stock');
+    if(stockF==="nophoto" && (val(p,'photo')||p.lib)) return false;
     if(stockF==="out" && stock>0) return false;
     if(stockF==="low" && !(stock>0 && stock<=threshold)) return false;
     if(stockF==="in" && stock<=0) return false;
@@ -2750,7 +2783,7 @@ function products(){
   $("#pPagination").style.display=totalPages>1?"flex":"none";
   const threshold=getLowStockThreshold();
   $("#prodBody").innerHTML=list.map(p=>{
-    const photo=val(p,'photo'), stock=val(p,'stock');
+    const photo=val(p,'photo')||p.lib, stock=val(p,'stock');
     const ind=stockIndicator(stock,threshold);
     return `<tr>
       <td class="select-col"><input type="checkbox" data-select-id="${p.id}" ${selectedIds.has(p.id)?'checked':''}></td>
@@ -2910,7 +2943,7 @@ document.addEventListener("click",e=>{
 /* ---- Product details drawer ---- */
 function openProductDrawer(id){
   const p=P.find(x=>x.id==id); if(!p) return;
-  const photo=val(p,'photo'), stock=val(p,'stock'), threshold=getLowStockThreshold();
+  const photo=val(p,'photo')||p.lib, stock=val(p,'stock'), threshold=getLowStockThreshold();
   const ind=stockIndicator(stock,threshold);
   $("#pdTitle").textContent=p.name;
   $("#pdSub").textContent=`Code: ${p.id} · ${p.cat}`;

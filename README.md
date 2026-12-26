@@ -37,8 +37,7 @@ So the storefront and admin are always on the same connection/domain — no seco
 site, no separate hosting. If you connect a Git repo instead of dragging, set the
 **publish directory to the project root**; `netlify.toml` is already included.
 
-> The admin page has **no password yet** — anyone with the `/admin.html` link can open it.
-> That's fine for demos. A real login comes with the Phase-2 backend (below).
+> The admin page needs the owner's Firebase login (see the Firebase section below).
 
 ---
 
@@ -66,13 +65,18 @@ The owner can review/add those later. The corrected names are in
 Every product shows a **type-matched illustration** (oil bottle, rice sack, spice packet, soap,
 etc.) drawn from `assets/js/art.js` — clean, fast, and always correct offline.
 
-**To use real photos** (any/all products):
-1. Put a photo at `assets/img/products/<product-id>.jpg` (id = the Code column).
-2. In `assets/js/store.js`, add those ids to `window.PRODUCT_PHOTOS`,
-   e.g. `window.PRODUCT_PHOTOS = new Set([1227, 130, 131]);`
-3. Those products now show the photo; everything else keeps its illustration.
+**Real photos, in order of priority**
+1. A photo uploaded in admin (Products → tap the picture). Use the stock filter **Needs a photo** to see what is left.
+2. A matched library photo from `scripts/build_photos.py` (Open Food / Beauty / Products Facts and Wikimedia Commons,
+   credited in `photo-credits.html`). To add one, add a line to the list there, then run
+   `python3 scripts/build_photos.py && node scripts/build_pages.js`. Look at the photo first: many show the back of the pack.
+3. The drawn pack from `assets/js/art.js`.
+
+Tobacco products never get library photos.
 
 ## Prices & categories
+Discounts above 45% are hidden: they come from ledger rows where the MRP is for a whole case and the price is for one piece.
+Fix the MRP in admin and the discount shows again.
 Selling price = the shop's RRate; MRP shown struck-through when higher (the discount).
 The source had no categories, so all products were auto-sorted into 14 grocery categories
 (General Store is the catch-all — the shop is a general merchant).

@@ -1,71 +1,3608 @@
 {
-  "_about": "Category corrections applied to assets/js/data.js by scripts/build_pages.js. The auto-categoriser matches words inside other words (SANDAL→DAL, MEDAL→DAL, PHENOIL/COIL→OIL, DAIRY MILK→dairy), so these products landed in the wrong aisle. Add more as {\"<product id>\": {\"cat\": \"…\", \"type\": \"…\"}}.",
-  "2244": { "cat": "Home Care", "type": "cleaner", "_n": "BLACK PHENOIL" },
-  "2219": { "cat": "Home Care", "type": "cleaner", "_n": "BLUMM PHENOIL" },
-  "246":  { "cat": "Home Care", "type": "cleaner", "_n": "SOAP OIL" },
-  "1531": { "cat": "Home Care", "type": "mosquito", "_n": "BOXER COIL SMALL" },
-  "1457": { "cat": "Home Care", "type": "mosquito", "_n": "COOKOO COIL BIG PC" },
-  "2268": { "cat": "Home Care", "type": "mosquito", "_n": "COOKOO COIL BIG [18]" },
-  "1485": { "cat": "Home Care", "type": "agarbatti", "_n": "CUP SAMBARANI 5RS SAR" },
-  "1583": { "cat": "Home Care", "type": "oil", "_n": "VILLAKU GHEE 10RS (lamp ghee)" },
-  "1590": { "cat": "Personal Care", "type": "hairoil", "_n": "ALMOND OIL 70RS" },
-  "1334": { "cat": "Personal Care", "type": "hairoil", "_n": "NAVARATNA OIL 1RS KATTU[16]" },
-  "1335": { "cat": "Personal Care", "type": "hairoil", "_n": "NAVARATNA OIL 1RS SAR" },
-  "2038": { "cat": "Personal Care", "type": "soap", "_n": "MYSORE SANDAL 69RS" },
-  "347":  { "cat": "Personal Care", "type": "soap", "_n": "POWER SANDAL 10RS" },
-  "345":  { "cat": "Personal Care", "type": "soap", "_n": "POWER SANDAL 10RS SARAM" },
-  "330":  { "cat": "Personal Care", "type": "soap", "_n": "POWER SANDAL 45RS" },
-  "1212": { "cat": "Personal Care", "type": "soap", "_n": "SANTOOR 10RS KATTU[4]" },
-  "1189": { "cat": "Personal Care", "type": "soap", "_n": "SANTOOR 41RS" },
-  "1371": { "cat": "Personal Care", "type": "soap", "_n": "SANTOOR 5RS KATTU[24]" },
-  "1258": { "cat": "Oils", "type": "oil", "_n": "GINGELY OIL [GOLD MEDAL] 200ML PC" },
-  "1256": { "cat": "Oils", "type": "oil", "_n": "GINGELY OIL [GOLD MEDAL]1L" },
-  "1255": { "cat": "Oils", "type": "oil", "_n": "GINGELY OIL[GOLD MEDAL] 1/2" },
-  "1528": { "cat": "Oils", "type": "oil", "_n": "DALDA 50ML" },
-  "1551": { "cat": "Snacks & Biscuits", "type": "chips", "_n": "A2B DAL MIXTURE 5RS" },
-  "1552": { "cat": "Snacks & Biscuits", "type": "chips", "_n": "A2B DAL MIXTURE 5RS" },
-  "1556": { "cat": "Snacks & Biscuits", "type": "chips", "_n": "A2B MASALA M.DHAL 5RS" },
-  "1555": { "cat": "Snacks & Biscuits", "type": "chips", "_n": "A2B MOONG DHAL 5RS" },
-  "232":  { "cat": "Snacks & Biscuits", "type": "chips", "_n": "MARAVALI CHIPS 5RS" },
-  "2242": { "cat": "Snacks & Biscuits", "type": "biscuit", "_n": "50 50 CHEESE 10RS" },
-  "525":  { "cat": "Snacks & Biscuits", "type": "biscuit", "_n": "MALKIST CHEESE 5RS" },
-  "531":  { "cat": "Snacks & Biscuits", "type": "biscuit", "_n": "NABATI CHEESE 10RS" },
-  "536":  { "cat": "Snacks & Biscuits", "type": "biscuit", "_n": "NABATI CHEESE 5RS" },
-  "560":  { "cat": "Snacks & Biscuits", "type": "biscuit", "_n": "GOODAY BUTTER 5RS" },
-  "2097": { "cat": "Snacks & Biscuits", "type": "biscuit", "_n": "MILK WAFER ROLL 5RS" },
-  "503":  { "cat": "Snacks & Biscuits", "type": "cake", "_n": "ELIT CAK BUTTER 120RS" },
-  "1517": { "cat": "Chocolates & Candy", "type": "chocolate", "_n": "DAIRY MILK 100RS" },
-  "660":  { "cat": "Chocolates & Candy", "type": "chocolate", "_n": "DAIRY MILK 10RS" },
-  "661":  { "cat": "Chocolates & Candy", "type": "chocolate", "_n": "DAIRY MILK 10RS BOX" },
-  "2075": { "cat": "Chocolates & Candy", "type": "chocolate", "_n": "DAIRY MILK 190RS" },
-  "662":  { "cat": "Chocolates & Candy", "type": "chocolate", "_n": "DAIRY MILK 20RS" },
-  "663":  { "cat": "Chocolates & Candy", "type": "chocolate", "_n": "DAIRY MILK 20RS BOX" },
-  "665":  { "cat": "Chocolates & Candy", "type": "chocolate", "_n": "DAIRY MILK 40RS BOX" },
-  "664":  { "cat": "Chocolates & Candy", "type": "chocolate", "_n": "DAIRY MILK 50RS" },
-  "658":  { "cat": "Chocolates & Candy", "type": "chocolate", "_n": "DAIRY MILK 5RS" },
-  "2012": { "cat": "Chocolates & Candy", "type": "chocolate", "_n": "DAIRY MILK 5RS" },
-  "1350": { "cat": "Chocolates & Candy", "type": "chocolate", "_n": "DAIRY MILK RS 5[72]" },
-  "659":  { "cat": "Chocolates & Candy", "type": "chocolate", "_n": "DIARY MILK 5RS BOX" },
-  "2114": { "cat": "Chocolates & Candy", "type": "chocolate", "_n": "MILKY BAR 10RS" },
-  "683":  { "cat": "Chocolates & Candy", "type": "chocolate", "_n": "MILKY BAR 5RS" },
-  "682":  { "cat": "Chocolates & Candy", "type": "chocolate", "_n": "MILKY BAR 5RS BOX" },
-  "1168": { "cat": "Chocolates & Candy", "type": "candy", "_n": "JELLY BUTTERFLY 5RS JAR" },
-  "409":  { "cat": "Masala & Spices", "type": "spice", "_n": "SAMBAR 10RS" },
-  "612":  { "cat": "Masala & Spices", "type": "spice", "_n": "SAMBAR 50G" },
-  "614":  { "cat": "Masala & Spices", "type": "spice", "_n": "SAMBAR 50G KATTU" },
-  "613":  { "cat": "Masala & Spices", "type": "spice", "_n": "SAMBAR 50G SARAM" },
-  "348":  { "cat": "Masala & Spices", "type": "spice", "_n": "SAMBAR 5RS" },
-  "370":  { "cat": "Masala & Spices", "type": "spice", "_n": "IDLY PODI 10RS" },
-  "618":  { "cat": "Masala & Spices", "type": "spice", "_n": "IDLY PODI 50G" },
-  "620":  { "cat": "Masala & Spices", "type": "spice", "_n": "IDLY PODI 50G KATTU" },
-  "619":  { "cat": "Masala & Spices", "type": "spice", "_n": "IDLY PODI 50G SARAM" },
-  "352":  { "cat": "Masala & Spices", "type": "spice", "_n": "IDLY PODI 5RS" },
-  "1367": { "cat": "Masala & Spices", "type": "spice", "_n": "PATTAI KG (cinnamon)" },
-  "214":  { "cat": "Masala & Spices", "type": "spice", "_n": "PATTAI KRAMBU 5RS" },
-  "1351": { "cat": "Dal & Pulses", "type": "dal", "_n": "PACHA PATTANI KG (green peas)" },
-  "1130": { "cat": "Dal & Pulses", "type": "dal", "_n": "PATTANI MANJAL" },
-  "2161": { "cat": "Dal & Pulses", "type": "dal", "_n": "VELLA PATTANI" },
-  "2271": { "cat": "General Store", "type": "sugar", "_n": "SUGAR 100GRAM" },
-  "218":  { "cat": "General Store", "type": "generic", "_n": "KADALPASI 5RS" },
-  "2168": { "cat": "General Store", "type": "generic", "_n": "BEEDI PATTASU 15RS (firecracker)" }
+ "_about": "Category corrections applied to assets/js/data.js by scripts/build_pages.js. The auto-categoriser matches words inside other words (SANDAL→DAL, MEDAL→DAL, PHENOIL/COIL→OIL, DAIRY MILK→dairy), so these products landed in the wrong aisle. Add more as {\"<product id>\": {\"cat\": \"…\", \"type\": \"…\"}}.",
+ "2244": {
+  "cat": "Home Care",
+  "type": "cleaner",
+  "_n": "BLACK PHENOIL"
+ },
+ "2219": {
+  "cat": "Home Care",
+  "type": "cleaner",
+  "_n": "BLUMM PHENOIL"
+ },
+ "246": {
+  "cat": "Home Care",
+  "type": "cleaner",
+  "_n": "SOAP OIL"
+ },
+ "1531": {
+  "cat": "Home Care",
+  "type": "mosquito",
+  "_n": "BOXER COIL SMALL"
+ },
+ "1457": {
+  "cat": "Home Care",
+  "type": "mosquito",
+  "_n": "COOKOO COIL BIG PC"
+ },
+ "2268": {
+  "cat": "Home Care",
+  "type": "mosquito",
+  "_n": "COOKOO COIL BIG [18]"
+ },
+ "1485": {
+  "cat": "Home Care",
+  "type": "agarbatti",
+  "_n": "CUP SAMBARANI 5RS SAR"
+ },
+ "1583": {
+  "cat": "Home Care",
+  "type": "oil",
+  "_n": "VILLAKU GHEE 10RS (lamp ghee)"
+ },
+ "1590": {
+  "cat": "Personal Care",
+  "type": "hairoil",
+  "_n": "ALMOND OIL 70RS"
+ },
+ "1334": {
+  "cat": "Personal Care",
+  "type": "hairoil",
+  "_n": "NAVARATNA OIL 1RS KATTU[16]"
+ },
+ "1335": {
+  "cat": "Personal Care",
+  "type": "hairoil",
+  "_n": "NAVARATNA OIL 1RS SAR"
+ },
+ "2038": {
+  "cat": "Personal Care",
+  "type": "soap",
+  "_n": "MYSORE SANDAL 69RS"
+ },
+ "347": {
+  "cat": "Personal Care",
+  "type": "soap",
+  "_n": "POWER SANDAL 10RS"
+ },
+ "345": {
+  "cat": "Personal Care",
+  "type": "soap",
+  "_n": "POWER SANDAL 10RS SARAM"
+ },
+ "330": {
+  "cat": "Personal Care",
+  "type": "soap",
+  "_n": "POWER SANDAL 45RS"
+ },
+ "1212": {
+  "cat": "Personal Care",
+  "type": "soap",
+  "_n": "SANTOOR 10RS KATTU[4]"
+ },
+ "1189": {
+  "cat": "Personal Care",
+  "type": "soap",
+  "_n": "SANTOOR 41RS"
+ },
+ "1371": {
+  "cat": "Personal Care",
+  "type": "soap",
+  "_n": "SANTOOR 5RS KATTU[24]"
+ },
+ "1258": {
+  "cat": "Oils",
+  "type": "oil",
+  "_n": "GINGELY OIL [GOLD MEDAL] 200ML PC"
+ },
+ "1256": {
+  "cat": "Oils",
+  "type": "oil",
+  "_n": "GINGELY OIL [GOLD MEDAL]1L"
+ },
+ "1255": {
+  "cat": "Oils",
+  "type": "oil",
+  "_n": "GINGELY OIL[GOLD MEDAL] 1/2"
+ },
+ "1528": {
+  "cat": "Oils",
+  "type": "oil",
+  "_n": "DALDA 50ML"
+ },
+ "1551": {
+  "cat": "Snacks & Biscuits",
+  "type": "chips",
+  "_n": "A2B DAL MIXTURE 5RS"
+ },
+ "1552": {
+  "cat": "Snacks & Biscuits",
+  "type": "chips",
+  "_n": "A2B DAL MIXTURE 5RS"
+ },
+ "1556": {
+  "cat": "Snacks & Biscuits",
+  "type": "chips",
+  "_n": "A2B MASALA M.DHAL 5RS"
+ },
+ "1555": {
+  "cat": "Snacks & Biscuits",
+  "type": "chips",
+  "_n": "A2B MOONG DHAL 5RS"
+ },
+ "232": {
+  "cat": "Snacks & Biscuits",
+  "type": "chips",
+  "_n": "MARAVALI CHIPS 5RS"
+ },
+ "2242": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "50 50 CHEESE 10RS"
+ },
+ "525": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "MALKIST CHEESE 5RS"
+ },
+ "531": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "NABATI CHEESE 10RS"
+ },
+ "536": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "NABATI CHEESE 5RS"
+ },
+ "560": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "GOODAY BUTTER 5RS"
+ },
+ "2097": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "MILK WAFER ROLL 5RS"
+ },
+ "503": {
+  "cat": "Snacks & Biscuits",
+  "type": "cake",
+  "_n": "ELIT CAK BUTTER 120RS"
+ },
+ "1517": {
+  "cat": "Chocolates & Candy",
+  "type": "chocolate",
+  "_n": "DAIRY MILK 100RS"
+ },
+ "660": {
+  "cat": "Chocolates & Candy",
+  "type": "chocolate",
+  "_n": "DAIRY MILK 10RS"
+ },
+ "661": {
+  "cat": "Chocolates & Candy",
+  "type": "chocolate",
+  "_n": "DAIRY MILK 10RS BOX"
+ },
+ "2075": {
+  "cat": "Chocolates & Candy",
+  "type": "chocolate",
+  "_n": "DAIRY MILK 190RS"
+ },
+ "662": {
+  "cat": "Chocolates & Candy",
+  "type": "chocolate",
+  "_n": "DAIRY MILK 20RS"
+ },
+ "663": {
+  "cat": "Chocolates & Candy",
+  "type": "chocolate",
+  "_n": "DAIRY MILK 20RS BOX"
+ },
+ "665": {
+  "cat": "Chocolates & Candy",
+  "type": "chocolate",
+  "_n": "DAIRY MILK 40RS BOX"
+ },
+ "664": {
+  "cat": "Chocolates & Candy",
+  "type": "chocolate",
+  "_n": "DAIRY MILK 50RS"
+ },
+ "658": {
+  "cat": "Chocolates & Candy",
+  "type": "chocolate",
+  "_n": "DAIRY MILK 5RS"
+ },
+ "2012": {
+  "cat": "Chocolates & Candy",
+  "type": "chocolate",
+  "_n": "DAIRY MILK 5RS"
+ },
+ "1350": {
+  "cat": "Chocolates & Candy",
+  "type": "chocolate",
+  "_n": "DAIRY MILK RS 5[72]"
+ },
+ "659": {
+  "cat": "Chocolates & Candy",
+  "type": "chocolate",
+  "_n": "DIARY MILK 5RS BOX"
+ },
+ "2114": {
+  "cat": "Chocolates & Candy",
+  "type": "chocolate",
+  "_n": "MILKY BAR 10RS"
+ },
+ "683": {
+  "cat": "Chocolates & Candy",
+  "type": "chocolate",
+  "_n": "MILKY BAR 5RS"
+ },
+ "682": {
+  "cat": "Chocolates & Candy",
+  "type": "chocolate",
+  "_n": "MILKY BAR 5RS BOX"
+ },
+ "1168": {
+  "cat": "Chocolates & Candy",
+  "type": "candy",
+  "_n": "JELLY BUTTERFLY 5RS JAR"
+ },
+ "409": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "SAMBAR 10RS"
+ },
+ "612": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "SAMBAR 50G"
+ },
+ "614": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "SAMBAR 50G KATTU"
+ },
+ "613": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "SAMBAR 50G SARAM"
+ },
+ "348": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "SAMBAR 5RS"
+ },
+ "370": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "IDLY PODI 10RS"
+ },
+ "618": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "IDLY PODI 50G"
+ },
+ "620": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "IDLY PODI 50G KATTU"
+ },
+ "619": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "IDLY PODI 50G SARAM"
+ },
+ "352": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "IDLY PODI 5RS"
+ },
+ "1367": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "PATTAI KG (cinnamon)"
+ },
+ "214": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "PATTAI KRAMBU 5RS"
+ },
+ "1351": {
+  "cat": "Dal & Pulses",
+  "type": "dal",
+  "_n": "PACHA PATTANI KG (green peas)"
+ },
+ "1130": {
+  "cat": "Dal & Pulses",
+  "type": "dal",
+  "_n": "PATTANI MANJAL"
+ },
+ "2161": {
+  "cat": "Dal & Pulses",
+  "type": "dal",
+  "_n": "VELLA PATTANI"
+ },
+ "2271": {
+  "cat": "General Store",
+  "type": "sugar",
+  "_n": "SUGAR 100GRAM"
+ },
+ "218": {
+  "cat": "General Store",
+  "type": "generic",
+  "_n": "KADALPASI 5RS"
+ },
+ "2168": {
+  "cat": "General Store",
+  "type": "generic",
+  "_n": "BEEDI PATTASU 15RS (firecracker)"
+ },
+ "1604": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "50 50 ALL ROUNDER 10RS"
+ },
+ "566": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "50-50 10RS"
+ },
+ "2187": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "50-50 10RS MASKA"
+ },
+ "565": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "50-50 10RS [108]"
+ },
+ "564": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "50-50 5RS"
+ },
+ "563": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "50-50 5RS [144]"
+ },
+ "1436": {
+  "cat": "Personal Care",
+  "type": "generic",
+  "_n": "7 O CLOCK PC"
+ },
+ "1451": {
+  "cat": "Stationery & General",
+  "type": "pen",
+  "_n": "A4 SHEET BUNDLE"
+ },
+ "1456": {
+  "cat": "Home Care",
+  "type": "cleaner",
+  "_n": "ACTION 500 ATA"
+ },
+ "1585": {
+  "cat": "Home Care",
+  "type": "cleaner",
+  "_n": "ACTION 500 BOX"
+ },
+ "2151": {
+  "cat": "Home Care",
+  "type": "agarbatti",
+  "_n": "AGNI BLUE 10RS"
+ },
+ "2152": {
+  "cat": "Home Care",
+  "type": "agarbatti",
+  "_n": "AGNI RED 10RS"
+ },
+ "1406": {
+  "cat": "Personal Care",
+  "type": "toothpaste",
+  "_n": "AJAY BRUSH 11RS SAR"
+ },
+ "2132": {
+  "cat": "Personal Care",
+  "type": "toothpaste",
+  "_n": "AJAY BRUSH 20RS"
+ },
+ "2094": {
+  "cat": "Personal Care",
+  "type": "toothpaste",
+  "_n": "AJAY BRUSH 22RS"
+ },
+ "2018": {
+  "cat": "Home Care",
+  "type": "cleaner",
+  "_n": "ALA 10RS"
+ },
+ "1525": {
+  "cat": "Home Care",
+  "type": "cleaner",
+  "_n": "ALL OUT MACHINE"
+ },
+ "1494": {
+  "cat": "Chocolates & Candy",
+  "type": "candy",
+  "_n": "ALLWIN WHITE 1RS"
+ },
+ "2044": {
+  "cat": "Chocolates & Candy",
+  "type": "candy",
+  "_n": "ALPENLIABLE 1RS"
+ },
+ "2160": {
+  "cat": "Chocolates & Candy",
+  "type": "candy",
+  "_n": "ALPENLIABLE JAR 1RS"
+ },
+ "291": {
+  "cat": "Chocolates & Candy",
+  "type": "candy",
+  "_n": "ALPENLIEBE 5RS"
+ },
+ "1495": {
+  "cat": "Chocolates & Candy",
+  "type": "candy",
+  "_n": "ALWIN STRAW 1RS"
+ },
+ "14": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "AMERI. JAGEDEMBA BAG[26]"
+ },
+ "1037": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "AMERI. RUCHI BAG [26]"
+ },
+ "21": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "AMERICAN JAGADEMBA KG"
+ },
+ "1157": {
+  "cat": "Personal Care",
+  "type": "generic",
+  "_n": "AMURTANJAN 2RS KATTU[5]"
+ },
+ "1282": {
+  "cat": "Personal Care",
+  "type": "generic",
+  "_n": "AMURTANJAN 2RS SAR"
+ },
+ "2009": {
+  "cat": "Personal Care",
+  "type": "generic",
+  "_n": "AMURTANJAN 44RS"
+ },
+ "1345": {
+  "cat": "Personal Care",
+  "type": "generic",
+  "_n": "AMURTANJAN STR 40RS KATU[25]"
+ },
+ "1360": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "ANNATCHI POO KG"
+ },
+ "163": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "ANNI"
+ },
+ "170": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "ANNI BAG"
+ },
+ "143": {
+  "cat": "Stationery & General",
+  "type": "pen",
+  "_n": "APSARA CRAIYONS"
+ },
+ "141": {
+  "cat": "Stationery & General",
+  "type": "pen",
+  "_n": "APSARA SHARPENER"
+ },
+ "272": {
+  "cat": "Beverages",
+  "type": "soda",
+  "_n": "AQUAFINA 1L"
+ },
+ "1110": {
+  "cat": "Home Care",
+  "type": "cleaner",
+  "_n": "ARASAN RS 22 BOX[60]"
+ },
+ "1111": {
+  "cat": "Home Care",
+  "type": "cleaner",
+  "_n": "ARASAN RS 22 PC"
+ },
+ "1112": {
+  "cat": "Home Care",
+  "type": "cleaner",
+  "_n": "ARASAN RS 26 BOX [60]"
+ },
+ "1113": {
+  "cat": "Home Care",
+  "type": "cleaner",
+  "_n": "ARASAN RS 36PC"
+ },
+ "2083": {
+  "cat": "Oils",
+  "type": "oil",
+  "_n": "AROMO 1LTR"
+ },
+ "322": {
+  "cat": "Personal Care",
+  "type": "hairoil",
+  "_n": "ASWINI 52RS"
+ },
+ "323": {
+  "cat": "Personal Care",
+  "type": "hairoil",
+  "_n": "ASWINI 78RS"
+ },
+ "1537": {
+  "cat": "Snacks & Biscuits",
+  "type": "chips",
+  "_n": "AVUL"
+ },
+ "1364": {
+  "cat": "Snacks & Biscuits",
+  "type": "nuts",
+  "_n": "BADAM KG"
+ },
+ "2112": {
+  "cat": "Snacks & Biscuits",
+  "type": "nuts",
+  "_n": "BADAM MIX 5RS"
+ },
+ "1358": {
+  "cat": "Snacks & Biscuits",
+  "type": "nuts",
+  "_n": "BADAM PISUNI KG"
+ },
+ "430": {
+  "cat": "Personal Care",
+  "type": "generic",
+  "_n": "BANDAID JAR"
+ },
+ "433": {
+  "cat": "Personal Care",
+  "type": "generic",
+  "_n": "BANDAID PCS"
+ },
+ "25": {
+  "cat": "Dal & Pulses",
+  "type": "dal",
+  "_n": "BASMATHI PAZHUPU BAG[26]"
+ },
+ "18": {
+  "cat": "Dal & Pulses",
+  "type": "dal",
+  "_n": "BASMATHI PAZUPU KG"
+ },
+ "1260": {
+  "cat": "Rice & Atta",
+  "type": "rice",
+  "_n": "BASUMATHI XXXL[MITHAS 30KG] BAG"
+ },
+ "1259": {
+  "cat": "Rice & Atta",
+  "type": "rice",
+  "_n": "BASUMATHI XXXL[MITHAS] KG"
+ },
+ "121": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "BLACK"
+ },
+ "120": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "BLACK BUNDLE"
+ },
+ "1363": {
+  "cat": "Snacks & Biscuits",
+  "type": "nuts",
+  "_n": "BLACK GRAPES 250G ISHAN"
+ },
+ "1479": {
+  "cat": "Home Care",
+  "type": "cleaner",
+  "_n": "BLEACHING POWDER"
+ },
+ "513": {
+  "cat": "Chocolates & Candy",
+  "type": "candy",
+  "_n": "BOOMER BIG"
+ },
+ "568": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "BOURBAN 10RS"
+ },
+ "567": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "BOURBAN 10RS [120]"
+ },
+ "2071": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "BRINJU ELLAI"
+ },
+ "2110": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "BRITANIA LAYERZS 5RS"
+ },
+ "632": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "BRIYANI 50G KATTU"
+ },
+ "631": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "BRIYANI 50G SARAM"
+ },
+ "41": {
+  "cat": "Personal Care",
+  "type": "generic",
+  "_n": "BUDS REDROSE"
+ },
+ "176": {
+  "cat": "Snacks & Biscuits",
+  "type": "cake",
+  "_n": "BUN 2RS"
+ },
+ "177": {
+  "cat": "Snacks & Biscuits",
+  "type": "cake",
+  "_n": "BUN 3RS"
+ },
+ "1116": {
+  "cat": "Chocolates & Candy",
+  "type": "candy",
+  "_n": "CADBURY SHOTS RS 2"
+ },
+ "319": {
+  "cat": "Stationery & General",
+  "type": "pen",
+  "_n": "CAMEL 10RS"
+ },
+ "318": {
+  "cat": "Stationery & General",
+  "type": "pen",
+  "_n": "CAMEL 5RS"
+ },
+ "1401": {
+  "cat": "Snacks & Biscuits",
+  "type": "nuts",
+  "_n": "CASHEW"
+ },
+ "1313": {
+  "cat": "Snacks & Biscuits",
+  "type": "nuts",
+  "_n": "CASHEW"
+ },
+ "159": {
+  "cat": "Stationery & General",
+  "type": "pen",
+  "_n": "CATRIDGE BLACK"
+ },
+ "158": {
+  "cat": "Stationery & General",
+  "type": "pen",
+  "_n": "CATRIDGE BLUE"
+ },
+ "1195": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "CAVENDER BUNDLE[20]"
+ },
+ "1390": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "CAVENDER PC"
+ },
+ "292": {
+  "cat": "Chocolates & Candy",
+  "type": "candy",
+  "_n": "CENTER FRESH"
+ },
+ "293": {
+  "cat": "Chocolates & Candy",
+  "type": "candy",
+  "_n": "CENTER FRUIT"
+ },
+ "2121": {
+  "cat": "Chocolates & Candy",
+  "type": "candy",
+  "_n": "CENTER FRUIT 350RS"
+ },
+ "2212": {
+  "cat": "Personal Care",
+  "type": "soap",
+  "_n": "CHANDRIKA 10RS"
+ },
+ "1230": {
+  "cat": "Personal Care",
+  "type": "soap",
+  "_n": "CHANDRIKA 35RS"
+ },
+ "194": {
+  "cat": "Snacks & Biscuits",
+  "type": "nuts",
+  "_n": "CHERRY 5RS"
+ },
+ "1574": {
+  "cat": "Personal Care",
+  "type": "shampoo",
+  "_n": "CHICK GREEN 1RS"
+ },
+ "1148": {
+  "cat": "Personal Care",
+  "type": "shampoo",
+  "_n": "CHICK GREEN 1RS [96] CASE"
+ },
+ "1108": {
+  "cat": "Personal Care",
+  "type": "shampoo",
+  "_n": "CHICK WHITE 1RS CASE[96]"
+ },
+ "1221": {
+  "cat": "Personal Care",
+  "type": "shampoo",
+  "_n": "CHICK WHITE 1RS SAR"
+ },
+ "404": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "CHICKEN 10RS"
+ },
+ "627": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "CHICKEN 50G"
+ },
+ "629": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "CHICKEN 50G KATTU"
+ },
+ "628": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "CHICKEN 50G SARAM"
+ },
+ "355": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "CHICKEN 5RS"
+ },
+ "69": {
+  "cat": "Masala & Spices",
+  "type": "pickle",
+  "_n": "CHILLY SAUCE 1RS"
+ },
+ "238": {
+  "cat": "Snacks & Biscuits",
+  "type": "chips",
+  "_n": "CHINNA KAARASEV 1KG"
+ },
+ "1072": {
+  "cat": "Snacks & Biscuits",
+  "type": "chips",
+  "_n": "CHINNA KARASAEV KG"
+ },
+ "1179": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "CHITANAM PAAKU 250G"
+ },
+ "1180": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "CHITANAM PAAKU 500G"
+ },
+ "2256": {
+  "cat": "Chocolates & Candy",
+  "type": "candy",
+  "_n": "CHOC"
+ },
+ "2123": {
+  "cat": "Chocolates & Candy",
+  "type": "candy",
+  "_n": "CHOKI STIX 5RS"
+ },
+ "527": {
+  "cat": "Chocolates & Candy",
+  "type": "candy",
+  "_n": "CHOKKIE 2RS"
+ },
+ "2246": {
+  "cat": "Chocolates & Candy",
+  "type": "candy",
+  "_n": "CHOKKIE 5RS"
+ },
+ "2195": {
+  "cat": "Chocolates & Candy",
+  "type": "candy",
+  "_n": "CHUPA CHUPS 5RS [48]"
+ },
+ "877": {
+  "cat": "Personal Care",
+  "type": "toothpaste",
+  "_n": "CL0SE UP 10RS CAS[24]"
+ },
+ "835": {
+  "cat": "Personal Care",
+  "type": "shampoo",
+  "_n": "CLEAR 2RS CASE[60]"
+ },
+ "836": {
+  "cat": "Personal Care",
+  "type": "shampoo",
+  "_n": "CLEAR 2RS SARAM"
+ },
+ "837": {
+  "cat": "Personal Care",
+  "type": "shampoo",
+  "_n": "CLEAR 3RS CASE"
+ },
+ "838": {
+  "cat": "Personal Care",
+  "type": "shampoo",
+  "_n": "CLEAR 3RS SARAM"
+ },
+ "2205": {
+  "cat": "Snacks & Biscuits",
+  "type": "chips",
+  "_n": "COCO LADDU 5RS"
+ },
+ "1160": {
+  "cat": "Personal Care",
+  "type": "toothpaste",
+  "_n": "COL BRUSH 20RS SAR"
+ },
+ "452": {
+  "cat": "Personal Care",
+  "type": "toothpaste",
+  "_n": "COL SALT 10RS"
+ },
+ "450": {
+  "cat": "Personal Care",
+  "type": "toothpaste",
+  "_n": "COL SALT 10RS KATTU"
+ },
+ "456": {
+  "cat": "Personal Care",
+  "type": "toothpaste",
+  "_n": "COL SALT 20RS"
+ },
+ "457": {
+  "cat": "Personal Care",
+  "type": "toothpaste",
+  "_n": "COL SALT 20RS KATTU"
+ },
+ "460": {
+  "cat": "Personal Care",
+  "type": "toothpaste",
+  "_n": "COL SALT 61RS KATTU"
+ },
+ "461": {
+  "cat": "Personal Care",
+  "type": "toothpaste",
+  "_n": "COL SALT 84RS"
+ },
+ "453": {
+  "cat": "Personal Care",
+  "type": "toothpaste",
+  "_n": "COL STRONG 10RS"
+ },
+ "451": {
+  "cat": "Personal Care",
+  "type": "toothpaste",
+  "_n": "COL STRONG 10RS KATTU"
+ },
+ "455": {
+  "cat": "Personal Care",
+  "type": "toothpaste",
+  "_n": "COL STRONG 20RS"
+ },
+ "454": {
+  "cat": "Personal Care",
+  "type": "toothpaste",
+  "_n": "COL STRONG 20RS KATTU"
+ },
+ "459": {
+  "cat": "Personal Care",
+  "type": "toothpaste",
+  "_n": "COL STRONG 58RS KATTU"
+ },
+ "458": {
+  "cat": "Personal Care",
+  "type": "toothpaste",
+  "_n": "COL STRONG 76RS"
+ },
+ "990": {
+  "cat": "Stationery & General",
+  "type": "pen",
+  "_n": "COLOUR CHALK BAG[20]"
+ },
+ "989": {
+  "cat": "Stationery & General",
+  "type": "pen",
+  "_n": "COLOUR CHALK BOX"
+ },
+ "1543": {
+  "cat": "Beverages",
+  "type": "health",
+  "_n": "COMPLAN 5RS"
+ },
+ "29": {
+  "cat": "Personal Care",
+  "type": "generic",
+  "_n": "CONE MEHANDHI"
+ },
+ "1489": {
+  "cat": "Home Care",
+  "type": "agarbatti",
+  "_n": "CUP SAMABARANI KATTU"
+ },
+ "1270": {
+  "cat": "Home Care",
+  "type": "agarbatti",
+  "_n": "CYCLE 10RS KATTU[12]"
+ },
+ "1271": {
+  "cat": "Home Care",
+  "type": "agarbatti",
+  "_n": "CYCLE 50RS KATTU[12]"
+ },
+ "1272": {
+  "cat": "Home Care",
+  "type": "agarbatti",
+  "_n": "CYCLE 55RS PC"
+ },
+ "1269": {
+  "cat": "Home Care",
+  "type": "agarbatti",
+  "_n": "CYCLE 5RS KATTU[12]"
+ },
+ "1085": {
+  "cat": "Home Care",
+  "type": "agarbatti",
+  "_n": "DARK 10RS CASE[20]"
+ },
+ "1086": {
+  "cat": "Home Care",
+  "type": "agarbatti",
+  "_n": "DARK 10RS KATTU"
+ },
+ "905": {
+  "cat": "Home Care",
+  "type": "agarbatti",
+  "_n": "DARK 35RS"
+ },
+ "1087": {
+  "cat": "Home Care",
+  "type": "agarbatti",
+  "_n": "DARK 40RS CASE[90]"
+ },
+ "1088": {
+  "cat": "Home Care",
+  "type": "agarbatti",
+  "_n": "DARK 40RS PC"
+ },
+ "2149": {
+  "cat": "Masala & Spices",
+  "type": "pickle",
+  "_n": "DEL MONTO SAUCE 10RS"
+ },
+ "148": {
+  "cat": "Stationery & General",
+  "type": "pen",
+  "_n": "DOMS SKETCH SMALL"
+ },
+ "839": {
+  "cat": "Personal Care",
+  "type": "shampoo",
+  "_n": "DOVE 2RS CASE[60]"
+ },
+ "840": {
+  "cat": "Personal Care",
+  "type": "shampoo",
+  "_n": "DOVE 2RS SARAM"
+ },
+ "841": {
+  "cat": "Personal Care",
+  "type": "shampoo",
+  "_n": "DOVE 4RS CASE[48]"
+ },
+ "842": {
+  "cat": "Personal Care",
+  "type": "shampoo",
+  "_n": "DOVE 4RS SARAM"
+ },
+ "79": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "DRY MANGO POWDER"
+ },
+ "78": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "DRY MANGO POWDER 100G"
+ },
+ "189": {
+  "cat": "Snacks & Biscuits",
+  "type": "nuts",
+  "_n": "DRYFRUITS 5RS"
+ },
+ "1521": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "ELAKKA 10RS"
+ },
+ "204": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "ELAKKA 5RS"
+ },
+ "1359": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "ELAKKA KG"
+ },
+ "504": {
+  "cat": "Snacks & Biscuits",
+  "type": "cake",
+  "_n": "ELIT CAK CHOC 120RS"
+ },
+ "2120": {
+  "cat": "Snacks & Biscuits",
+  "type": "cake",
+  "_n": "ELITE BROWNIE 20RS"
+ },
+ "2228": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "ELITE COOKIES 30RS"
+ },
+ "1120": {
+  "cat": "Snacks & Biscuits",
+  "type": "chips",
+  "_n": "ELLADAI PRIYAM 5RS PKT"
+ },
+ "222": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "ELLU 5RS"
+ },
+ "1497": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "ELLU KARUPU"
+ },
+ "1470": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "ELLU VELLA"
+ },
+ "1478": {
+  "cat": "Home Care",
+  "type": "cleaner",
+  "_n": "ERUMBU MARUNDHU"
+ },
+ "1465": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "EVEREST CHAT 100G"
+ },
+ "1466": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "EVEREST DRY MANGO 100G"
+ },
+ "1447": {
+  "cat": "Personal Care",
+  "type": "generic",
+  "_n": "EYE DROPS"
+ },
+ "2099": {
+  "cat": "Beverages",
+  "type": "soda",
+  "_n": "FANTA 35RS"
+ },
+ "264": {
+  "cat": "Beverages",
+  "type": "soda",
+  "_n": "FANTA 99RS"
+ },
+ "263": {
+  "cat": "Beverages",
+  "type": "soda",
+  "_n": "FANTA 99RS[9]"
+ },
+ "849": {
+  "cat": "Personal Care",
+  "type": "cream",
+  "_n": "FAR&LOV 122RS"
+ },
+ "848": {
+  "cat": "Personal Care",
+  "type": "cream",
+  "_n": "FAR&LOV 122RS [12 PCS]"
+ },
+ "850": {
+  "cat": "Personal Care",
+  "type": "cream",
+  "_n": "FAR&LOV 22RS"
+ },
+ "846": {
+  "cat": "Personal Care",
+  "type": "cream",
+  "_n": "FAR&LOV 62RS  [16]"
+ },
+ "847": {
+  "cat": "Personal Care",
+  "type": "cream",
+  "_n": "FAR&LOV 70RS"
+ },
+ "2170": {
+  "cat": "Stationery & General",
+  "type": "pen",
+  "_n": "FEVICOL 10RS"
+ },
+ "1483": {
+  "cat": "Stationery & General",
+  "type": "pen",
+  "_n": "FEVICOL 5RS SAR"
+ },
+ "1144": {
+  "cat": "Stationery & General",
+  "type": "pen",
+  "_n": "FEVIKQICK 5RS SAR"
+ },
+ "1484": {
+  "cat": "Stationery & General",
+  "type": "pen",
+  "_n": "FEVIQUICK 5RS KATTU"
+ },
+ "101": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "FILTER"
+ },
+ "102": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "FILTER BUNDLE"
+ },
+ "407": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "FISH FRY 10RS"
+ },
+ "357": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "FISH FRY 5RS"
+ },
+ "2270": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "FISH KULAMBU 10RS"
+ },
+ "339": {
+  "cat": "Beverages",
+  "type": "soda",
+  "_n": "FIZZ 10RS"
+ },
+ "340": {
+  "cat": "Beverages",
+  "type": "soda",
+  "_n": "FIZZ 10RS CASE"
+ },
+ "111": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "FLAKE"
+ },
+ "112": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "FLAKE BUNDLE"
+ },
+ "601": {
+  "cat": "Stationery & General",
+  "type": "pen",
+  "_n": "FOUR LINE 144 PGS"
+ },
+ "1589": {
+  "cat": "Home Care",
+  "type": "cleaner",
+  "_n": "FRESH 3RS BLACK [K]"
+ },
+ "1159": {
+  "cat": "Home Care",
+  "type": "cleaner",
+  "_n": "FRESH 3RS BLUE KATTU"
+ },
+ "136": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "GANESH 1PCS"
+ },
+ "126": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "GANESH NO.1"
+ },
+ "128": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "GANESH NO.1 [1/2]"
+ },
+ "127": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "GANESH NO.2"
+ },
+ "129": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "GANESH NO.2 [1/2]"
+ },
+ "1024": {
+  "cat": "Beverages",
+  "type": "soda",
+  "_n": "GLUCOSE RS 38"
+ },
+ "908": {
+  "cat": "Home Care",
+  "type": "cleaner",
+  "_n": "GN MACHINE"
+ },
+ "122": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "GOLD STAG"
+ },
+ "123": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "GOLD STAG BUNDLE"
+ },
+ "913": {
+  "cat": "Oils",
+  "type": "oil",
+  "_n": "GOLD WINER 1/2 BOX[20]"
+ },
+ "914": {
+  "cat": "Oils",
+  "type": "oil",
+  "_n": "GOLD WINER 1/2 PC"
+ },
+ "915": {
+  "cat": "Oils",
+  "type": "oil",
+  "_n": "GOLD WINER 100ML KATTU"
+ },
+ "912": {
+  "cat": "Oils",
+  "type": "oil",
+  "_n": "GOLD WINER 1L PC"
+ },
+ "911": {
+  "cat": "Oils",
+  "type": "oil",
+  "_n": "GOLD WINER 1LBOX[10]"
+ },
+ "916": {
+  "cat": "Oils",
+  "type": "oil",
+  "_n": "GOLD WINER 200ML KATTU"
+ },
+ "1546": {
+  "cat": "Chocolates & Candy",
+  "type": "candy",
+  "_n": "GONE MAD 5RS"
+ },
+ "1374": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "GOOD CASH 25RS"
+ },
+ "1576": {
+  "cat": "Personal Care",
+  "type": "toothpaste",
+  "_n": "GOPAL PALPODI"
+ },
+ "1333": {
+  "cat": "Personal Care",
+  "type": "toothpaste",
+  "_n": "GOPAL PALPODI KATTU[50]"
+ },
+ "2124": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "GUNDU MILLAKAI"
+ },
+ "674": {
+  "cat": "Chocolates & Candy",
+  "type": "candy",
+  "_n": "HALLS"
+ },
+ "675": {
+  "cat": "Chocolates & Candy",
+  "type": "candy",
+  "_n": "HALLS CASE"
+ },
+ "297": {
+  "cat": "Chocolates & Candy",
+  "type": "candy",
+  "_n": "HAPPY DENT WAVE"
+ },
+ "298": {
+  "cat": "Chocolates & Candy",
+  "type": "candy",
+  "_n": "HAPPY DENT WHITE"
+ },
+ "1265": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "HAPPY HAPPY 10RS KATTU"
+ },
+ "1264": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "HAPPY HAPPY 5RS KATTU"
+ },
+ "1235": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "HAPPYHAPPY 5RS CASE[6]"
+ },
+ "1147": {
+  "cat": "Personal Care",
+  "type": "shampoo",
+  "_n": "HEAD&SHOULD 2RS CASE[60]"
+ },
+ "1231": {
+  "cat": "Personal Care",
+  "type": "shampoo",
+  "_n": "HEAD&SHOULD 2RS SAR"
+ },
+ "1346": {
+  "cat": "Personal Care",
+  "type": "shampoo",
+  "_n": "HEAD&SHOULD 4RS CASE [40]"
+ },
+ "1303": {
+  "cat": "Personal Care",
+  "type": "shampoo",
+  "_n": "HEAD&SHOULD 4RS SAR"
+ },
+ "1297": {
+  "cat": "Rice & Atta",
+  "type": "atta",
+  "_n": "HEALTH MIX THAMARAI KG"
+ },
+ "1035": {
+  "cat": "Rice & Atta",
+  "type": "rice",
+  "_n": "I.GATE DUBAR KG"
+ },
+ "1034": {
+  "cat": "Rice & Atta",
+  "type": "rice",
+  "_n": "I.GATE ROZZANA KG"
+ },
+ "22": {
+  "cat": "Rice & Atta",
+  "type": "rice",
+  "_n": "IDISAL"
+ },
+ "1391": {
+  "cat": "Rice & Atta",
+  "type": "rice",
+  "_n": "IDISAL TRACTOR 26KG BAG"
+ },
+ "15": {
+  "cat": "Rice & Atta",
+  "type": "rice",
+  "_n": "IDISAL [26]"
+ },
+ "1516": {
+  "cat": "Personal Care",
+  "type": "hairoil",
+  "_n": "INDICA EASY 15RS SAR"
+ },
+ "1317": {
+  "cat": "Personal Care",
+  "type": "hairoil",
+  "_n": "INDICA EASY 30RS SAR"
+ },
+ "1192": {
+  "cat": "Personal Care",
+  "type": "hairoil",
+  "_n": "INDICA POW RS 168"
+ },
+ "2070": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "JATHI PATRI"
+ },
+ "2230": {
+  "cat": "Snacks & Biscuits",
+  "type": "chips",
+  "_n": "KAACHA AAM"
+ },
+ "237": {
+  "cat": "Snacks & Biscuits",
+  "type": "chips",
+  "_n": "KAARABOONDHI 1KG"
+ },
+ "2272": {
+  "cat": "Snacks & Biscuits",
+  "type": "chips",
+  "_n": "KAARASAEV KG"
+ },
+ "228": {
+  "cat": "Snacks & Biscuits",
+  "type": "chips",
+  "_n": "KAARASEV RED 5RS"
+ },
+ "547": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "KAARATHOOL 500G NARASUS"
+ },
+ "1266": {
+  "cat": "Chocolates & Candy",
+  "type": "candy",
+  "_n": "KACHA MANGO 50P"
+ },
+ "2183": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "KADUGU"
+ },
+ "2025": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "KADUGU 50G [20]"
+ },
+ "1302": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "KADUGU KALAPU KG"
+ },
+ "212": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "KADUGU ULLUNDHU 5RS"
+ },
+ "1413": {
+  "cat": "Beverages",
+  "type": "soda",
+  "_n": "KALIMARK 10RS GREEN CASE"
+ },
+ "1459": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "KALPASI KG"
+ },
+ "1199": {
+  "cat": "Snacks & Biscuits",
+  "type": "chips",
+  "_n": "KAMARKATTU N.S RS 2[100]"
+ },
+ "2037": {
+  "cat": "Rice & Atta",
+  "type": "sugar",
+  "_n": "KARKANDU"
+ },
+ "1222": {
+  "cat": "Personal Care",
+  "type": "shampoo",
+  "_n": "KARTHIKA SHIKAI 2RS KATTU"
+ },
+ "1224": {
+  "cat": "Personal Care",
+  "type": "shampoo",
+  "_n": "KARTHIKA SHIKKAI 2RS SAR"
+ },
+ "1527": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "KARUPU ELLU SAR"
+ },
+ "1460": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "KASA KASA KG"
+ },
+ "220": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "KASAKASA 5RS"
+ },
+ "2050": {
+  "cat": "Personal Care",
+  "type": "cream",
+  "_n": "KASTHURI MANJATHOOL 25RS"
+ },
+ "76": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "KASTHURI METHI 100G"
+ },
+ "77": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "KASTHURI METHI 1KG"
+ },
+ "2261": {
+  "cat": "Snacks & Biscuits",
+  "type": "chips",
+  "_n": "KAVIYA MURUKU 10RS(10)"
+ },
+ "2148": {
+  "cat": "Snacks & Biscuits",
+  "type": "chips",
+  "_n": "KAVIYA MURUKU 1RS"
+ },
+ "1119": {
+  "cat": "Snacks & Biscuits",
+  "type": "chips",
+  "_n": "KAVIYA MURUKU 5RS PKT"
+ },
+ "1463": {
+  "cat": "Chocolates & Candy",
+  "type": "candy",
+  "_n": "KINDER JOY RS 45 PC"
+ },
+ "107": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "KINGS"
+ },
+ "108": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "KINGS BUNDLE"
+ },
+ "898": {
+  "cat": "Masala & Spices",
+  "type": "pickle",
+  "_n": "KISSAN 25RS"
+ },
+ "899": {
+  "cat": "Masala & Spices",
+  "type": "pickle",
+  "_n": "KISSAN 2RS  CAS[11]"
+ },
+ "900": {
+  "cat": "Masala & Spices",
+  "type": "pickle",
+  "_n": "KISSAN 2RS [60 PC]"
+ },
+ "2085": {
+  "cat": "Dal & Pulses",
+  "type": "dal",
+  "_n": "KOLLU"
+ },
+ "191": {
+  "cat": "Dal & Pulses",
+  "type": "dal",
+  "_n": "KOLLU 5RS"
+ },
+ "522": {
+  "cat": "Chocolates & Candy",
+  "type": "candy",
+  "_n": "KOPIKO 115RS"
+ },
+ "521": {
+  "cat": "Chocolates & Candy",
+  "type": "candy",
+  "_n": "KOPIKO 50RS"
+ },
+ "523": {
+  "cat": "Chocolates & Candy",
+  "type": "candy",
+  "_n": "KOPIKO JAR 240RS"
+ },
+ "524": {
+  "cat": "Chocolates & Candy",
+  "type": "candy",
+  "_n": "KOPIKO JAR 650RS"
+ },
+ "2055": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "KRAAMBU"
+ },
+ "213": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "KRAAMBU 5RS"
+ },
+ "217": {
+  "cat": "Personal Care",
+  "type": "cream",
+  "_n": "KULI MANJAL 5RS"
+ },
+ "1243": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "L.G KATTI PC"
+ },
+ "1338": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "L.O.G KATTI RS 17 PC"
+ },
+ "316": {
+  "cat": "Personal Care",
+  "type": "generic",
+  "_n": "LASER 10RS SARAM"
+ },
+ "1486": {
+  "cat": "Personal Care",
+  "type": "generic",
+  "_n": "LASER BLADE"
+ },
+ "317": {
+  "cat": "Personal Care",
+  "type": "generic",
+  "_n": "LASER TIN"
+ },
+ "2140": {
+  "cat": "Snacks & Biscuits",
+  "type": "cake",
+  "_n": "LAVIAN BROWNIE 10RS"
+ },
+ "2225": {
+  "cat": "Personal Care",
+  "type": "toothpaste",
+  "_n": "LAZER BRUSH 20RS"
+ },
+ "368": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "LEMON 10RS"
+ },
+ "350": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "LEMON 5RS"
+ },
+ "1541": {
+  "cat": "Beverages",
+  "type": "coffee",
+  "_n": "LEVIESTA 2RS[K]"
+ },
+ "862": {
+  "cat": "Personal Care",
+  "type": "soap",
+  "_n": "LIFEBOUY 10RS"
+ },
+ "861": {
+  "cat": "Personal Care",
+  "type": "soap",
+  "_n": "LIFEBOUY 10RS[216]"
+ },
+ "863": {
+  "cat": "Personal Care",
+  "type": "soap",
+  "_n": "LIFEBOUY 36RS[126]"
+ },
+ "864": {
+  "cat": "Personal Care",
+  "type": "soap",
+  "_n": "LIFEBOUY 40RS"
+ },
+ "110": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "LIGHTS BUNDLE"
+ },
+ "109": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "LIGTHS"
+ },
+ "2100": {
+  "cat": "Beverages",
+  "type": "soda",
+  "_n": "LIMCA 40RS"
+ },
+ "2144": {
+  "cat": "Snacks & Biscuits",
+  "type": "nuts",
+  "_n": "LION HONEY 10RS"
+ },
+ "1591": {
+  "cat": "Snacks & Biscuits",
+  "type": "nuts",
+  "_n": "LION HONEY 15RS"
+ },
+ "2190": {
+  "cat": "Snacks & Biscuits",
+  "type": "nuts",
+  "_n": "LION HONEY 38RS"
+ },
+ "892": {
+  "cat": "Personal Care",
+  "type": "soap",
+  "_n": "LIRIL 39RS"
+ },
+ "2102": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "LITTLE HEARTS 10RS"
+ },
+ "2101": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "LITTLE HEARTS 5RS"
+ },
+ "2210": {
+  "cat": "Snacks & Biscuits",
+  "type": "cake",
+  "_n": "LOTTIE CHOCOLATE 1RS"
+ },
+ "1172": {
+  "cat": "Beverages",
+  "type": "soda",
+  "_n": "MAA APPLE 5RS CASE[100]"
+ },
+ "1173": {
+  "cat": "Beverages",
+  "type": "soda",
+  "_n": "MAA APPLE 5RS PC"
+ },
+ "1166": {
+  "cat": "Beverages",
+  "type": "soda",
+  "_n": "MAA MANGO 5RS CASE [100]"
+ },
+ "1171": {
+  "cat": "Beverages",
+  "type": "soda",
+  "_n": "MAA MANGO 5RS PC"
+ },
+ "2033": {
+  "cat": "Snacks & Biscuits",
+  "type": "noodles",
+  "_n": "MACRONI"
+ },
+ "697": {
+  "cat": "Snacks & Biscuits",
+  "type": "noodles",
+  "_n": "MAGGIE 15RS"
+ },
+ "696": {
+  "cat": "Snacks & Biscuits",
+  "type": "noodles",
+  "_n": "MAGGIE 15RS CASE[96]"
+ },
+ "694": {
+  "cat": "Snacks & Biscuits",
+  "type": "noodles",
+  "_n": "MAGGIE 24RS CASE[48]"
+ },
+ "695": {
+  "cat": "Snacks & Biscuits",
+  "type": "noodles",
+  "_n": "MAGGIE 30RS"
+ },
+ "699": {
+  "cat": "Snacks & Biscuits",
+  "type": "noodles",
+  "_n": "MAGIEE 44RS CASE[24]"
+ },
+ "698": {
+  "cat": "Snacks & Biscuits",
+  "type": "noodles",
+  "_n": "MAGIEE 60RS"
+ },
+ "2247": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "MALKIST 10RS [20]"
+ },
+ "1503": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "MALKIST 50RS"
+ },
+ "2077": {
+  "cat": "Baby Care",
+  "type": "baby",
+  "_n": "MAMYPOKO [S]"
+ },
+ "219": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "MANATHAKKALAI 5RS"
+ },
+ "1092": {
+  "cat": "Home Care",
+  "type": "agarbatti",
+  "_n": "MANGAL SAN 10RS CASE[20]"
+ },
+ "1093": {
+  "cat": "Home Care",
+  "type": "agarbatti",
+  "_n": "MANGAL SAN 10RS KATTU"
+ },
+ "1094": {
+  "cat": "Home Care",
+  "type": "agarbatti",
+  "_n": "MANGALDEEP 35RS KATTU[6]"
+ },
+ "1095": {
+  "cat": "Home Care",
+  "type": "agarbatti",
+  "_n": "MANGALDEEP 35RS PC"
+ },
+ "1097": {
+  "cat": "Home Care",
+  "type": "agarbatti",
+  "_n": "MANGALDEEP 50R PC"
+ },
+ "1096": {
+  "cat": "Home Care",
+  "type": "agarbatti",
+  "_n": "MANGALDEEP 50RS KATTU [6]"
+ },
+ "1361": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "MARATI MOKU KG"
+ },
+ "723": {
+  "cat": "Personal Care",
+  "type": "soap",
+  "_n": "MARGO 180RS"
+ },
+ "569": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "MARIE JEERA 10RS"
+ },
+ "184": {
+  "cat": "Snacks & Biscuits",
+  "type": "chips",
+  "_n": "MASALA MANILA 5RS"
+ },
+ "242": {
+  "cat": "Snacks & Biscuits",
+  "type": "chips",
+  "_n": "MASALA MANILAPAYIR 1KG"
+ },
+ "1073": {
+  "cat": "Snacks & Biscuits",
+  "type": "chips",
+  "_n": "MASALA PACHA.PAYIR KG"
+ },
+ "1300": {
+  "cat": "Personal Care",
+  "type": "generic",
+  "_n": "MASK ONE USE [100]"
+ },
+ "71": {
+  "cat": "Masala & Spices",
+  "type": "pickle",
+  "_n": "MAYONISE"
+ },
+ "1001": {
+  "cat": "Beverages",
+  "type": "coffee",
+  "_n": "MAZE COFEEE"
+ },
+ "1353": {
+  "cat": "Dal & Pulses",
+  "type": "dal",
+  "_n": "MEEN MAKER BIG KG"
+ },
+ "1577": {
+  "cat": "Dal & Pulses",
+  "type": "dal",
+  "_n": "MEEN MAKER SMALL"
+ },
+ "296": {
+  "cat": "Chocolates & Candy",
+  "type": "candy",
+  "_n": "MENTOS JAR"
+ },
+ "325": {
+  "cat": "Chocolates & Candy",
+  "type": "candy",
+  "_n": "MENTOS POUCH"
+ },
+ "302": {
+  "cat": "Home Care",
+  "type": "agarbatti",
+  "_n": "MERRON KATTU"
+ },
+ "304": {
+  "cat": "Home Care",
+  "type": "agarbatti",
+  "_n": "MERRON SARAM"
+ },
+ "1308": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "MILLAGU KG [NO. 1]"
+ },
+ "106": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "MINI BUNDLE"
+ },
+ "105": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "MINI FILTER"
+ },
+ "135": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "MINIKUTTY 1PCS"
+ },
+ "2279": {
+  "cat": "Beverages",
+  "type": "soda",
+  "_n": "MIRANDA 2LTR"
+ },
+ "2107": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "MIX PAD CIGERATE"
+ },
+ "190": {
+  "cat": "Snacks & Biscuits",
+  "type": "chips",
+  "_n": "MIXING 5RS"
+ },
+ "2021": {
+  "cat": "Dal & Pulses",
+  "type": "dal",
+  "_n": "MOCHAI"
+ },
+ "2264": {
+  "cat": "Home Care",
+  "type": "cleaner",
+  "_n": "MOLDING BRUSH [6]"
+ },
+ "1571": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "MOMS MAGIC 10RS"
+ },
+ "2162": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "MOND CIGERATTEE"
+ },
+ "714": {
+  "cat": "Snacks & Biscuits",
+  "type": "chips",
+  "_n": "MOONDHAAL 5RS"
+ },
+ "221": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "MOREMILAGA 5RS"
+ },
+ "2118": {
+  "cat": "Oils",
+  "type": "oil",
+  "_n": "MR GOLD 1/2"
+ },
+ "2119": {
+  "cat": "Oils",
+  "type": "oil",
+  "_n": "MR GOLD 1LTR"
+ },
+ "2022": {
+  "cat": "Dal & Pulses",
+  "type": "dal",
+  "_n": "MULLU PACHAIPAYIR"
+ },
+ "201": {
+  "cat": "Snacks & Biscuits",
+  "type": "nuts",
+  "_n": "MUNDHIRI 5RS"
+ },
+ "2016": {
+  "cat": "Snacks & Biscuits",
+  "type": "nuts",
+  "_n": "MUNDHIRI THRATCHAI 10RS"
+ },
+ "203": {
+  "cat": "Snacks & Biscuits",
+  "type": "nuts",
+  "_n": "MUNDHIRI THRATCHAI 5RS"
+ },
+ "2015": {
+  "cat": "Snacks & Biscuits",
+  "type": "nuts",
+  "_n": "MUNDIRI 10RS"
+ },
+ "403": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "MUTTON 10RS"
+ },
+ "624": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "MUTTON 50G"
+ },
+ "626": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "MUTTON 50G KATTU"
+ },
+ "625": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "MUTTON 50G SARAM"
+ },
+ "354": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "MUTTON 5RS"
+ },
+ "1115": {
+  "cat": "Personal Care",
+  "type": "soap",
+  "_n": "MYSORE.SAN RS 38 PC"
+ },
+ "1114": {
+  "cat": "Personal Care",
+  "type": "soap",
+  "_n": "MYSORE.SAN RS 82"
+ },
+ "31": {
+  "cat": "Personal Care",
+  "type": "generic",
+  "_n": "NAIL CUTTER BIG"
+ },
+ "30": {
+  "cat": "Personal Care",
+  "type": "generic",
+  "_n": "NAIL CUTTER SMALL"
+ },
+ "977": {
+  "cat": "Oils",
+  "type": "oil",
+  "_n": "NANDHINI 100ML BOX[10]"
+ },
+ "978": {
+  "cat": "Oils",
+  "type": "oil",
+  "_n": "NANDHINI 100ML KATTU"
+ },
+ "975": {
+  "cat": "Oils",
+  "type": "oil",
+  "_n": "NANDHINI 50ML BOX[10]"
+ },
+ "976": {
+  "cat": "Oils",
+  "type": "oil",
+  "_n": "NANDHINI 50ML KATTU"
+ },
+ "979": {
+  "cat": "Oils",
+  "type": "oil",
+  "_n": "NANDHINI BOX[20]"
+ },
+ "1356": {
+  "cat": "Beverages",
+  "type": "soda",
+  "_n": "NANNARI SYRUP"
+ },
+ "2125": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "NARASUS IDLY 5RS"
+ },
+ "146": {
+  "cat": "Stationery & General",
+  "type": "pen",
+  "_n": "NARTAJ SHARPENER"
+ },
+ "151": {
+  "cat": "Stationery & General",
+  "type": "pen",
+  "_n": "NATRAJ GEOMETRY MINI"
+ },
+ "145": {
+  "cat": "Stationery & General",
+  "type": "pen",
+  "_n": "NATRAJ LONG SCALE"
+ },
+ "144": {
+  "cat": "Stationery & General",
+  "type": "pen",
+  "_n": "NATRAJ SHORT SCALE"
+ },
+ "1322": {
+  "cat": "Rice & Atta",
+  "type": "sugar",
+  "_n": "NATTU SAKARAI(NALAM) 1/2"
+ },
+ "2133": {
+  "cat": "Dal & Pulses",
+  "type": "dal",
+  "_n": "NAVADHANIYAM 1KG"
+ },
+ "197": {
+  "cat": "Snacks & Biscuits",
+  "type": "chips",
+  "_n": "NENDHARAM 5RS"
+ },
+ "1594": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "NICE"
+ },
+ "427": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "NIRAI INJI POONDU 5RS"
+ },
+ "423": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "NIRAI LEMON 5RS"
+ },
+ "424": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "NIRAI MANGO 5RS"
+ },
+ "428": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "NIRAI MATTAI 5RS"
+ },
+ "426": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "NIRAI MIXED 5RS"
+ },
+ "425": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "NIRAI NARTHANGA 5RS"
+ },
+ "422": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "NIRAI ONION 5RS"
+ },
+ "421": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "NIRAI POONDU 5RS"
+ },
+ "1491": {
+  "cat": "Home Care",
+  "type": "agarbatti",
+  "_n": "NIVARANA 90 KATTU"
+ },
+ "1490": {
+  "cat": "Home Care",
+  "type": "agarbatti",
+  "_n": "NIVARANA 90 SAR"
+ },
+ "165": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "NIZAM 1RS BIG"
+ },
+ "164": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "NIZAM 1RS SMALL"
+ },
+ "167": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "NIZAM 2RS"
+ },
+ "166": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "NIZAM 2RS 1 SARAM"
+ },
+ "169": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "NIZAM 50PS BIG"
+ },
+ "168": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "NIZAM 50PS SMALL"
+ },
+ "1285": {
+  "cat": "Snacks & Biscuits",
+  "type": "noodles",
+  "_n": "NOODLES 1 TO 3 10RS SAR"
+ },
+ "1206": {
+  "cat": "Snacks & Biscuits",
+  "type": "noodles",
+  "_n": "NOODLES RICHY KG"
+ },
+ "1023": {
+  "cat": "Home Care",
+  "type": "cleaner",
+  "_n": "ODONIL 192RS PC"
+ },
+ "2061": {
+  "cat": "Home Care",
+  "type": "cleaner",
+  "_n": "ODONIL 220RS"
+ },
+ "2180": {
+  "cat": "Home Care",
+  "type": "cleaner",
+  "_n": "ODONIL 25RS [10]"
+ },
+ "1022": {
+  "cat": "Home Care",
+  "type": "cleaner",
+  "_n": "ODONIL RS 58 KATTU[24]"
+ },
+ "65": {
+  "cat": "Masala & Spices",
+  "type": "pickle",
+  "_n": "OHMS SOYA"
+ },
+ "67": {
+  "cat": "Masala & Spices",
+  "type": "pickle",
+  "_n": "OHMS TOMATO"
+ },
+ "1123": {
+  "cat": "Home Care",
+  "type": "cleaner",
+  "_n": "OK SPOT ON 5RS CASE[12]"
+ },
+ "1124": {
+  "cat": "Home Care",
+  "type": "cleaner",
+  "_n": "OK SPOT ON 5RS SAR"
+ },
+ "230": {
+  "cat": "Snacks & Biscuits",
+  "type": "chips",
+  "_n": "OLABAGADA 5RS"
+ },
+ "1458": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "OMAM KG"
+ },
+ "1399": {
+  "cat": "Personal Care",
+  "type": "water",
+  "_n": "OMAM WATER KATTU [10]"
+ },
+ "2129": {
+  "cat": "Snacks & Biscuits",
+  "type": "cake",
+  "_n": "OOTY UNIVERSAL 5RS"
+ },
+ "1134": {
+  "cat": "Snacks & Biscuits",
+  "type": "cake",
+  "_n": "OOTY VARIKAI JAR"
+ },
+ "1428": {
+  "cat": "Personal Care",
+  "type": "toothpaste",
+  "_n": "ORAL B 30RS SAR"
+ },
+ "1426": {
+  "cat": "Personal Care",
+  "type": "toothpaste",
+  "_n": "ORAL B BRUSH 20RS SAR"
+ },
+ "666": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "OREO 10RS"
+ },
+ "668": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "OREO 10RS CASE"
+ },
+ "667": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "OREO 10RS KATTU"
+ },
+ "2047": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "OREO 5RS [32]"
+ },
+ "2241": {
+  "cat": "Chocolates & Candy",
+  "type": "candy",
+  "_n": "OTTER CHOCALATE 1RS"
+ },
+ "1178": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "PAAKU"
+ },
+ "179": {
+  "cat": "Snacks & Biscuits",
+  "type": "cake",
+  "_n": "PAALBUN"
+ },
+ "1038": {
+  "cat": "Rice & Atta",
+  "type": "rice",
+  "_n": "PACHANAMALA"
+ },
+ "192": {
+  "cat": "Dal & Pulses",
+  "type": "dal",
+  "_n": "PACHAPAYIR 5RS"
+ },
+ "23": {
+  "cat": "Rice & Atta",
+  "type": "rice",
+  "_n": "PACHARASI KRISHNA"
+ },
+ "188": {
+  "cat": "Snacks & Biscuits",
+  "type": "nuts",
+  "_n": "PAERICHAI 5RS"
+ },
+ "1286": {
+  "cat": "Dal & Pulses",
+  "type": "dal",
+  "_n": "PAITHA PARUPU KG"
+ },
+ "327": {
+  "cat": "Home Care",
+  "type": "agarbatti",
+  "_n": "PANJU THIRI"
+ },
+ "1509": {
+  "cat": "Personal Care",
+  "type": "cream",
+  "_n": "PANNER ROSE WATER 10RS"
+ },
+ "1438": {
+  "cat": "Personal Care",
+  "type": "shampoo",
+  "_n": "PANTENE 2RS SAR"
+ },
+ "1437": {
+  "cat": "Personal Care",
+  "type": "shampoo",
+  "_n": "PANTENE4RS SAR"
+ },
+ "401": {
+  "cat": "Stationery & General",
+  "type": "pen",
+  "_n": "PAPER ROLL"
+ },
+ "1449": {
+  "cat": "Stationery & General",
+  "type": "pen",
+  "_n": "PAPER RULED SQ"
+ },
+ "1450": {
+  "cat": "Stationery & General",
+  "type": "pen",
+  "_n": "PAPER UNRULED SQ"
+ },
+ "463": {
+  "cat": "Personal Care",
+  "type": "hairoil",
+  "_n": "PARA 10RS"
+ },
+ "462": {
+  "cat": "Personal Care",
+  "type": "hairoil",
+  "_n": "PARA 10RS KATTU"
+ },
+ "466": {
+  "cat": "Personal Care",
+  "type": "hairoil",
+  "_n": "PARA 20RS"
+ },
+ "467": {
+  "cat": "Personal Care",
+  "type": "hairoil",
+  "_n": "PARA 20RS KATTU"
+ },
+ "464": {
+  "cat": "Personal Care",
+  "type": "hairoil",
+  "_n": "PARA 34RS KATTU"
+ },
+ "465": {
+  "cat": "Personal Care",
+  "type": "hairoil",
+  "_n": "PARA 63RS"
+ },
+ "475": {
+  "cat": "Personal Care",
+  "type": "hairoil",
+  "_n": "PARA AYUR 35RS"
+ },
+ "476": {
+  "cat": "Personal Care",
+  "type": "hairoil",
+  "_n": "PARA AYUR 64"
+ },
+ "474": {
+  "cat": "Personal Care",
+  "type": "hairoil",
+  "_n": "PARA BOTTLE 111RS"
+ },
+ "473": {
+  "cat": "Personal Care",
+  "type": "hairoil",
+  "_n": "PARA BOTTLE 157 RS"
+ },
+ "479": {
+  "cat": "Personal Care",
+  "type": "hairoil",
+  "_n": "PARA JASMINE 10RS KATTU"
+ },
+ "480": {
+  "cat": "Personal Care",
+  "type": "hairoil",
+  "_n": "PARA JASMINE 10RS SARAM"
+ },
+ "477": {
+  "cat": "Personal Care",
+  "type": "hairoil",
+  "_n": "PARA JASMINE 20RS"
+ },
+ "478": {
+  "cat": "Personal Care",
+  "type": "hairoil",
+  "_n": "PARA JASMINE 45RS"
+ },
+ "481": {
+  "cat": "Personal Care",
+  "type": "hairoil",
+  "_n": "PARA JASMINE 80RS"
+ },
+ "469": {
+  "cat": "Personal Care",
+  "type": "hairoil",
+  "_n": "PARA POUCH 100ML KATTU"
+ },
+ "468": {
+  "cat": "Personal Care",
+  "type": "hairoil",
+  "_n": "PARA POUCH 10RS KATTU"
+ },
+ "470": {
+  "cat": "Personal Care",
+  "type": "hairoil",
+  "_n": "PARA POUCH 32RS"
+ },
+ "472": {
+  "cat": "Personal Care",
+  "type": "hairoil",
+  "_n": "PARA POUCH 35RS KATTU"
+ },
+ "471": {
+  "cat": "Personal Care",
+  "type": "hairoil",
+  "_n": "PARA POUCH 56RS"
+ },
+ "2048": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "PARLE G 10RS"
+ },
+ "1152": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "PARLE G 3RS CASE [6]"
+ },
+ "1263": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "PARLEG 3RS KATTU"
+ },
+ "1135": {
+  "cat": "Rice & Atta",
+  "type": "sugar",
+  "_n": "PARRY SUGAR 1KG PKT"
+ },
+ "1565": {
+  "cat": "Rice & Atta",
+  "type": "sugar",
+  "_n": "PARRY SUGAR 200G"
+ },
+ "1143": {
+  "cat": "Rice & Atta",
+  "type": "sugar",
+  "_n": "PARRY SUGAR 200G BAG[125]"
+ },
+ "2010": {
+  "cat": "Rice & Atta",
+  "type": "sugar",
+  "_n": "PARRY SUGAR 25KG"
+ },
+ "1508": {
+  "cat": "Rice & Atta",
+  "type": "sugar",
+  "_n": "PARRY SUGAR 500G"
+ },
+ "2248": {
+  "cat": "Chocolates & Candy",
+  "type": "candy",
+  "_n": "PATANJALI KICK UP 1RS"
+ },
+ "890": {
+  "cat": "Personal Care",
+  "type": "soap",
+  "_n": "PEARS BLUE 50RS"
+ },
+ "889": {
+  "cat": "Personal Care",
+  "type": "soap",
+  "_n": "PEARS GOLD 50RS"
+ },
+ "891": {
+  "cat": "Personal Care",
+  "type": "soap",
+  "_n": "PEARS GREEN 63RS"
+ },
+ "150": {
+  "cat": "Stationery & General",
+  "type": "pen",
+  "_n": "PELIKON"
+ },
+ "2052": {
+  "cat": "Chocolates & Candy",
+  "type": "candy",
+  "_n": "PERK 10RS"
+ },
+ "672": {
+  "cat": "Chocolates & Candy",
+  "type": "candy",
+  "_n": "PERK 5RS"
+ },
+ "673": {
+  "cat": "Chocolates & Candy",
+  "type": "candy",
+  "_n": "PERK 5RS BOX"
+ },
+ "2093": {
+  "cat": "Home Care",
+  "type": "cleaner",
+  "_n": "PHENOYL 1LTR"
+ },
+ "245": {
+  "cat": "Home Care",
+  "type": "cleaner",
+  "_n": "PHENOYL BIG"
+ },
+ "1397": {
+  "cat": "Home Care",
+  "type": "cleaner",
+  "_n": "PITAMBARI 5RS SAR"
+ },
+ "2254": {
+  "cat": "Home Care",
+  "type": "cleaner",
+  "_n": "PITHAMBARI 10RS"
+ },
+ "693": {
+  "cat": "Chocolates & Candy",
+  "type": "candy",
+  "_n": "POLO 2RS"
+ },
+ "692": {
+  "cat": "Chocolates & Candy",
+  "type": "candy",
+  "_n": "POLO 5RS"
+ },
+ "1170": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "POONDU BIG KG"
+ },
+ "2165": {
+  "cat": "Snacks & Biscuits",
+  "type": "chips",
+  "_n": "POP POP UP 10RS"
+ },
+ "2159": {
+  "cat": "Snacks & Biscuits",
+  "type": "chips",
+  "_n": "POPCORN SALTED 5RS"
+ },
+ "2208": {
+  "cat": "Snacks & Biscuits",
+  "type": "cake",
+  "_n": "PORA VARUKI 2RS"
+ },
+ "2169": {
+  "cat": "Snacks & Biscuits",
+  "type": "chips",
+  "_n": "PORRII"
+ },
+ "342": {
+  "cat": "Home Care",
+  "type": "cleaner",
+  "_n": "POWER 5RS KATTU"
+ },
+ "343": {
+  "cat": "Home Care",
+  "type": "cleaner",
+  "_n": "POWER 5RS SARAM"
+ },
+ "346": {
+  "cat": "Home Care",
+  "type": "cleaner",
+  "_n": "POWER GREEN 10RS"
+ },
+ "344": {
+  "cat": "Home Care",
+  "type": "cleaner",
+  "_n": "POWER GREEN 10RS SARAM"
+ },
+ "329": {
+  "cat": "Home Care",
+  "type": "cleaner",
+  "_n": "POWER LAVANDER 45RS"
+ },
+ "328": {
+  "cat": "Home Care",
+  "type": "cleaner",
+  "_n": "POWER LIME 45RS"
+ },
+ "1598": {
+  "cat": "Home Care",
+  "type": "cleaner",
+  "_n": "POWER MAHA JUMBO 10RS"
+ },
+ "331": {
+  "cat": "Home Care",
+  "type": "cleaner",
+  "_n": "POWER PAPAYA 50RS"
+ },
+ "332": {
+  "cat": "Home Care",
+  "type": "cleaner",
+  "_n": "POWER ROSE 45RS"
+ },
+ "2049": {
+  "cat": "Personal Care",
+  "type": "toothpaste",
+  "_n": "POYERA PALPODI"
+ },
+ "341": {
+  "cat": "Chocolates & Candy",
+  "type": "candy",
+  "_n": "PUDDING 5RS JAR"
+ },
+ "1246": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "PUGAI .ILLAI 1/4"
+ },
+ "1477": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "PUGAI. THUNDU"
+ },
+ "1000": {
+  "cat": "Chocolates & Candy",
+  "type": "candy",
+  "_n": "PULSE MANGO"
+ },
+ "1004": {
+  "cat": "Chocolates & Candy",
+  "type": "candy",
+  "_n": "PULSE MANGO SHOTS 5RS SAR"
+ },
+ "999": {
+  "cat": "Chocolates & Candy",
+  "type": "candy",
+  "_n": "PULSE MIXED"
+ },
+ "2176": {
+  "cat": "Snacks & Biscuits",
+  "type": "cake",
+  "_n": "PURE MAGIC 5RS [30]"
+ },
+ "20": {
+  "cat": "Rice & Atta",
+  "type": "rice",
+  "_n": "PUZUNGAL"
+ },
+ "1032": {
+  "cat": "Rice & Atta",
+  "type": "rice",
+  "_n": "PUZUNGAL BADMINI BAG[26]"
+ },
+ "1033": {
+  "cat": "Rice & Atta",
+  "type": "rice",
+  "_n": "PUZUNGAL BADMINI KG"
+ },
+ "13": {
+  "cat": "Rice & Atta",
+  "type": "rice",
+  "_n": "PUZUNGAL [26]"
+ },
+ "311": {
+  "cat": "Personal Care",
+  "type": "generic",
+  "_n": "R.S THAILAM"
+ },
+ "514": {
+  "cat": "Rice & Atta",
+  "type": "atta",
+  "_n": "RAGI 500G"
+ },
+ "2008": {
+  "cat": "Rice & Atta",
+  "type": "atta",
+  "_n": "RAGI 500G SAKTHI"
+ },
+ "2262": {
+  "cat": "Snacks & Biscuits",
+  "type": "chips",
+  "_n": "RAMZ KURE KURE 5RS[14]"
+ },
+ "482": {
+  "cat": "Beverages",
+  "type": "soda",
+  "_n": "REVIVE 37RS"
+ },
+ "483": {
+  "cat": "Beverages",
+  "type": "soda",
+  "_n": "REVIVE 76RS"
+ },
+ "897": {
+  "cat": "Personal Care",
+  "type": "soap",
+  "_n": "REXONA 38RS"
+ },
+ "1584": {
+  "cat": "Personal Care",
+  "type": "generic",
+  "_n": "ROLL ON 65RS"
+ },
+ "602": {
+  "cat": "Stationery & General",
+  "type": "pen",
+  "_n": "RULED SHORT SIZE 144PGS"
+ },
+ "2220": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "RUSK THOOL"
+ },
+ "1055": {
+  "cat": "Home Care",
+  "type": "cleaner",
+  "_n": "SABENA 20RS BAG[60]"
+ },
+ "1056": {
+  "cat": "Home Care",
+  "type": "cleaner",
+  "_n": "SABENA 20RS PC"
+ },
+ "1057": {
+  "cat": "Home Care",
+  "type": "cleaner",
+  "_n": "SABENA 5RS BAG [150]"
+ },
+ "1058": {
+  "cat": "Home Care",
+  "type": "cleaner",
+  "_n": "SABENA 5RS KATTU [50]"
+ },
+ "1059": {
+  "cat": "Home Care",
+  "type": "cleaner",
+  "_n": "SABENA 5RS PC"
+ },
+ "1357": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "SABJA SEEDS KG"
+ },
+ "171": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "SALT BISCUIT 1RS"
+ },
+ "172": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "SALT BISCUIT 2RS"
+ },
+ "1362": {
+  "cat": "Snacks & Biscuits",
+  "type": "nuts",
+  "_n": "SALT PISTA 250G"
+ },
+ "546": {
+  "cat": "Rice & Atta",
+  "type": "noodles",
+  "_n": "SAMEYA NARASUS"
+ },
+ "324": {
+  "cat": "Home Care",
+  "type": "agarbatti",
+  "_n": "SANDHANAM"
+ },
+ "1223": {
+  "cat": "Personal Care",
+  "type": "generic",
+  "_n": "SARIDON TAB STRIP"
+ },
+ "1207": {
+  "cat": "Masala & Spices",
+  "type": "pickle",
+  "_n": "SAUCE 15RS FOD RITE PC"
+ },
+ "1409": {
+  "cat": "Stationery & General",
+  "type": "pen",
+  "_n": "SCALE LONG BOX"
+ },
+ "1410": {
+  "cat": "Stationery & General",
+  "type": "pen",
+  "_n": "SCALE SMALL BOX"
+ },
+ "103": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "SCISSORS"
+ },
+ "104": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "SCISSORS BUNDLE"
+ },
+ "2026": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "SEERAGAM 50G [20]"
+ },
+ "206": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "SEERAGAM 5RS"
+ },
+ "1299": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "SEEVAL 10RS KATTU[10]"
+ },
+ "896": {
+  "cat": "Personal Care",
+  "type": "toothpaste",
+  "_n": "SENSOD FRESH GEL 125RS"
+ },
+ "894": {
+  "cat": "Personal Care",
+  "type": "toothpaste",
+  "_n": "SENSOD FRESH GEL 80RS"
+ },
+ "895": {
+  "cat": "Personal Care",
+  "type": "toothpaste",
+  "_n": "SENSOD MINT 125RS"
+ },
+ "893": {
+  "cat": "Personal Care",
+  "type": "toothpaste",
+  "_n": "SENSOD MINT 80RS"
+ },
+ "1568": {
+  "cat": "Personal Care",
+  "type": "toothpaste",
+  "_n": "SENSODYNE BRUSH 35RS"
+ },
+ "1162": {
+  "cat": "Oils",
+  "type": "oil",
+  "_n": "SF 100ML G. PRIYAM  BOX [10]"
+ },
+ "1247": {
+  "cat": "Oils",
+  "type": "oil",
+  "_n": "SF 100ML G.PRIYAM KATTU"
+ },
+ "1109": {
+  "cat": "Oils",
+  "type": "oil",
+  "_n": "SF 10RS SAR"
+ },
+ "1606": {
+  "cat": "Oils",
+  "type": "oil",
+  "_n": "SF 500ML S-GOLD [20]"
+ },
+ "2257": {
+  "cat": "Oils",
+  "type": "oil",
+  "_n": "SF AISHWAR 1LTR"
+ },
+ "980": {
+  "cat": "Oils",
+  "type": "oil",
+  "_n": "SF AISWAR 1/2 PC"
+ },
+ "973": {
+  "cat": "Oils",
+  "type": "oil",
+  "_n": "SF MAMI 1/2 BOX[20]"
+ },
+ "974": {
+  "cat": "Oils",
+  "type": "oil",
+  "_n": "SF MAMI 1/2 PC"
+ },
+ "971": {
+  "cat": "Oils",
+  "type": "oil",
+  "_n": "SF MAMI 1L BOX[10]"
+ },
+ "972": {
+  "cat": "Oils",
+  "type": "oil",
+  "_n": "SF MAMI 1L PC"
+ },
+ "1608": {
+  "cat": "Oils",
+  "type": "oil",
+  "_n": "SF S- GOLD 500ML"
+ },
+ "1609": {
+  "cat": "Oils",
+  "type": "oil",
+  "_n": "SF S-GOLD 1L"
+ },
+ "1607": {
+  "cat": "Oils",
+  "type": "oil",
+  "_n": "SF S-GOLD 1L [10]"
+ },
+ "63": {
+  "cat": "Masala & Spices",
+  "type": "pickle",
+  "_n": "SHARAL TOMATO"
+ },
+ "1452": {
+  "cat": "Stationery & General",
+  "type": "pen",
+  "_n": "SHORT SIZE RULED PC"
+ },
+ "307": {
+  "cat": "Home Care",
+  "type": "agarbatti",
+  "_n": "SIGAPPU 2RS"
+ },
+ "301": {
+  "cat": "Home Care",
+  "type": "agarbatti",
+  "_n": "SIGAPU KATTU"
+ },
+ "303": {
+  "cat": "Home Care",
+  "type": "agarbatti",
+  "_n": "SIGAPU SARAM"
+ },
+ "2104": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "SINFY ALMOND 10RS [24]"
+ },
+ "208": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "SOAMBU 5RS"
+ },
+ "2116": {
+  "cat": "Snacks & Biscuits",
+  "type": "chips",
+  "_n": "SOAN PAPADI 5RS"
+ },
+ "1325": {
+  "cat": "Personal Care",
+  "type": "generic",
+  "_n": "SOODAM 1RS BIG"
+ },
+ "1209": {
+  "cat": "Personal Care",
+  "type": "generic",
+  "_n": "SOODAM 1RS SMAL"
+ },
+ "1324": {
+  "cat": "Personal Care",
+  "type": "generic",
+  "_n": "SOODAM 2RS"
+ },
+ "1136": {
+  "cat": "Personal Care",
+  "type": "generic",
+  "_n": "SOODAM 5RS"
+ },
+ "2126": {
+  "cat": "Chocolates & Candy",
+  "type": "candy",
+  "_n": "SOUR CHOCALATE 1RS"
+ },
+ "2178": {
+  "cat": "Masala & Spices",
+  "type": "pickle",
+  "_n": "SOYA SAUCE 25RS"
+ },
+ "62": {
+  "cat": "Masala & Spices",
+  "type": "pickle",
+  "_n": "SOYA YEN"
+ },
+ "1575": {
+  "cat": "Chocolates & Candy",
+  "type": "candy",
+  "_n": "SPECIAL CHOCALATE 5RS"
+ },
+ "42": {
+  "cat": "Home Care",
+  "type": "cleaner",
+  "_n": "SPONGE WHITE"
+ },
+ "1284": {
+  "cat": "Rice & Atta",
+  "type": "sugar",
+  "_n": "SUGAR"
+ },
+ "1107": {
+  "cat": "Rice & Atta",
+  "type": "sugar",
+  "_n": "SUGAR  50KG"
+ },
+ "431": {
+  "cat": "Personal Care",
+  "type": "generic",
+  "_n": "SULUKU BANDAID"
+ },
+ "216": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "SUNDAKKAI 5RS"
+ },
+ "702": {
+  "cat": "Beverages",
+  "type": "coffee",
+  "_n": "SUNRISE 10RS CASE"
+ },
+ "680": {
+  "cat": "Beverages",
+  "type": "coffee",
+  "_n": "SUNRISE 10RS SARAM"
+ },
+ "681": {
+  "cat": "Beverages",
+  "type": "coffee",
+  "_n": "SUNRISE 200G"
+ },
+ "703": {
+  "cat": "Beverages",
+  "type": "coffee",
+  "_n": "SUNRISE 200G KATTU[1KG]"
+ },
+ "700": {
+  "cat": "Beverages",
+  "type": "coffee",
+  "_n": "SUNRISE 2RS CASE"
+ },
+ "677": {
+  "cat": "Beverages",
+  "type": "coffee",
+  "_n": "SUNRISE 2RS KATTU"
+ },
+ "676": {
+  "cat": "Beverages",
+  "type": "coffee",
+  "_n": "SUNRISE 2RS SARAM"
+ },
+ "701": {
+  "cat": "Beverages",
+  "type": "coffee",
+  "_n": "SUNRISE 5RS CASE"
+ },
+ "679": {
+  "cat": "Beverages",
+  "type": "coffee",
+  "_n": "SUNRISE 5RS KATTU"
+ },
+ "678": {
+  "cat": "Beverages",
+  "type": "coffee",
+  "_n": "SUNRISE 5RS SARAM"
+ },
+ "1442": {
+  "cat": "Oils",
+  "type": "oil",
+  "_n": "SVS 1 L BOX [10]"
+ },
+ "1443": {
+  "cat": "Oils",
+  "type": "oil",
+  "_n": "SVS 1L PC"
+ },
+ "1444": {
+  "cat": "Oils",
+  "type": "oil",
+  "_n": "SVS 500ML BOX [20]"
+ },
+ "1445": {
+  "cat": "Oils",
+  "type": "oil",
+  "_n": "SVS 500ML PC"
+ },
+ "1504": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "SWIFT CIGERATE"
+ },
+ "787": {
+  "cat": "Beverages",
+  "type": "tea",
+  "_n": "TAJMAHAL SARAM[20PCS]"
+ },
+ "2098": {
+  "cat": "Snacks & Biscuits",
+  "type": "chips",
+  "_n": "TAKA TAKA KURE 5RS"
+ },
+ "2260": {
+  "cat": "Snacks & Biscuits",
+  "type": "cake",
+  "_n": "TEA CAKE 2RS"
+ },
+ "986": {
+  "cat": "Oils",
+  "type": "oil",
+  "_n": "THANGAM 1/2 PC"
+ },
+ "985": {
+  "cat": "Oils",
+  "type": "oil",
+  "_n": "THANGAM 1/2L BOX[20]"
+ },
+ "983": {
+  "cat": "Oils",
+  "type": "oil",
+  "_n": "THANGAM 100ML BOX[10]"
+ },
+ "984": {
+  "cat": "Oils",
+  "type": "oil",
+  "_n": "THANGAM 100ML KATTU"
+ },
+ "1501": {
+  "cat": "Oils",
+  "type": "oil",
+  "_n": "THANGAM 10RS SAR"
+ },
+ "981": {
+  "cat": "Oils",
+  "type": "oil",
+  "_n": "THANGAM 50ML BOX [10]"
+ },
+ "982": {
+  "cat": "Oils",
+  "type": "oil",
+  "_n": "THANGAM 50ML KATTU"
+ },
+ "1564": {
+  "cat": "Snacks & Biscuits",
+  "type": "nuts",
+  "_n": "THEN NELLIKA 10RS"
+ },
+ "1310": {
+  "cat": "Snacks & Biscuits",
+  "type": "nuts",
+  "_n": "THRACHAI YELLOW KG"
+ },
+ "202": {
+  "cat": "Snacks & Biscuits",
+  "type": "nuts",
+  "_n": "THRATCHAI 5RS"
+ },
+ "585": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "TIG KRUNCH 5RS [180]"
+ },
+ "582": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "TIGER 3RS"
+ },
+ "581": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "TIGER 3RS [216]"
+ },
+ "584": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "TIGER 5RS"
+ },
+ "583": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "TIGER 5RS [144]"
+ },
+ "588": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "TIGER CRM ELACHI 5RS"
+ },
+ "590": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "TIGER CRM ORANGE 5RS"
+ },
+ "587": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "TIGER CRM VAN 5RS"
+ },
+ "586": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "TIGER KRUNCH 5RS"
+ },
+ "2207": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "TIME PASS 5RS"
+ },
+ "156": {
+  "cat": "Stationery & General",
+  "type": "pen",
+  "_n": "TIP 0.5"
+ },
+ "157": {
+  "cat": "Stationery & General",
+  "type": "pen",
+  "_n": "TIP 0.7"
+ },
+ "70": {
+  "cat": "Masala & Spices",
+  "type": "pickle",
+  "_n": "TOMATO SAUCE 1RS"
+ },
+ "2086": {
+  "cat": "Snacks & Biscuits",
+  "type": "noodles",
+  "_n": "TOP RAMEN 10RS"
+ },
+ "117": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "TOTAL"
+ },
+ "118": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "TOTAL (30)"
+ },
+ "119": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "TOTAL (60)"
+ },
+ "958": {
+  "cat": "Oils",
+  "type": "oil",
+  "_n": "TRC GOLD 1/2 PC"
+ },
+ "957": {
+  "cat": "Oils",
+  "type": "oil",
+  "_n": "TRC GOLD 1/2BOX[20]"
+ },
+ "955": {
+  "cat": "Oils",
+  "type": "oil",
+  "_n": "TRC GOLD 1L BOX[10]"
+ },
+ "956": {
+  "cat": "Oils",
+  "type": "oil",
+  "_n": "TRC GOLD 1L PC"
+ },
+ "1515": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "TREAT VANILA 10RS"
+ },
+ "2059": {
+  "cat": "Snacks & Biscuits",
+  "type": "nuts",
+  "_n": "TUTTI FRUITI"
+ },
+ "367": {
+  "cat": "Home Care",
+  "type": "agarbatti",
+  "_n": "TWINKLE PANJU"
+ },
+ "1529": {
+  "cat": "Snacks & Biscuits",
+  "type": "biscuit",
+  "_n": "UNIBIC 5RS"
+ },
+ "1031": {
+  "cat": "Rice & Atta",
+  "type": "rice",
+  "_n": "UNITY BASUMATHI BAG[30]"
+ },
+ "1030": {
+  "cat": "Rice & Atta",
+  "type": "rice",
+  "_n": "UNITY BASUMATHI KG"
+ },
+ "2076": {
+  "cat": "Home Care",
+  "type": "agarbatti",
+  "_n": "UPASANNA 10RS"
+ },
+ "2209": {
+  "cat": "Home Care",
+  "type": "agarbatti",
+  "_n": "UPASANNA 50RS"
+ },
+ "2232": {
+  "cat": "Home Care",
+  "type": "agarbatti",
+  "_n": "UPASANNA 5RS"
+ },
+ "173": {
+  "cat": "Snacks & Biscuits",
+  "type": "cake",
+  "_n": "VARUKI 2RS"
+ },
+ "174": {
+  "cat": "Snacks & Biscuits",
+  "type": "cake",
+  "_n": "VARUKI 3RS"
+ },
+ "175": {
+  "cat": "Snacks & Biscuits",
+  "type": "cake",
+  "_n": "VARUKI 5RS"
+ },
+ "321": {
+  "cat": "Personal Care",
+  "type": "hairoil",
+  "_n": "VASMOL 35RS"
+ },
+ "320": {
+  "cat": "Personal Care",
+  "type": "hairoil",
+  "_n": "VASMOL 65RS"
+ },
+ "80": {
+  "cat": "Masala & Spices",
+  "type": "pickle",
+  "_n": "VEEBA MEXICAN 1KG"
+ },
+ "1526": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "VELLA ELLU 50G SAR"
+ },
+ "2234": {
+  "cat": "Dal & Pulses",
+  "type": "dal",
+  "_n": "VELLA KAARMANI"
+ },
+ "1305": {
+  "cat": "Rice & Atta",
+  "type": "sugar",
+  "_n": "VELLAM"
+ },
+ "1369": {
+  "cat": "Snacks & Biscuits",
+  "type": "nuts",
+  "_n": "VELLARI VEDHAI KG"
+ },
+ "211": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "VENDHAYAM 5RS"
+ },
+ "1321": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "VENDHIYAM"
+ },
+ "2023": {
+  "cat": "Masala & Spices",
+  "type": "spice",
+  "_n": "VENDHIYAM 50G [20]"
+ },
+ "306": {
+  "cat": "Home Care",
+  "type": "agarbatti",
+  "_n": "VIBUTHI 12RS"
+ },
+ "305": {
+  "cat": "Home Care",
+  "type": "agarbatti",
+  "_n": "VIBUTHI 6RS"
+ },
+ "326": {
+  "cat": "Home Care",
+  "type": "agarbatti",
+  "_n": "VILAKKUTHIRI"
+ },
+ "2182": {
+  "cat": "Home Care",
+  "type": "agarbatti",
+  "_n": "VILLAKU THIRI 10RS [12]"
+ },
+ "247": {
+  "cat": "Masala & Spices",
+  "type": "pickle",
+  "_n": "VINEGAR"
+ },
+ "2145": {
+  "cat": "Beverages",
+  "type": "tea",
+  "_n": "WAGH BAKRI 1KG"
+ },
+ "2146": {
+  "cat": "Beverages",
+  "type": "tea",
+  "_n": "WAGH BAKRI 250G"
+ },
+ "51": {
+  "cat": "Home Care",
+  "type": "cleaner",
+  "_n": "WASHING BRUSH BIG"
+ },
+ "50": {
+  "cat": "Home Care",
+  "type": "cleaner",
+  "_n": "WASHING BRUSH SMALL"
+ },
+ "115": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "WAVE"
+ },
+ "116": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "WAVE BUNDLE"
+ },
+ "1562": {
+  "cat": "Personal Care",
+  "type": "cream",
+  "_n": "WHITE BEAUTY 55RS"
+ },
+ "1561": {
+  "cat": "Personal Care",
+  "type": "cream",
+  "_n": "WHITE BEAUTY 88RS"
+ },
+ "988": {
+  "cat": "Stationery & General",
+  "type": "pen",
+  "_n": "WHITE CHALK BAG[20]"
+ },
+ "987": {
+  "cat": "Stationery & General",
+  "type": "pen",
+  "_n": "WHITE CHALK BOX"
+ },
+ "1232": {
+  "cat": "Personal Care",
+  "type": "generic",
+  "_n": "WILKINSON BLADE BOX [5]"
+ },
+ "113": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "WILLS"
+ },
+ "114": {
+  "cat": "Tobacco & Pan",
+  "type": "tobacco",
+  "_n": "WILLS BUNDLE"
+ },
+ "82": {
+  "cat": "Personal Care",
+  "type": "generic",
+  "_n": "WOOD BUDS"
+ },
+ "1563": {
+  "cat": "Personal Care",
+  "type": "generic",
+  "_n": "WOODWARDS 65RS"
+ },
+ "1082": {
+  "cat": "Snacks & Biscuits",
+  "type": "noodles",
+  "_n": "YIPEE 28RS"
+ },
+ "1084": {
+  "cat": "Snacks & Biscuits",
+  "type": "noodles",
+  "_n": "YIPEE 82RS PC"
+ },
+ "1080": {
+  "cat": "Snacks & Biscuits",
+  "type": "noodles",
+  "_n": "YIPEE RS 15 CASE[96]"
+ },
+ "1081": {
+  "cat": "Snacks & Biscuits",
+  "type": "noodles",
+  "_n": "YIPEE RS15PC"
+ },
+ "1083": {
+  "cat": "Snacks & Biscuits",
+  "type": "noodles",
+  "_n": "YIPPE RS 60PC"
+ },
+ "1208": {
+  "cat": "Home Care",
+  "type": "agarbatti",
+  "_n": "ZED BLACK 10RS KATTU"
+ },
+ "2005": {
+  "cat": "Home Care",
+  "type": "agarbatti",
+  "_n": "ZED BLACK 60RS"
+ },
+ "2117": {
+  "cat": "Home Care",
+  "type": "agarbatti",
+  "_n": "ZED BLACK CUP 5RS"
+ }
 }

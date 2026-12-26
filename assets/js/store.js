@@ -22,7 +22,7 @@ const catHref = c => ROOT + `category/${catSlug(c)}/` + (ON_HTTP ? "" : "index.h
 const WHOLESALE_HREF = ROOT + "wholesale/" + (ON_HTTP ? "" : "index.html");
 
 const PAGE_SIZE = 24;
-const S = { cart:{}, lang:"en", theme:"light", cat:PG.cat||"", q:"", sort:"pop", order:null, shown:PAGE_SIZE, inStockOnly:false, onOffer:false, pdq:0 };
+const S = { cart:{}, lang:"en", theme:"light", cat:PG.cat||"", q:"", sort:"pop", order:null, shown:PAGE_SIZE, packs:"all", inStockOnly:false, onOffer:false, pdq:0 };
 const $  = (s,r=document)=>r.querySelector(s);
 const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
 const P  = window.PRODUCTS || [];
@@ -38,7 +38,7 @@ const meta = c => CATMETA[c] || CATMETA["General Store"];
 const catName = c => S.lang==="ta" ? meta(c).ta : c;
 function catBg(c){ const [l,d]=meta(c).c.split(","); return S.theme==="dark"?d:l; }
 const nameOf = p => S.lang==="ta" && p.ta ? p.ta : p.name;
-const discount = p => p.mrp>p.price ? Math.round((1-p.price/p.mrp)*100) : 0;
+const discount = p => { const o = p.mrp>p.price ? Math.round((1-p.price/p.mrp)*100) : 0; return o>45 ? 0 : o; }; // above 45% the ledger MRP is almost always the MRP of a whole case, so don't advertise it
 
 /* Loose items sold by the kilo (ledger names like "BADAM KG", "JEERAGAM KG" — "KG" with no pack
    size in front) can be bought in half-kilo steps (0.5, 1.5 …). Everything else is a sealed pack,
@@ -59,6 +59,8 @@ function desc(p){
 /* deterministic "popularity" so featured lists stay stable */
 const hash = id => { let h=0,s=""+id; for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0; return h; };
 const inStock = p => p.stock>0 && p.price>0;
+/* whole cases / bags / bundles that shopkeepers buy, as opposed to a single pack for the home */
+const isBulk = p => /\b(CASE?|CAS|KATTU|KATU|KAATU|SARAM|SAR|BAG|BOX|BUNDLE|\d*LBOX)\b|\[\s*\d{2,}|\((?:\d{2,})\)|\b(2[5-9]|30|50)KG/i.test(p.name||"") && !/GIFT BOX|SOAP BOX|TEA BAG/i.test(p.name||"");
 
 /* ============================================================ PRODUCT OVERRIDES (live price/stock from admin) */
 let productsUnsub=null;
@@ -89,9 +91,23 @@ function subscribeProductOverrides(){
    turn them into readable titles ("Aachi Sambar ₹10 (20)") — the raw name is still what's
    searched, saved on orders, sent on WhatsApp and shown in admin, so nothing downstream changes. */
 const KEEP_UPPER = new Set(["AVT","LED","ATM","OK","AA","AAA","IFF","A4","SVS","TRC","VVD","SF","DS","CRM","XL","XXL","XXXL","UB","TV","MRP","A2B","7UP","ORS","N.S","R.S","SMS","USB","MDH","GRB","KPL","OB","B","G","K","M","W","R","S"]);
+/* shop-ledger shorthand -> what a customer would call it */
+const NAME_FIX = [
+  [/^COL (SALT|STRONG|BRUSH)\b/i,"COLGATE $1"],[/^PARA (?=\d|AYUR|BOTTLE|JASMINE|POUCH)/i,"PARACHUTE "],[/^HIM\s*\.\s*/i,"HIMALAYA "],
+  [/^AASHIR\.\s*/i,"AASHIRVAAD "],[/^FAR&LOV\b/i,"FAIR&LOVELY"],[/^PEPSOD\b/i,"PEPSODENT"],[/^SENSOD\b/i,"SENSODYNE"],[/^CL0SE UP\b/i,"CLOSE UP"],
+  [/^D\.AMLA\b/i,"DABUR AMLA"],[/^GOLD WINER\b/i,"GOLD WINNER"],[/^BRITANIA\b/i,"BRITANNIA"],[/^RUSK BRITA\b/i,"BRITANNIA RUSK"],[/^CAKE BRITA\b/i,"BRITANNIA CAKE"],
+  [/^MAGIEE\b|^MAGGIE\b/i,"MAGGI"],[/^YIPEE\b|^YIPPE\b/i,"YIPPEE"],[/^LIFEBOUY\b/i,"LIFEBUOY"],[/^HEAD&SHOULD\b/i,"HEAD & SHOULDERS"],[/^GILLETE\b/i,"GILLETTE"],
+  [/^DIARY MILK\b/i,"DAIRY MILK"],[/^BOURBAN\b/i,"BOURBON"],[/^GOODAY\b/i,"GOOD DAY"],[/^ALPENLIABLE\b/i,"ALPENLIEBE"],[/^MIRANDA\b/i,"MIRINDA"],[/^FEVIQUICK\b|^FEVIKQICK\b/i,"FEVIKWIK"],
+  [/^AMURTANJAN\b/i,"AMRUTANJAN"],[/^PARLEG\b/i,"PARLE G"],[/^TIGER CRM\b/i,"TIGER CREAM"],[/^TIG KRUNCH\b/i,"TIGER KRUNCH"],[/^SURF POW\b/i,"SURF POWDER"],[/^SURF LIQ\b/i,"SURF LIQUID"],
+  [/^ARIEL POW\b/i,"ARIEL POWDER"],[/^ARIEL LIQ\b/i,"ARIEL LIQUID"],[/^TIDE POW\b/i,"TIDE POWDER"],[/^PONDS POW\b/i,"PONDS POWDER"],[/^PONDA\b/i,"PONDS"],[/^PITHAMBARI\b/i,"PITAMBARI"],[/^GOOD KNIGHT LIQ\b/i,"GOOD KNIGHT LIQUID"],
+  [/\bKAARATHOOL\b/i,"CHILLI POWDER"],[/\bMANJA ?THOOL\b/i,"TURMERIC POWDER"],[/\bMALLI THOOL\b/i,"CORIANDER POWDER"],[/\bMILAGU THOOL\b/i,"PEPPER POWDER"],[/\bSEERAGA THOOL\b/i,"CUMIN POWDER"],
+  [/\bKULAMBU ?THOOL\b/i,"KULAMBU POWDER"],[/\bCHOCALATE\b/i,"CHOCOLATE"],[/\bCIGERATT?EE?\b/i,"CIGARETTE"],[/\bCAS\b(?=\s*\()/i,"CASE"],[/\bPOTATTO\b/i,"POTATO"],
+  [/\bKATTU\b|\bKATU\b|\bKAATU\b/i,"– BUNDLE"],[/\bSARAM\b|\bSAR\b/i,"– STRIP"],[/\s(PC|PCS|1PCS)(?=\s|$)/i,""],
+];
 function prettyName(n){
   if(!n) return "";
-  let s=String(n).replace(/\[/g,"(").replace(/\]/g,")").replace(/\s{2,}/g," ").trim();
+  let s=String(n).replace(/\[/g," (").replace(/\]/g,") ").replace(/\s{2,}/g," ").trim();
+  NAME_FIX.forEach(([re,to])=>{ s=s.replace(re,to); });
   s=s.replace(/\bRS\.?\s*(\d+(?:\.\d+)?)/gi,"₹$1").replace(/(\d+(?:\.\d+)?)\s*RS\b/gi,"₹$1");
   s=s.replace(/(\d)\s*(GRAMS?|GRM|GM)\b/gi,"$1g").replace(/(\d)\s*(LTR|LITRE|LITER|LIT)\b/gi,"$1L")
        .replace(/\bLTR\b/gi,"L").replace(/(\S)\(/g,"$1 (");
@@ -137,15 +153,20 @@ function catsInOrder(){
 
 /* ============================================================ RENDER: product card */
 window.PRODUCT_PHOTOS = window.PRODUCT_PHOTOS || new Set();  // add ids here when real photos exist
+/* Matched brand photos (assets/js/photos.js). A photo uploaded in admin always wins over these. */
+const LIB = window.PHOTO_LIB || {src:[],map:{}};
+const libOf = p => { const i=LIB.map[p.id]; return i==null ? null : LIB.src[i]; };
 const packImg = p => window.packFor ? window.packFor(p) : (window.artFor ? window.artFor(p.type) : "");
 window.imgFallback = (el, id) => { const p=P.find(x=>x.id==id); el.outerHTML = p ? packImg(p) : ""; };
 function productImg(p){
   if(p.photo) return `<img class="pimg" src="${esc(p.photo)}" alt="${esc(prettyName(p.name))}" loading="lazy" decoding="async" onerror="window.imgFallback(this,${Number(p.id)})">`;
   if(window.PRODUCT_PHOTOS.has(p.id))
     return `<img class="pimg" src="${ROOT}assets/img/products/${p.id}.jpg" alt="${esc(prettyName(p.name))}" loading="lazy" decoding="async" onerror="window.imgFallback(this,${Number(p.id)})">`;
+  const lib=libOf(p);
+  if(lib) return `<img class="pimg" src="${esc(lib.u)}" alt="${esc(prettyName(p.name))}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="window.imgFallback(this,${Number(p.id)})">`;
   return packImg(p);
 }
-const hasRealPhoto = p => !!(p.photo || window.PRODUCT_PHOTOS.has(p.id));
+const hasRealPhoto = p => !!(p.photo || window.PRODUCT_PHOTOS.has(p.id) || libOf(p));
 function tile(p){
   return `<div class="thumb${hasRealPhoto(p)?' has-photo':''}" style="background:${catBg(p.cat)}" data-open="${p.id}" role="button" tabindex="0" aria-label="${esc(titleOf(p))}">
       ${discount(p)?`<span class="badge">${discount(p)}% ${t('off')}</span>`:""}
@@ -173,7 +194,7 @@ function productCard(p){
       <h3 data-open="${p.id}" style="cursor:pointer">${esc(titleOf(p))}</h3>
       <span class="tam">${esc(subOf(p))}</span>
       <span class="unit">${esc(unitOf(p))}${p.pack?` · ${t('pack')} ${p.pack}`:""}</span>
-      <span class="price"><span class="now">${money(p.price)}</span>${p.mrp>p.price?`<span class="was">${money(p.mrp)}</span>`:""}</span>
+      <span class="price"><span class="now">${money(p.price)}</span>${discount(p)?`<span class="was">${money(p.mrp)}</span>`:""}</span>
       <div class="foot">${cardCtrl(p)}</div>
     </div>
   </article>`;
@@ -224,28 +245,68 @@ function roundRobin(list,n){
   return out;
 }
 function renderFeatured(){
-  const staples=P.filter(p=>inStock(p) && FEATURE_CATS.includes(p.cat) && p.price>=20).sort((a,b)=>hash(b.id)-hash(a.id));
+  const staples=P.filter(p=>inStock(p) && FEATURE_CATS.includes(p.cat) && p.price>=20).sort(popSort);
   renderGrid(roundRobin(staples,12), $("#popular"));
-  const deals=P.filter(p=>inStock(p) && FEATURE_CATS.includes(p.cat) && discount(p)>0).sort((a,b)=>discount(b)-discount(a));
+  const deals=P.filter(p=>inStock(p) && FEATURE_CATS.includes(p.cat) && discount(p)>=5 && !isBulk(p)).sort((a,b)=>hasRealPhoto(b)-hasRealPhoto(a)||discount(b)-discount(a));
   renderGrid(roundRobin(deals,12), $("#offers"));
+  renderAgain(); renderBelt();
 }
 
 /* ============================================================ RENDER: browse (filtered) */
+/* ---- search that understands English, Tamil, Tanglish and small spelling mistakes ---- */
+const SYN = [
+  ["chilli powder","chili powder","mirchi","milagai thool","molaga thool","kaarathool","millakai thool"],["turmeric","haldi","manjal","manjathool","manja thool"],
+  ["coriander powder","dhania","dhaniya","malli thool"],["coriander","malli"],["pepper","milagu"],["cumin","jeera","jeeragam","seeragam","seeraga"],["asafoetida","hing","perungayam","perunkayam","per thool"],
+  ["mustard","kadugu"],["fenugreek","methi","vendhayam","vendhiyam"],["fennel","saunf","sombu","soambu"],["cardamom","elaichi","elakkai","elakka"],["clove","krambu","kraambu"],["cinnamon","pattai"],["tamarind","puli"],
+  ["urad dal","ulundhu","ulunthu"],["toor dal","thuvaram paruppu","toor dhall"],["moong dal","paasi paruppu","paitha parupu","pachai payaru","pacha payir"],["chickpea","chana","kondakadalai","kadala"],["gram flour","besan","kadalai mavu","kadala mavu"],["peanut","groundnut","verkadalai","varukadalai","manila"],
+  ["rice","arisi","puzungal","idisal","basmati","basumathi","pacharisi","pacharasi"],["raw rice","pacharisi","pacharasi"],["rice flour","arisi mavu","rice pow"],["wheat flour","godhumai","atta"],["sooji","rava","ravai"],["vermicelli","semiya","sameya"],["sago","javarisi"],
+  ["sugar","sakkarai","sarkarai","chini"],["jaggery","vellam","nattu sakarai"],["salt","uppu"],["sesame","ellu"],["gingelly oil","sesame oil","nallennai","gingely"],["sunflower oil","sf ","gold winer"],["coconut oil","thengai ennai","vvd","para "],["groundnut oil","kadalai ennai"],["oil","ennai"],["ghee","nei"],
+  ["milk","paal"],["cashew","mundhiri","mundiri"],["raisin","kismis","thratchai","thrachai"],["almond","badam"],["dates","pericham","paerichai"],["papad","appalam"],["pickle","oorugai"],["soap","sabun","soap"],["shampoo","shampu"],["toothpaste","paste","colgate","close up","pepsod","sensod","dabur","him. paste"],["toothbrush","tooth brush","brush"],
+  ["detergent","washing powder","surf","rin powder","tide","ariel"],["dishwash","vim","exo","sabena"],["mosquito","kosu","coil","good knight","all out","allout","hit "],["incense","agarbatti","oodhubathi","vathi","cycle","mangaldeep"],["camphor","karpooram","soodam"],["match box","theepetti"],
+  ["diaper","pampers","huggies","mamypoko"],["sanitary pad","napkin","whisper","stayfree"],["noodles","maggie","magiee","yipee","yippe","top ramen"],["chips","lays","kurkure"],["biscuit","biscut","marie","good day","parle","tiger","oreo"],["chocolate","dairy milk","kitkat","munch","fivestar"],["tea","theyilai","3roses","chakra","avt","ripple"],["coffee","kaapi","bru","narasus","sunrise"],["soft drink","cool drink","coke","pepsi","sprite","7up","fanta","bovanto"],["water","thanneer"],["colgate","col salt","col strong"],["parachute","para "],["himalaya","him"],["aashirvaad","aashir"],["maggi","maggie","magiee"],["yippee","yipee","yippe"],
+];
+const norm = x => String(x||"").toLowerCase().replace(/[^a-z0-9\u0B80-\u0BFF₹ ]+/g," ").replace(/\s+/g," ").trim();
+const lev1 = (a,b) => { // true when a and b differ by at most one letter
+  if(a===b) return true; if(Math.abs(a.length-b.length)>1) return false;
+  let i=0; while(i<a.length && a[i]===b[i]) i++;
+  if(a.length===b.length) return a.slice(i+1)===b.slice(i+1) || (a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2));
+  return a.length>b.length ? a.slice(i+1)===b.slice(i) : a.slice(i)===b.slice(i+1); };
+const HAY = new Map();
+function hayOf(p){ let h=HAY.get(p.id); if(!h){ const nm=" "+norm(p.name)+" ", pn=" "+norm(prettyName(p.name))+" ";
+  h={nm, pn, ta:p.ta||"", cat:" "+norm(p.cat)+" "+((CATMETA[p.cat]||{}).ta||"")+" ", words:(nm+pn).split(" ").filter(w=>w.length>3)}; HAY.set(p.id,h); } return h; }
+function searchProducts(qRaw, list){
+  const q=norm(qRaw); if(!q) return list;
+  const toks=q.split(" ");
+  const alts=[]; SYN.forEach(g=>{ if(g.some(x=>{ const n=norm(x); return n===q || (q.length>3 && n.startsWith(q)); })) alts.push(...g.map(norm)); });
+  const score=p=>{ const h=hayOf(p); let s=0;
+    if(h.pn.startsWith(" "+q+" ")||h.nm.startsWith(" "+q+" ")) s=100;
+    else if(h.pn.includes(" "+q+" ")||h.nm.includes(" "+q+" ")||h.ta.includes(qRaw.trim())) s=90;
+    else if(h.cat.includes(" "+q+" ")) s=75;
+    else if(h.pn.includes(" "+q)||h.nm.includes(" "+q)) s=72;
+    else if(toks.every(k=>h.pn.includes(" "+k)||h.nm.includes(" "+k)||h.cat.includes(" "+k))) s=60;
+    else if(alts.some(a=>h.nm.includes(" "+a+" ")||h.pn.includes(" "+a+" "))) s=70;
+    else if(q.length>2 && h.cat.includes(" "+q)) s=30;
+    return s; };
+  let hits=list.map(p=>[p,score(p)]).filter(x=>x[1]);
+  if(!hits.length) hits=list.map(p=>{ const h=hayOf(p); return [p, toks.every(k=>k.length<4 ? (h.nm+h.pn).includes(" "+k) : h.words.some(w=>lev1(k,w)||lev1(k,w.slice(0,k.length))))?20:0]; }).filter(x=>x[1]);
+  return hits.sort((a,b)=>b[1]-a[1] || popSort(a[0],b[0])).map(x=>x[0]);
+}
+/* what a family looks for first: in stock, has a real photo, a single pack, not tobacco */
+const rankOf = p => (inStock(p)?0:8) + (p.cat==="Tobacco & Pan"?4:0) + (hasRealPhoto(p)?0:2) + (isBulk(p)?1:0);
+const popSort = (a,b)=>rankOf(a)-rankOf(b) || hash(b.id)-hash(a.id);
 function filtered(){
   let list = P.slice();
   if(S.cat) list = list.filter(p=>p.cat===S.cat);
   if(S.inStockOnly) list = list.filter(inStock);
   if(S.onOffer) list = list.filter(p=>discount(p)>0);
-  if(S.q){
-    const q=S.q.toLowerCase();
-    list = list.filter(p=>p.name.toLowerCase().includes(q)||(p.ta&&p.ta.includes(S.q))||p.cat.toLowerCase().includes(q)||
-      prettyName(p.name).toLowerCase().includes(q)||(CATMETA[p.cat]&&CATMETA[p.cat].ta.includes(S.q)));
-  }
+  if(S.packs==="home") list = list.filter(p=>!isBulk(p));
+  if(S.packs==="bulk") list = list.filter(isBulk);
+  if(S.q) list = searchProducts(S.q, list);
   const s=S.sort;
   if(s==="low") list.sort((a,b)=>a.price-b.price);
   else if(s==="high") list.sort((a,b)=>b.price-a.price);
   else if(s==="name") list.sort((a,b)=>a.name.localeCompare(b.name));
-  else list.sort((a,b)=>(inStock(b)-inStock(a))||(hash(b.id)-hash(a.id)));
+  else if(!S.q) list.sort(popSort);
   return list;
 }
 function renderAll(){
@@ -326,6 +387,7 @@ function saveCart(){ store.set("cart",S.cart); refreshCount(); }
 function refreshCount(){
   const n=Object.keys(S.cart).length, show=n?"grid":"none";
   [["#cartCount"],["#mnCount"]].forEach(([id])=>{ const b=$(id); if(b){ b.textContent=n; b.style.display=show; } });
+  renderMiniCart(n);
   const tot=$("#cartTotal"); if(tot) tot.textContent=money(round2(subtotal()));
 }
 
@@ -388,7 +450,7 @@ function renderCart(){
   }
   const inCart=new Set(arr.map(x=>String(x.p.id)));
   const cats=new Set(arr.map(x=>x.p.cat));
-  const sugg=P.filter(p=>inStock(p)&&!inCart.has(String(p.id))&&cats.has(p.cat)).sort((a,b)=>hash(b.id)-hash(a.id)).slice(0,8);
+  const sugg=P.filter(p=>inStock(p)&&!inCart.has(String(p.id))&&cats.has(p.cat)).sort(popSort).slice(0,8);
   box.innerHTML=arr.map(({p,q})=>`<div class="crow">
     <div class="cim" style="background:${catBg(p.cat)}" data-open="${p.id}">${productImg(p)}</div>
     <div class="cmeta"><b>${esc(titleOf(p))}</b>${subOf(p)?`<span class="tam">${esc(subOf(p))}</span>`:""}
@@ -441,18 +503,18 @@ function openProduct(id){
   S.pdq=Math.min(1,p.stock||1);
   const off=discount(p);
   const bulk = p.wprice && p.wprice>0 && p.wprice<p.price;
-  const rel = P.filter(x=>x.cat===p.cat && x.id!==p.id && inStock(x)).sort((a,b)=>hash(b.id)-hash(a.id)).slice(0,6);
+  const rel = P.filter(x=>x.cat===p.cat && x.id!==p.id && inStock(x)).sort(popSort).slice(0,6);
   $("#modalBody").innerHTML=`
     <div class="pd">
-      <div class="pd-img" style="background:${catBg(p.cat)}">${off?`<span class="badge">${off}% ${t('off')}</span>`:""}${productImg(p)}</div>
+      <div class="pd-img" style="background:${catBg(p.cat)}">${off?`<span class="badge">${off}% ${t('off')}</span>`:""}${productImg(p)}${!p.photo&&hasRealPhoto(p)?`<small class="pd-ref">${t('refPhoto')}</small>`:""}</div>
       <div class="pd-info">
         <span class="cat">${esc(catName(p.cat))}</span>
         <h2>${esc(titleOf(p))}</h2>
         ${subOf(p)?`<div class="tam">${esc(subOf(p))}</div>`:""}
         <div class="pd-feats"><span>${FEAT_ICONS.q}${t('featQuality')}</span><span>${FEAT_ICONS.f}${t('featFresh')}</span><span>${FEAT_ICONS.d}${t('featDelivery')}</span></div>
         <div class="pd-price"><span class="now">${money(p.price)}</span>
-          ${p.mrp>p.price?`<span class="was">${t('mrp')} ${money(p.mrp)}</span><span class="off">${off}% ${t('off')}</span>`:""}</div>
-        ${p.mrp>p.price?`<div class="pd-save">${t('youSave')} ${money(round2(p.mrp-p.price))}</div>`:""}
+          ${discount(p)?`<span class="was">${t('mrp')} ${money(p.mrp)}</span><span class="off">${off}% ${t('off')}</span>`:""}</div>
+        ${discount(p)?`<div class="pd-save">${t('youSave')} ${money(round2(p.mrp-p.price))}</div>`:""}
         <div class="pd-stock ${inStock(p)?'':'no'}"><i></i>${inStock(p)?t('inStock'):t('outStock')}</div>
         ${inStock(p)?`<div class="pd-stock-s">${t('readyDispatch')}</div>`:""}
         <div class="pd-qlbl">${t('qty')}</div>
@@ -506,6 +568,8 @@ function renderCheckoutBody(){
 function renderCheckout(){
   if(!cartArr().length){ show("shop"); return; }
   renderCheckoutBody();
+  const me=store.get("me",null);
+  if(me) [["#f-name","name"],["#f-mobile","mobile"],["#f-address","address"]].forEach(([id,k])=>{ const e=$(id); if(e && !e.value && me[k]) e.value=me[k]; });
   show("checkout");
 }
 
@@ -526,21 +590,28 @@ async function placeOrder(){
     num, at:Date.now(), status:"received",
     name:$("#f-name").value.trim(), mobile:$("#f-mobile").value.trim(),
     address:$("#f-address").value.trim(), notes:$("#f-notes").value.trim(),
-    pay:S.pay||"cod", items:arr.map(({p,q})=>({name:p.name,ta:p.ta,q,price:p.price,line:p.price*q})),
+    pay:S.pay||"cod", items:arr.map(({p,q})=>({id:p.id,name:p.name,ta:p.ta,q,price:p.price,line:p.price*q})),
     subtotal:s, delivery:d, total:s+d,
+    src:store.get("src","")||"direct",
   };
+  store.set("me",{name:order.name,mobile:order.mobile,address:order.address});
   S.order=order;
   const orders=store.get("orders",[]); orders.unshift(order); store.set("orders",orders);
   S.cart={}; saveCart();
   renderFeatured(); renderAll(); refreshTrackDot();   // clear the old quantities off the product cards
   renderConfirm(order);
-  if(window.ARFire && window.ARFire.ready){
+  if(!(window.ARFire && window.ARFire.ready)) orderNotSent();
+  else{
+    const slow=setTimeout(orderNotSent,12000);   // Firestore queues silently when offline
     try{
       const {db,doc,setDoc,serverTimestamp}=window.ARFire;
       await setDoc(doc(db,"orders",num), {...order, createdAt:serverTimestamp()});
-    }catch(err){ console.warn("[A.R. Abi] could not sync order to Firestore:",err); }
+      clearTimeout(slow); const w=$("#notSent"); if(w){ w.hidden=true; const b=$("#confirm #trackBody"), m=$("#confirm .cf-msg"); if(b) b.hidden=false; if(m) m.hidden=false; }
+    }catch(err){ clearTimeout(slow); orderNotSent(); console.warn("[A.R. Abi] could not sync order to Firestore:",err); }
   }
 }
+/* the shop has NOT received this order — say so, and point at WhatsApp instead of pretending */
+function orderNotSent(){ const w=$("#notSent"); if(w){ w.hidden=false; const b=$("#confirm #trackBody"), m=$("#confirm .cf-msg"); if(b) b.hidden=true; if(m) m.hidden=true; w.scrollIntoView({behavior:"smooth",block:"center"}); } }
 function waMessage(o){
   let m=`*New Order ${o.num}* — A.R. Abi Traders\n\n`;
   m+=`*Name:* ${o.name}\n*Mobile:* ${o.mobile}\n*Address:* ${o.address}\n`;
@@ -577,8 +648,9 @@ function renderConfirm(o){
   $("#confirm").innerHTML=`<div class="track">
     <p style="color:var(--muted);margin:0 0 2px">${t('orderThanks')}, <b style="color:var(--ink)">${esc(o.name)}</b> ${window.icon('praying')}</p>
     <p style="color:var(--muted);font-size:13px;margin-bottom:14px">${t('orderNum')} <b style="color:var(--green)">#${o.num}</b></p>
+    <div id="notSent" class="not-sent" role="alert" hidden>${t('notSent')}</div>
     <div id="trackBody"></div>
-    <p style="color:var(--muted);max-width:42ch;margin:14px auto 0">${t('orderMsg')}</p>
+    <p class="cf-msg" style="color:var(--muted);max-width:42ch;margin:14px auto 0">${t('orderMsg')}</p>
     <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px">
       <a class="btn btn-primary" href="https://wa.me/${SHOP.wa}?text=${waMessage(o)}" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M17.5 14.4c-.3-.2-1.7-.9-2-1s-.5-.2-.7.1-.8 1-.9 1.2-.3.2-.6.1a8 8 0 0 1-2.4-1.5 9 9 0 0 1-1.6-2c-.2-.3 0-.5.1-.6l.5-.5.3-.5v-.5L8.9 6.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3A3 3 0 0 0 6 9.1c0 1.3.9 2.6 1.1 2.8a10.7 10.7 0 0 0 4.1 3.6c2 .8 2 .6 2.4.5a2.6 2.6 0 0 0 1.7-1.2c.2-.5.2-.9.1-1zM12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.3A10 10 0 1 0 12 2z"/></svg>
@@ -758,6 +830,8 @@ function applyStaticText(){
   $("#pay-cod-t").textContent=t('cod'); $("#pay-cod-s").textContent=t('codSub');
   $("#pay-upi-t").textContent=t('upi'); $("#pay-upi-s").textContent=t('upiSub');
   set("#btnPlace","placeOrder");
+  set("#hAgain","buyAgain"); set("#hAgainSub","buyAgainSub"); set("#btnRepeat","repeatOrder"); set("#hBelt","beltTitle"); set("#hBeltSub","beltSub");
+  set("#pkAll","packsAll"); set("#pkHome","packsHome"); set("#pkBulk","packsBulk"); set("#lblInstall","installApp"); set("#flCredits","photoCredits");
   $("#sortSel").innerHTML=`<option value="pop">${t('sortPop')}</option><option value="low">${t('sortLow')}</option>
     <option value="high">${t('sortHigh')}</option><option value="name">${t('sortName')}</option>`;
   $("#sortSel").value=S.sort;
@@ -802,9 +876,67 @@ function startQtyEdit(el){
   });
 }
 
+/* ============================================================ HOME EXTRAS: buy again, moving shelf, mini cart, search suggestions, install */
+const byIdMap=new Map(P.map(p=>[String(p.id),p])), byName=new Map(P.map(p=>[p.name,p]));
+const productOfItem = i => byIdMap.get(String(i.id)) || byName.get(i.name);
+function renderAgain(){
+  const box=$("#againBlock"); if(!box) return;
+  const seen=new Set(), list=[];
+  recentOrders().forEach(o=>(o.items||[]).forEach(i=>{ const p=productOfItem(i); if(p && inStock(p) && !seen.has(p.id)){ seen.add(p.id); list.push(p); } }));
+  box.hidden=!list.length; if(list.length) renderGrid(list.slice(0,6),$("#again"));
+}
+function repeatLast(){
+  const o=recentOrders()[0]; if(!o) return;
+  (o.items||[]).forEach(i=>{ const p=productOfItem(i); if(p && inStock(p)) S.cart[p.id]=Math.min(Math.max(S.cart[p.id]||0,i.q),p.stock); });
+  saveCart(); Object.keys(S.cart).forEach(syncControls); openCart();
+}
+/* a slow-moving shop shelf of real product photos; tap one to open it */
+let beltKey="";
+function renderBelt(){
+  const el=$("#belt"); if(!el) return;
+  const pool=P.filter(p=>inStock(p) && hasRealPhoto(p) && !isBulk(p) && FEATURE_CATS.includes(p.cat)).sort(popSort);
+  const seen=new Set(), list=roundRobin(pool,60).filter(p=>{ const k=p.photo||(libOf(p)||{}).u||p.id; if(seen.has(k)) return false; seen.add(k); return true; }).slice(0,24);
+  el.closest("section").hidden=list.length<10; if(list.length<10) return;
+  const key=list.map(p=>p.id).join()+S.lang; if(key===beltKey) return; beltKey=key;
+  const row=(arr,cls)=>{ const h=arr.map(p=>`<button class="blt" data-open="${p.id}" aria-label="${esc(titleOf(p))}"><span>${productImg(p)}</span><b>${money(p.price)}</b></button>`).join("");
+    return `<div class="belt-row ${cls}"><div class="belt-set">${h}</div><div class="belt-set" aria-hidden="true" inert>${h}</div></div>`; };
+  const half=Math.ceil(list.length/2);
+  el.innerHTML=row(list.slice(0,half),"")+row(list.slice(half),"rev"); wireDynamic();
+}
+function renderMiniCart(n){
+  const m=$("#miniCart"); if(!m) return; m.hidden=!n; document.body.classList.toggle("has-mini",!!n); if(!n) return;
+  const s=subtotal();
+  m.innerHTML=`<span class="mc-l"><b>${n} ${n===1?t('item'):t('items')} · ${money(round2(s))}</b><small>${s>=SHOP.freeOver?t('freeDelivDone'):tpl('freeDelivHint',{x:money(round2(SHOP.freeOver-s))})}</small></span><span class="mc-r">${t('viewCart')} →</span>`;
+}
+/* the picked product flies into the basket */
+function flyToCart(id){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const src=$$(`[data-open="${id}"]`).map(e=>e.querySelector(".pimg,.pill-art")).filter(e=>e && e.getBoundingClientRect().width).find(e=>{ const r=e.getBoundingClientRect(); return r.bottom>0 && r.top<innerHeight; });
+  const dst=[$("#mnCartBtn"),$("#cartBtn")].find(e=>e && e.getBoundingClientRect().width); if(!src||!dst||!src.animate) return;
+  const a=src.getBoundingClientRect(), b=dst.getBoundingClientRect(), g=src.cloneNode(true); g.removeAttribute("onerror");
+  Object.assign(g.style,{position:"fixed",left:a.left+"px",top:a.top+"px",width:a.width+"px",height:a.height+"px",margin:0,zIndex:300,pointerEvents:"none"}); g.className="fly"; document.body.appendChild(g);
+  const dx=b.left+b.width/2-a.left-a.width/2, dy=b.top+b.height/2-a.top-a.height/2;
+  g.animate([{transform:"none",opacity:1},{transform:`translate(${dx*.45}px,${dy*.45-70}px) scale(.6) rotate(-8deg)`,opacity:1,offset:.5},{transform:`translate(${dx}px,${dy}px) scale(.12)`,opacity:.3}],{duration:620,easing:"cubic-bezier(.4,0,.3,1)"}).onfinish=()=>g.remove();
+}
+function renderSuggest(){
+  const box=$("#suggest"), q=$("#searchInput").value.trim(); if(!box) return;
+  if(q.length<2){ box.hidden=true; return; }
+  const list=searchProducts(q,P).slice(0,6);
+  box.hidden=!list.length;
+  box.innerHTML=list.map(p=>`<button type="button" class="sgst" data-open="${p.id}"><span class="sgst-im">${productImg(p)}</span><span class="sgst-t"><b>${esc(titleOf(p))}</b><small>${esc(catName(p.cat))}</small></span><strong>${money(p.price)}</strong></button>`).join("");
+  wireDynamic();
+}
+let installEvt=null;
+function initInstall(){
+  const b=$("#installBtn"); if(!b) return;
+  window.addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; b.hidden=false; });
+  window.addEventListener("appinstalled",()=>{ b.hidden=true; });
+  b.onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; b.hidden=true; };
+}
+
 /* ============================================================ EVENT WIRING */
 function wireDynamic(){
-  $$("[data-add]").forEach(b=>b.onclick=e=>{e.stopPropagation();addToCart(b.dataset.add);});
+  $$("[data-add]").forEach(b=>b.onclick=e=>{e.stopPropagation();flyToCart(b.dataset.add);addToCart(b.dataset.add);});
   $$("[data-inc]").forEach(b=>b.onclick=e=>{e.stopPropagation();incCart(b.dataset.inc);});
   $$("[data-dec]").forEach(b=>b.onclick=e=>{e.stopPropagation();decCart(b.dataset.dec);});
   $$("[data-rm]").forEach(b=>b.onclick=e=>{e.stopPropagation();removeCart(b.dataset.rm);});
@@ -863,10 +995,13 @@ function init(){
   const tn=$("#trustProductsN"); if(tn) tn.textContent = P.length.toLocaleString("en-IN")+"+";
   applyStaticText();
   renderCategories(); renderRail(); renderFeatured(); renderAll(); refreshCount();
-  initReveal(); refreshTrackDot();
+  initReveal(); refreshTrackDot(); initInstall();
+  { const m=$("#miniCart"); if(m) m.onclick=openCart; const r=$("#btnRepeat"); if(r) r.onclick=repeatLast; }
+  $$("#packSeg button").forEach(b=>b.onclick=()=>{ S.packs=b.dataset.packs; S.shown=PAGE_SIZE; $$("#packSeg button").forEach(x=>x.classList.toggle("on",x===b)); renderAll(); });
   const deepTrack=()=>{ const hm=location.hash.match(/^#track=([A-Za-z0-9]+)/); if(hm) openTrack(hm[1].toUpperCase()); };
   setTimeout(deepTrack,0); window.addEventListener("hashchange",deepTrack);
   syncPriceList(); initWholesaleForm();
+  { const u=new URLSearchParams(location.search).get("utm_source"); if(u) store.set("src",u.toLowerCase().replace(/[^a-z0-9_-]/g,"").slice(0,24)); }
   if(ON_HTTP){
     history.replaceState({cat:S.cat},"");
     window.addEventListener("popstate",e=>{
@@ -882,12 +1017,16 @@ function init(){
   // search (debounced) + explicit submit
   const runSearch=(scroll)=>{ S.q=$("#searchInput").value.trim(); S.cat=""; S.shown=PAGE_SIZE; renderAll(); show("shop",true);
     if(scroll && S.q) $("#allSection").scrollIntoView({behavior:"smooth"}); };
-  let dq; $("#searchInput").addEventListener("input",()=>{ clearTimeout(dq); dq=setTimeout(()=>runSearch(true),260); });
-  $("#searchForm").addEventListener("submit",e=>{ e.preventDefault(); clearTimeout(dq); runSearch(true); $("#searchInput").blur(); });
+  const inp=$("#searchInput"), sug=$("#suggest"); let dq;
+  inp.addEventListener("input",()=>{ clearTimeout(dq); dq=setTimeout(()=>{ if(sug) renderSuggest(); if(!inp.value.trim() && S.q) runSearch(false); },140); });
+  inp.addEventListener("focus",renderSuggest);
+  document.addEventListener("click",e=>{ if(sug && !e.target.closest("#searchForm")) sug.hidden=true; });
+  if(sug) sug.addEventListener("click",()=>{ sug.hidden=true; });
+  $("#searchForm").addEventListener("submit",e=>{ e.preventDefault(); clearTimeout(dq); if(sug) sug.hidden=true; runSearch(true); inp.blur(); });
   $("#sortSel").addEventListener("change",e=>{ S.sort=e.target.value; S.shown=PAGE_SIZE; renderAll(); });
   $("#fInStock").addEventListener("change",e=>{ S.inStockOnly=e.target.checked; S.shown=PAGE_SIZE; renderAll(); });
   $("#fOffer").addEventListener("change",e=>{ S.onOffer=e.target.checked; S.shown=PAGE_SIZE; renderAll(); });
-  $("#clearFilters").onclick=()=>{ S.inStockOnly=false; S.onOffer=false; S.cat=""; S.q=""; $("#searchInput").value=""; S.shown=PAGE_SIZE; renderAll(); };
+  $("#clearFilters").onclick=()=>{ S.inStockOnly=false; S.onOffer=false; S.packs="all"; $$("#packSeg button").forEach(x=>x.classList.toggle("on",x.dataset.packs==="all")); S.cat=""; S.q=""; $("#searchInput").value=""; S.shown=PAGE_SIZE; renderAll(); };
   initVoiceSearch();
 
   // header
@@ -916,7 +1055,7 @@ function init(){
   // live-clear field errors
   ["f-name","f-mobile","f-address"].forEach(id=>$("#"+id).addEventListener("input",()=>$("#"+id).closest(".field").classList.remove("bad")));
 
-  document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ closeCart(); closeModal(); closeMega(); } });
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ if(sug) sug.hidden=true; closeCart(); closeModal(); closeMega(); } });
   wireDynamic();
 }
 document.addEventListener("DOMContentLoaded",init);

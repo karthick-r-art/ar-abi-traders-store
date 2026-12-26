@@ -126,7 +126,7 @@ const rd = f => fs.readFileSync(path.join(ROOTDIR, f), "utf8");
 const ctx = { window: {}, document: { currentScript: null }, console };
 ctx.window.window = ctx.window;
 vm.createContext(ctx);
-for (const f of ["assets/js/i18n.js", "assets/js/icons.js", "assets/js/data.js"]) vm.runInContext(rd(f), ctx, { filename: f });
+for (const f of ["assets/js/i18n.js", "assets/js/icons.js", "assets/js/data.js", "assets/js/photos.js"]) vm.runInContext(rd(f), ctx, { filename: f });
 const W = ctx.window;
 const P = W.PRODUCTS, CATMETA = W.CATMETA, catIcon = W.catIcon;
 // category photos — only ones whose file really exists (a listed-but-missing photo = a 404 per visitor)
@@ -152,9 +152,12 @@ const helperSrc = [
   cut(/^const CAT_ORDER/m, /^let CAT_COUNTS/m),
   cut(/^const FEATURE_CATS/m, /^function renderFeatured/m),
   cut(/^const discount/m, /\n/),
-].join("\n") + "\n;({prettyName, isWeighable, hash, inStock, CAT_ORDER, FEATURE_CATS, roundRobin, discount})";
+  cut(/^const LIB = /m, /^const packImg/m),
+  "const hasRealPhoto = p => !!libOf(p);",
+  cut(/^const rankOf/m, /^function filtered/m),
+].join("\n") + "\n;({prettyName, isWeighable, hash, inStock, CAT_ORDER, FEATURE_CATS, roundRobin, discount, isBulk, popSort, libOf, hasRealPhoto})";
 const H = vm.runInContext(helperSrc, ctx, { filename: "store.js(helpers)" });
-const { prettyName, isWeighable, hash, inStock, CAT_ORDER, FEATURE_CATS, roundRobin, discount } = H;
+const { prettyName, isWeighable, hash, inStock, CAT_ORDER, FEATURE_CATS, roundRobin, discount, isBulk, popSort, libOf, hasRealPhoto } = H;
 
 /* ------------------------------------------------------------ small helpers */
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -164,7 +167,6 @@ const catBg = c => (CATMETA[c] || CATMETA["General Store"]).c.split(",")[0];
 const catTa = c => (CATMETA[c] || {}).ta || "";
 const abs = p => SITE.url + p;                       // site-absolute URL for canonical / schema / sitemap
 const unitOf = p => isWeighable(p) ? "per kg" : String(p.unit || "").trim();
-const popSort = (a, b) => (inStock(b) - inStock(a)) || (hash(b.id) - hash(a.id));
 const today = new Date().toISOString().slice(0, 10);
 
 const COUNTS = {}; P.forEach(p => COUNTS[p.cat] = (COUNTS[p.cat] || 0) + 1);
@@ -175,10 +177,10 @@ const catPath = c => `category/${catSlug(c)}/`;
 /* ------------------------------------------------------------ HTML fragments */
 function card(p) {
   const off = discount(p);
-  return `<article class="card"><div class="thumb" style="background:${catBg(p.cat)}">${off ? `<span class="badge">${off}% off</span>` : ""}</div>` +
+  return `<article class="card"><div class="thumb" style="background:${catBg(p.cat)}">${off ? `<span class="badge">${off}% off</span>` : ""}${libOf(p) ? `<img class="pimg" src="${esc(libOf(p).u)}" alt="${esc(prettyName(p.name))}" loading="lazy" referrerpolicy="no-referrer">` : ""}</div>` +
     `<div class="body"><h3>${esc(prettyName(p.name))}</h3><span class="tam">${esc(p.ta || "")}</span>` +
     `<span class="unit">${esc(unitOf(p))}${p.pack ? ` · Pack ${esc(p.pack)}` : ""}</span>` +
-    `<span class="price"><span class="now">${money(p.price)}</span>${p.mrp > p.price ? `<span class="was">${money(p.mrp)}</span>` : ""}</span>` +
+    `<span class="price"><span class="now">${money(p.price)}</span>${off ? `<span class="was">${money(p.mrp)}</span>` : ""}</span>` +
     `${inStock(p) ? "" : `<div class="foot"><button class="btn-add" disabled>Out of stock</button></div>`}</div></article>`;
 }
 const cards = list => "\n" + list.map(card).join("\n") + "\n";
@@ -189,8 +191,8 @@ function catCards() {
   }).join("\n") + "\n";
 }
 function featured() {
-  const staples = P.filter(p => inStock(p) && FEATURE_CATS.includes(p.cat) && p.price >= 20).sort((a, b) => hash(b.id) - hash(a.id));
-  const deals = P.filter(p => inStock(p) && FEATURE_CATS.includes(p.cat) && discount(p) > 0).sort((a, b) => discount(b) - discount(a));
+  const staples = P.filter(p => inStock(p) && FEATURE_CATS.includes(p.cat) && p.price >= 20).sort(popSort);
+  const deals = P.filter(p => inStock(p) && FEATURE_CATS.includes(p.cat) && discount(p) >= 5 && !isBulk(p)).sort((a, b) => hasRealPhoto(b) - hasRealPhoto(a) || discount(b) - discount(a));
   return { popular: roundRobin(staples, 12), offers: roundRobin(deals, 12) };
 }
 function footLinks() {
