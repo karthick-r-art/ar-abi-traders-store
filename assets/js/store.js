@@ -64,15 +64,25 @@ const isBulk = p => /\b(CASE?|CAS|KATTU|KATU|KAATU|SARAM|SAR|BAG|BOX|BUNDLE|\d*L
 
 /* ============================================================ PRODUCT OVERRIDES (live price/stock from admin) */
 let productsUnsub=null;
+/* The shipped list is the starting point; the database holds what the owner changed since:
+   edits, hidden/deleted products, and brand-new products (custom:true). Rebuilt from scratch on
+   every change so undoing something in admin undoes it here too. */
+const BASE_P=P.map(p=>({...p})), OBJ_P=new Map(P.map(p=>[String(p.id),p]));
+const OVR=["name","ta","cat","unit","price","mrp","wprice","stock","photo","about"];
 function applyProductOverrides(map){
-  P.forEach(p=>{
-    const o=map[p.id]; if(!o) return;
-    if(o.price!=null) p.price=o.price;
-    if(o.mrp!=null) p.mrp=o.mrp;
-    if(o.stock!=null) p.stock=o.stock;
-    if(o.avail===false) p.stock=0;
-    if(o.photo) p.photo=o.photo;
-  });
+  const next=[];
+  const put=(id,base,o)=>{
+    if(o && (o.deleted || o.avail===false)) return;
+    let p=OBJ_P.get(id); if(!p){ p={}; OBJ_P.set(id,p); }
+    Object.keys(p).forEach(k=>{ if(!(k in base)) delete p[k]; }); Object.assign(p,base);
+    if(o) OVR.forEach(k=>{ if(o[k]!=null && o[k]!=="") p[k]=o[k]; });
+    ["price","mrp","stock"].forEach(k=>p[k]=Number(p[k])||0);
+    next.push(p);
+  };
+  Object.keys(map).forEach(id=>{ const o=map[id];
+    if(o.custom && o.name) put(id,{id:Number(id),name:"",ta:"",cat:"General Store",unit:"1 unit",pack:null,type:o.type||"generic",price:0,mrp:0,wprice:0,stock:0},o); });
+  BASE_P.forEach(b=>put(String(b.id),b,map[b.id]));
+  P.splice(0,P.length,...next); HAY.clear();
 }
 function subscribeProductOverrides(){
   if(!(window.ARFire && window.ARFire.ready)) return;
@@ -354,7 +364,7 @@ function goCategory(cat){
 function syncPriceList(){
   const rows=$$("#priceList tr[data-pid]"); if(!rows.length) return;
   const byId=new Map(P.map(p=>[String(p.id),p]));
-  rows.forEach(tr=>{ const p=byId.get(tr.dataset.pid); if(!p) return;
+  rows.forEach(tr=>{ const p=byId.get(tr.dataset.pid); tr.hidden=!p; if(!p) return;
     const c=$(".pl-price",tr); if(c) c.textContent=money(p.price);
     tr.classList.toggle("pl-oos",!inStock(p)); });
 }
@@ -385,6 +395,7 @@ function cartQty(){ return Object.values(S.cart).reduce((a,b)=>a+b,0); }
 function deliveryFee(){ const s=subtotal(); return s>0 && s<SHOP.freeOver ? SHOP.deliveryFee : 0; }
 function saveCart(){ store.set("cart",S.cart); refreshCount(); }
 function refreshCount(){
+  Object.keys(S.cart).forEach(id=>{ if(BASE_P.length && !P.some(p=>String(p.id)===id) && OBJ_P.has(id)) delete S.cart[id]; }); // taken off sale
   const n=Object.keys(S.cart).length, show=n?"grid":"none";
   [["#cartCount"],["#mnCount"]].forEach(([id])=>{ const b=$(id); if(b){ b.textContent=n; b.style.display=show; } });
   renderMiniCart(n);
@@ -528,7 +539,7 @@ function openProduct(id){
           <dt>${t('unit')}</dt><dd>${esc(unitOf(p))}</dd>
           ${p.pack?`<dt>${t('pack')}</dt><dd>${p.pack}</dd>`:""}
           <dt>${t('stock')}</dt><dd>${inStock(p)?`${t('inStock')} · ${p.stock} ${t('left')}`:t('outStock')}</dd></dl>
-          <p class="pd-desc">${esc(desc(p))}</p>
+          <p class="pd-desc">${esc(p.about||desc(p))}</p>
         </div>
       </div>
     </div>
@@ -628,6 +639,7 @@ function trackerHTML(o){
         <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="var(--kumkum)" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
       </div>
       <h2 style="font-size:24px">${t('st_cancelled')}</h2>
+      ${o.cancelReason?`<p style="font-weight:600;max-width:42ch;margin:10px auto 0">${esc(o.cancelReason)}</p>`:""}
       <p style="color:var(--muted);max-width:42ch;margin:8px auto 0">${t('st_cancelled_s')}</p>`;
   }
   const idx=Math.max(0,STATUS_ORDER.indexOf(o.status||"received"));
@@ -877,8 +889,7 @@ function startQtyEdit(el){
 }
 
 /* ============================================================ HOME EXTRAS: buy again, moving shelf, mini cart, search suggestions, install */
-const byIdMap=new Map(P.map(p=>[String(p.id),p])), byName=new Map(P.map(p=>[p.name,p]));
-const productOfItem = i => byIdMap.get(String(i.id)) || byName.get(i.name);
+const productOfItem = i => P.find(p=>String(p.id)===String(i.id)) || P.find(p=>p.name===i.name);
 function renderAgain(){
   const box=$("#againBlock"); if(!box) return;
   const seen=new Set(), list=[];

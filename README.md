@@ -174,3 +174,8 @@ Mobile app (React Native) + Admin (React/TS) + **one** Java Spring Boot backend 
 app and the admin panel talk to the **same server/database** — the same "one connection" idea,
 one level up. Seed the DB from `data/products.csv`. Add mobile-OTP login, Firebase + WhatsApp
 notifications, image hosting (Cloudinary/S3), and Razorpay for online payments.
+
+## Admin and the shop share one product list (Dec 2026)
+`assets/js/data.js` is only the starting list. Everything changed in admin is saved in Firestore `productOverrides` and read live by
+both the shop (`applyProductOverrides` in store.js) and admin (`assets/js/admin-plus.js`). Products added in admin are the documents
+with `custom:true`; `avail:false` hides a product and `deleted:true` removes it (Settings can bring it back). No rule changes are needed.

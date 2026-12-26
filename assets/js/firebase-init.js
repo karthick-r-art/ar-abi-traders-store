@@ -30,7 +30,7 @@ import {
   onSnapshot, query, orderBy, where, serverTimestamp, limit,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {
-  getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged,
+  getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 const configured = window.FIREBASE_CONFIG.apiKey && !window.FIREBASE_CONFIG.apiKey.startsWith("PASTE_");
@@ -48,6 +48,6 @@ window.ARFire = {
   ready: configured,
   db, auth,
   collection, doc, setDoc, getDoc, updateDoc, addDoc, getDocs, onSnapshot, query, orderBy, where, serverTimestamp, limit,
-  signInWithEmailAndPassword, signOut, onAuthStateChanged,
+  signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail,
 };
 window.dispatchEvent(new Event("arfire-ready"));
