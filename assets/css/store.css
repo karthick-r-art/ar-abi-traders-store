@@ -644,3 +644,4 @@ body.store{
 @media(prefers-reduced-motion:reduce){.belt{overflow-x:auto}.belt-row{animation:none}.belt-set[aria-hidden]{display:none}}
 .blt .pimg,.sgst-im .pimg{position:static!important;padding:0}
 @media(max-width:760px){#popular .card:nth-child(n+9),#offers .card:nth-child(n+9){display:none}}
+.pg-cat .belt-sec,.pg-cat #againBlock{display:none!important}
