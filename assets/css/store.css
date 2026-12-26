@@ -642,6 +642,12 @@ body.store{
 }
 @keyframes miniUp{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){.belt{overflow-x:auto}.belt-row{animation:none}.belt-set[aria-hidden]{display:none}}
-.blt .pimg,.sgst-im .pimg{position:static!important;padding:0}
+.blt .pimg{position:static!important;padding:0}
 @media(max-width:760px){#popular .card:nth-child(n+9),#offers .card:nth-child(n+9){display:none}}
 .pg-cat .belt-sec,.pg-cat #againBlock{display:none!important}
+/* photos of any shape (tall bottles, wide packs) always fit whole inside their box: absolute, so the
+   photo can never stretch the grid row and get cropped */
+.card .thumb,.pd-img,.rel-im,.sg-im,.cim,.sgst-im{position:relative;overflow:hidden}
+.card .thumb .pimg,.pd-img .pimg,.rel-im .pimg,.sg-im .pimg,.cim .pimg,.sgst-im .pimg{position:absolute!important;inset:0!important;margin:0;width:100%!important;height:100%!important;object-fit:contain}
+.pd-img .pimg{padding:7% 7% 9%}
+.card .thumb .badge,.pd-img .badge,.pd-ref{z-index:2}
