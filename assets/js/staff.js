@@ -180,8 +180,11 @@ let on=false; function live(){ if(on||!ME||!(window.ARFire&&window.ARFire.ready)
     const a=document.activeElement; if(!(a&&a.dataset&&a.dataset.q)) drawList(); drawCats(); drawBar(); },e=>{ $("#load").hidden=true; console.warn("[staff] products",e); }); pushAll(); }
 try{ S.lang=localStorage.getItem("arabi_staff_lang")==="en"?"en":"ta"; const s=JSON.parse(localStorage.getItem("arabi_saved")||"null"); if(s) applyProductOverrides(s); }catch{}
 /* ---------- keep it on the phone as an app, and open even without internet ---------- */
+/* The staff app has its own address. On arabitraders.in Android counts it as part of the shop app and does not
+   install it separately, so there the install button opens the staff address first. */
+const STAFF_APP="https://ar-abi-traders-store.vercel.app/staff", onShop=/(^|\.)arabitraders\.in$/.test(location.hostname);
 let instEvt=null; const isApp=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true, isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-$$("[data-install]").forEach(b=>{ b.hidden=isApp; b.onclick=async()=>{ if(instEvt){ const e=instEvt; instEvt=null; e.prompt(); await e.userChoice; return; } const h=b.nextElementSibling; h.textContent=T(isIOS?"instI":"instA"); h.hidden=!h.hidden; if(!h.hidden) h.scrollIntoView({block:"center"}); }; });
+$$("[data-install]").forEach(b=>{ b.hidden=isApp; b.onclick=async()=>{ if(onShop){ location.href=STAFF_APP+"?n="+encodeURIComponent(ME&&ME.name||""); return; } if(instEvt){ const e=instEvt; instEvt=null; e.prompt(); await e.userChoice; return; } const h=b.nextElementSibling; h.textContent=T(isIOS?"instI":"instA"); h.hidden=!h.hidden; if(!h.hidden) h.scrollIntoView({block:"center"}); }; });
 addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); instEvt=e; });
 addEventListener("appinstalled",()=>{ $$("[data-install]").forEach(b=>{ b.hidden=true; b.nextElementSibling.hidden=true; }); toast(T("installed")); });
 if("serviceWorker" in navigator) navigator.serviceWorker.register("/staff-sw.js",{scope:"/staff"}).catch(e=>console.warn("[staff] offline copy",e));

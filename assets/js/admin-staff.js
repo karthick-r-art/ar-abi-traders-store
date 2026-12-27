@@ -25,6 +25,6 @@ function staffPage(){
 $("#staffRoot").addEventListener("click",e=>{ const a=e.target.closest("[data-sf]"), b=e.target.closest("[data-sfo]");
   if(a){ sfRange=a.dataset.sf; staffPage(); }
   else if(b){ showPage("orders"); resetOrderFilters(); fillWho(); $("#oWho").value=b.dataset.sfo; const f=sfFrom(); if(f){ $("#oDateFrom").value=isoDate(new Date(f)); $("#oDateTo").value=isoDate(new Date()); } orders(); } });
-const sfLink=()=>{ const n=$("#sfName").value.trim(); if(!n){ $("#sfName").focus(); return ""; } return "https://arabitraders.in/staff?n="+encodeURIComponent(n); };
+const sfLink=()=>{ const n=$("#sfName").value.trim(); if(!n){ $("#sfName").focus(); return ""; } return "https://ar-abi-traders-store.vercel.app/staff?n="+encodeURIComponent(n); };
 $("#staffRoot").addEventListener("submit",e=>{ e.preventDefault(); const l=sfLink(); if(l) window.open("https://wa.me/?text="+encodeURIComponent(`A.R. Abi Traders ஆர்டர் எடுக்கும் page. இதை open பண்ணி Home screen-ல் சேர்த்துக்கோங்க:\n${l}`),"_blank","noopener"); });
 $("#staffRoot").addEventListener("click",async e=>{ if(!e.target.closest("#sfCopy")) return; const l=sfLink(); if(!l) return; try{ await navigator.clipboard.writeText(l); toast("Link copied"); }catch{ prompt("Copy this link",l); } });

@@ -6,7 +6,7 @@
    Windows, Chrome centres the bill on that paper and leaves blank space above and below. Without a
    size the bill starts at the top, and margin 0 leaves no room for Chrome's date and link lines.
    The printer feeds the unused part of the paper before the bill, so a short bill is stretched to the
-   full page (100vh is the paper height when printing) and the free part holds the shop's QR code. */
+   full page (100vh is the paper height when printing) and the free part holds a bigger QR code. Every bill has the QR code, also when there is no free part. */
 const BILL_SIZES={roll:{w:72,n:"Bill printer, 80 mm paper"},roll58:{w:48,n:"Bill printer, 58 mm paper"},a4:{w:0,n:"Normal printer, A4 paper"}};
 const billSize=()=>BILL_SIZES[store.get("bill_printer","")]?store.get("bill_printer",""):"roll";
 /* logo and vehicle are kept inside the page, so a bill never waits for them */
@@ -35,8 +35,9 @@ function billHTML(o,size){
   .q{text-align:center;white-space:nowrap;width:${small?"9mm":a4?"22mm":"12mm"}}.q b{font-size:1.25em;font-weight:900;line-height:1.05}.q span{display:block;font-size:.92em}.r{text-align:right;white-space:nowrap;width:${small?"11mm":a4?"28mm":"15mm"}}
   .l{display:flex;justify-content:space-between;padding-top:.5mm}.g{border:solid #000;border-width:.6mm 0;margin-top:.8mm;padding:.7mm 0;font-size:1.6em;font-weight:900;line-height:1.1}
   .nt{border:.4mm solid #000;padding:.8mm 1.4mm;margin-top:1.4mm}.f{display:flex;justify-content:space-between;gap:4mm;margin-top:${a4?"14mm":"7mm"}}.f span{flex:1;border-top:.35mm solid #000;text-align:center;padding-top:.5mm}.y{text-align:center;margin:.8mm 0 0}
-  .fill{flex:1 0 0;min-height:0;container-type:size;overflow:hidden}.qr{height:100%;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center}.qr img{display:block;width:min(42mm,100cqh - 13mm);height:auto}.qr b{font-weight:900;font-size:1.12em}@container (min-height:33mm){.qr{display:flex}}
-  ${a4?"":"@media print{.s{min-height:calc(100vh - .6mm);display:flex;flex-direction:column}.s>*{flex:none}.s>.fill{flex:1 0 0}}"}
+  .qr{display:none;text-align:center;margin:0 auto;flex-direction:column;align-items:center;justify-content:center}.qr img,.k img{display:block;image-rendering:pixelated}.qr b{font-weight:900;font-size:1.12em}
+  .k{display:flex;gap:2mm;margin-top:1.2mm;align-items:stretch}.k .c{text-align:center;font-size:.86em;line-height:1.1;flex:none}.k img{width:var(--q,20.6mm);height:var(--q,20.6mm);margin:0 auto}.k .w{flex:1;display:flex;flex-direction:column;justify-content:space-around}.k .w span{border-top:.35mm solid #000;text-align:center;padding-top:.5mm;margin-top:7mm}
+  ${a4?"":"@media print{.s{min-height:calc(100vh - .6mm);display:flex;flex-direction:column}.s>*{flex:none!important}.s>.k{flex-grow:1!important}}"}
   .bar{position:sticky;top:0;background:#0E5A3C;padding:10px;display:flex;gap:10px;margin-bottom:10px}.bar button{flex:1;font:700 17px Arial;padding:13px;border:0;border-radius:10px;background:#E3A11B}.bar button+button{background:#fff}@media print{.bar{display:none!important}}.s{margin:0 auto}`;
   const pics=`<img class="lg" src="${billPic.logo}" alt="">`, van=`<img class="vn" src="${billPic.van}" alt="">`;
   const head=`<div class="h"><h1>A.R. ABI TRADERS</h1><p class="big">Wholesale Grocery Store</p><p>54/41C, Angalamman Koil Street,${a4?" ":"<br>"}Manjakuppam, Cuddalore - 607001</p>${small?`<p>Ph: 95665 61558</p><p>arabitraders.in</p>`:`<p>Ph: 95665 61558 | arabitraders.in</p>`}</div>`;
@@ -49,7 +50,9 @@ function billHTML(o,size){
   ${o.items.map(i=>`<tr><td class="x"><i></i></td><td class="nm">${i.name}${(t=>t?`<span>${t}</span>`:"")(billTa(i))}</td><td class="q"><b>${fmtQtyAdm(i.q)}</b><span>x ${n(i.price)}</span></td><td class="r">${n(i.line)}</td></tr>`).join("")}</table>
   <div class="l"><span>Items: ${cnt}</span><span>Subtotal ${n(o.subtotal)}</span></div><div class="l" style="padding:0"><span></span><span>Delivery ${o.delivery?n(o.delivery):"Free"}</span></div>
   <div class="l g"><span>TOTAL</span><span>₹${n(o.total)}</span></div>
-  ${a4?"":`<div class="fill"><div class="qr"><b>Scan &amp; order from home</b><img src="${billPic.qr}" alt=""><span>arabitraders.in</span><span>Free delivery above ₹500</span></div></div>`}<div class="f"><span>Packed by</span><span>Received by</span></div><p class="y">Thank you! Please visit again.</p></div></body></html>`;
+  ${a4?"":`<div class="qr"><b>Scan &amp; order from home</b><img src="${billPic.qr}" alt=""><span>arabitraders.in</span><span>Free delivery above ₹500</span></div>`}
+  <div class="k"><div class="c"><img src="${billPic.qr}" alt=""><b>Scan &amp; order</b></div><div class="w"><span>Packed by</span><span>Received by</span></div></div>
+  <div class="f" style="display:none"><span>Packed by</span><span>Received by</span></div><p class="y">Thank you! Please visit again.</p></div></body></html>`;
 }
 /* Long bills: use whole pages, so no nearly empty last page comes out. A bill just over a page is made
    slightly smaller to fit; a longer one is stretched to the end of its last page. 210 and 297 are the
@@ -58,8 +61,11 @@ function fitBill(doc,size){
   const w=BILL_SIZES[size].w, el=doc.querySelector(".s"); if(!w||!el) return;
   const mm=96/25.4, h=el.getBoundingClientRect().height/mm; let css="";
   for(const [H,q] of [[210,"(max-height:250mm)"],[297,"(min-height:250.1mm)"]]){
-    const slack=k=>(k-1)*9, room=k=>k*H-slack(k)-1.5; let k=1; while(room(k)<h*.86) k++;
-    const z=Math.min(1,room(k)/h); if(k===1&&z===1) continue;
+    const slack=k=>(k-1)*9, room=k=>k*H-slack(k)-1.5; let k=1; while(room(k)<h*.84) k++;
+    const z=Math.min(1,room(k)/h), free=room(k)-h, big=Math.min(10,Math.floor((free-1)/33*8));   // QR dots per square: whole numbers print sharp
+    const qr=big>=6?`.s>.qr{display:flex;flex-grow:1!important}.qr img{width:${33*big/8}mm;height:${33*big/8}mm}.k{display:none}.f{display:flex!important}`
+      :`.s{--q:${(33*Math.min(8,Math.max(5,5+Math.floor((free-1)/33*8)))/8/z).toFixed(3)}mm}`;
+    css+=`@media print and ${q}{${qr}}`; if(k===1&&z===1) continue;
     css+=`@media print and ${q}{.s{zoom:${z.toFixed(4)};width:${(w/z).toFixed(2)}mm;min-height:calc((${k*100}vh - ${slack(k)+.6}mm)/${z.toFixed(4)})}}`;
   }
   if(css){ const st=doc.createElement("style"); st.textContent=css; doc.head.appendChild(st); }
@@ -72,6 +78,7 @@ async function printBill(num,btn){
   try{
     const size=billSize();
     const touch=matchMedia("(pointer:coarse)").matches; let win;
+    if(!touch&&typeof updReady==="function"&&await updReady()&&updSS.set("arabi_print",num)&&updGo()) return;   // newer version on the site: load it, then print
     if(touch){ win=window.open("","_blank"); if(!win){ toast("Please allow pop-ups to print the bill",true); return; } }   // phones print a page, not a hidden frame
     else{ $("#billFrame")&&$("#billFrame").remove(); frame=document.createElement("iframe"); frame.id="billFrame"; frame.setAttribute("aria-hidden","true"); frame.style.cssText="position:fixed;left:-9999px;top:0;width:800px;height:1000px;border:0"; document.body.appendChild(frame); win=frame.contentWindow; }
     win.document.open(); win.document.write(billHTML(o,size)); win.document.close();

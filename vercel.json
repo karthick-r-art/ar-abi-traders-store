@@ -30,9 +30,9 @@
   ],
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/:path((?!staff|assets/).*)",
       "has": [{ "type": "host", "value": "ar-abi-traders-store.vercel.app" }],
-      "destination": "https://arabitraders.in/:path*",
+      "destination": "https://arabitraders.in/:path",
       "permanent": true
     },
     {
