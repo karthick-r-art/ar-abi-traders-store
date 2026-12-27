@@ -101,7 +101,7 @@ function renderTodo(){
   $$("[data-q]",el).forEach(b=>b.onclick=()=>{
     if(b.dataset.q==="add") editProduct(null);
     else if(b.dataset.q==="shop") window.open("/","_blank","noopener");
-    else{ resetProductFilters(); $("#pStock").value="nophoto"; showPage("products"); }
+    else showPage("photos");
   });
 }
 function resetProductFilters(){ ["#pSearch","#pCat","#pStock","#pAvail","#pOffer","#pUpdated","#pPriceMin","#pPriceMax"].forEach(x=>$(x).value=""); resetProductView(); }

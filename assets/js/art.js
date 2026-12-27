@@ -87,9 +87,9 @@ function parseName(name){
 function hashStr(s){ let h=0; for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0; return h; }
 /* text that always fits: shrink font to width, compress only as a last resort */
 function fitText(txt,x,y,maxW,size,weight,fill,extra=""){
-  const est=txt.length*size*(weight>=700?.62:.56);
+  const est=txt.length*size*(weight>=700?.74:.58);
   const fs=est>maxW?Math.max(size*maxW/est,size*.62):size;
-  const needSqueeze=txt.length*fs*(weight>=700?.62:.56)>maxW;
+  const needSqueeze=txt.length*fs*(weight>=700?.74:.58)>maxW;
   return `<text x="${x}" y="${y}" text-anchor="middle" font-family="Inter,'Segoe UI',Arial,sans-serif" font-weight="${weight}" font-size="${fs.toFixed(2)}" fill="${fill}"${needSqueeze?` textLength="${maxW}" lengthAdjust="spacingAndGlyphs"`:""} ${extra}>${esc(txt)}</text>`;
 }
 const PACK_CACHE=new Map();

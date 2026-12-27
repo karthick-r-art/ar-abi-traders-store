@@ -533,6 +533,14 @@
     .toolbar2>*{flex-shrink:0} .toolbar2 .save-note{display:none}
     #productsPanel .filter-row2 label{display:none}
   }
+  .ph-top{padding:18px 20px} .ph-top p{margin:10px 0 0;line-height:1.5} .ph-top .sub{color:var(--adm-soft);font-size:13px} .ph-bar{height:10px;border-radius:6px;background:var(--adm-border-soft);overflow:hidden} .ph-bar i{display:block;height:100%;background:#0E7A54}
+  .ph-go{margin-top:14px;min-height:52px;font-size:17px;width:100%;max-width:360px;justify-content:center;display:flex;align-items:center;gap:10px} .ph-go svg{width:22px;height:22px} .ph-q:empty{display:none} .ph-q{font-weight:600;color:#0E5A3C}
+  .ph-search{width:100%;min-height:48px;margin:12px 0;padding:0 14px;border:1px solid var(--adm-border);border-radius:12px;font-size:16px;background:#fff}
+  .ph-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px} .ph-card{background:#fff;border:1px solid var(--adm-border);border-radius:14px;padding:10px;text-align:left;cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:4px;color:inherit} .ph-card .im{height:92px;display:grid;place-items:center} .ph-card .im svg{height:88px;width:auto} .ph-card b{font-size:13.5px;line-height:1.3;overflow-wrap:anywhere} .ph-card small{color:var(--adm-soft)} .ph-list .no-orders{grid-column:1/-1}
+  .ph-cam[hidden]{display:none} .ph-cam{position:fixed;inset:0;z-index:120;background:#0f1512;color:#fff;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)} .ph-h{display:flex;align-items:center;gap:12px;padding:10px 12px} .ph-h div{flex:1;min-width:0} .ph-h b{display:block;font-size:17px;line-height:1.25} .ph-h small{opacity:.8} .ph-x,.ph-s{min-width:48px;min-height:48px;border:0;border-radius:12px;background:#ffffff22;color:#fff;font:600 15px inherit;font-family:inherit;padding:0 14px;cursor:pointer}
+  .ph-v{flex:1;min-height:0;display:grid;place-items:center;position:relative;overflow:hidden} .ph-v video{width:min(100vw,62vh,640px);aspect-ratio:1;object-fit:cover;background:#000} .ph-f{position:absolute;width:min(84vw,52vh,540px);aspect-ratio:1;border:2px dashed #ffffffb0;border-radius:18px;pointer-events:none} .ph-v p{position:absolute;padding:20px;text-align:center;line-height:1.5}
+  .ph-b{display:flex;align-items:center;justify-content:space-around;padding:14px} .ph-b.two{gap:12px} .ph-b.two .btn{flex:1;min-height:54px;font-size:16px;justify-content:center} .ph-b.two .btn-ghost{background:#fff;color:#1B2A22} .ph-t{width:84px;text-align:center;font-weight:600;cursor:pointer;padding:14px 0} .ph-sh{width:76px;height:76px;border-radius:50%;border:5px solid #fff;background:#E3A11B;cursor:pointer} .ph-sh:disabled{opacity:.35}
+  .ph-cam .ph-q{color:#fff;text-align:center;margin:0 0 10px;font-size:13.5px} .ph-r{flex:1;overflow:auto;padding:0 14px} .ph-im{background:#fff;border-radius:16px;overflow:hidden;width:min(100%,44vh);margin:0 auto} .ph-im canvas{display:block;width:100%;height:auto} .ph-c{display:flex;gap:8px;align-items:center;justify-content:center;margin:12px 0} .ph-r fieldset{border:1px solid #ffffff40;border-radius:12px;padding:8px 12px;max-width:560px;margin:0 auto} .ph-r legend{font-size:13.5px;padding:0 6px} .ph-r fieldset label{display:flex;gap:10px;align-items:center;min-height:42px} .ph-cam input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#E3A11B}
   @media print{ .adm-nav,.confirm-overlay{display:none!important} }
 </style>
 </head>
@@ -592,6 +600,7 @@
         Customers
       </button>
       <button class="side-link" data-section="staff"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="2.6"/><path d="M8 17c.6-2 2.1-3 4-3s3.4 1 4 3"/></svg>Staff</button>
+      <button class="side-link" data-section="photos"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.5h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg>Photos</button>
       <button class="side-link" data-section="reports">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M11 20V4"/><path d="M18 20v-7"/></svg>
         Reports
@@ -1082,6 +1091,7 @@
 
       <!-- Staff -->
       <section class="page-section" data-page="staff" id="staffRoot"></section>
+      <section class="page-section" data-page="photos" id="photoRoot"></section>
 
       <!-- Settings -->
       <section class="page-section" data-page="settings">
@@ -1474,6 +1484,7 @@ const PAGE_META={
   products:{title:"Products",sub:"Prices, stock and photos — synced live to the storefront"},
   inventory:{title:"Inventory",sub:"Monitor stock levels and prevent stock-outs"},
   customers:{title:"Customers",sub:"Everyone who has ordered from your store"},
+  photos:{title:"Photos",sub:"Take real photos of the products in your shop"},
   staff:{title:"Staff",sub:"Who took which orders, and which shops they visited"},
   reports:{title:"Reports & Analytics",sub:"Understand your sales, products and business performance"},
   settings:{title:"Settings",sub:"Preferences for this dashboard"},
@@ -1486,6 +1497,7 @@ const PAGE_INIT={
   inventory:()=>{ invPage=1; inventoryPage(); },
   customers:()=>{ custPage=1; customersPage(); },
   staff:()=>{ staffPage(); },
+  photos:()=>{ photoPage(); },
   reports:()=>{ renderReportsPage(); },
   settings:()=>{ $("#setThreshold").value=getLowStockThreshold(); renderDeleted(); },
 };
@@ -3481,6 +3493,8 @@ $("#custNextBtn").addEventListener("click",()=>{custPage++; customersPage();});
 <script src="assets/js/admin-plus.js"></script>
 <script src="assets/js/admin-bill.js"></script>
 <script src="assets/js/admin-staff.js"></script>
+<div class="ph-cam" id="phCam" hidden></div>
+<script src="assets/js/admin-photo.js"></script>
 <script src="assets/js/admin-update.js"></script>
 </body>
 </html>

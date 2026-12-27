@@ -65,7 +65,7 @@ R = [
 (r"^CLINIC", off(B,"890/103/093/7163~en.8")), (r"^SUNSILK", off(B,"890/910/602/3772~en.3")), (r"^FAIR&LOVELY SOAP", None), (r"^FAIR&LOVELY|^FAR&LOV", off(B,"890/103/094/2693~en.3")),
 (r"^PONDS (POW|100G|50G)", off(B,"890/103/086/9013~en.4")), (r"^NYCIL", off(B,"890/154/200/1437~en.3")), (r"^VATIKA", off(B,"890/120/703/8457~en.10")), (r"^DABUR", off(B,"890/120/702/7253~en.18")),
 (r"^JOHNSON", off(B,"890/101/211/6913~en.3")), (r"^MOOV", off(B,"890/117/710/4008~en.10")), (r"^ZANDU", off(B,"890/124/870/1488~en.8")), (r"^MEERA ONION", off(B,"890/297/902/9025~en.11")), (r"^VASMOL", off(B,"890/124/757/3277~en.5")),
-(r"^SURF QUICK", off(O,"890/910/600/6478~en.7")), (r"^SURF (EASY|POW)", off(O,"890/910/602/6346~en.8")), (r"^SURF LIQ TOP", off(O,"890/910/605/1096~en.7")), (r"^SURF LIQ +FRONT", None),
+(r"^SURF QUICK", off(O,"890/910/600/6478~en.7")), (r"^SURF (EASY|POW)", off(O,"890/910/602/6346~en.8")), (r"^SURF LIQ TOP", off(O,"890/910/605/1096~en.7")), (r"^SURF LIQ +FRONT +10RS", None),
 (r"^RIN LIQUID", off(O,"890/103/077/0876~en.3")), (r"^VIM GEL", off(O,"890/910/601/7993~en.3")), (r"^HARPIC (46|BIG)", off(O,"890/139/615/2002~en.21")), (r"^LIZOL (YELLOW|500|49)", off(O,"890/139/611/8206~en.3")),
 (r"^COMFORT (4RS|BOT)", off(O,"890/103/093/0942~en.5")), (r"^HIT RED", off(O,"890/115/702/5071~en.11")), (r"^ODONIL", off(O,"890/120/704/2447~en.3")), (r"^FEVICOL", off(O,"890/186/063/0432~en.14")),
 # ---- loose goods (Wikimedia Commons)
@@ -86,6 +86,15 @@ R = [
 (r"^(UNITY BASU|BASUMATHI|I\.GATE)", wiki("f/f8/Basmati_Rice_India%2C_raw.jpg","cookbookman17","CC BY 2.0")), (r"^(24 KARAT RICE|MAYURI|PACHARI?A?SI|IDISAL|PUZUNGAL|ZEERAGA)", dict(u="assets/img/categories/rice-atta.jpg",c="",by="",l="")),
 (r"^(MULLU MURUKKU|KAVIYA MURUKU)", wiki("7/7b/A_Traditional_Tamil_Snack_Murukku.jpg","Thamizhpparithi Maari","CC BY-SA 3.0")), (r"^MIXTURE 1KG", wiki("e/e2/South_Indian_Mixture.jpg","Sannidhishetty","CC BY-SA 4.0")), (r"^(BANANA CHIPS|NENDHARAM)", wiki("9/9e/Kerala_banana_chips_Upperi_varuthath.jpg","Ramesh NG","CC BY-SA 2.0")),
 (r"^POONDU BIG", wiki("9/9a/Garlic_bulbs_and_cloves.jpg","Ivar Leidus","CC BY-SA 4.0")), (r"^AVUL", wiki("8/80/Poha.jpg","Sanjay Acharya","CC BY-SA 3.0")),
+# ---- added 27 Dec 2026
+(r"^SURF SOAP", off(O,"890/910/604/0670~en.5")), (r"^SURF LIQ +FRONT (1L|500ML)", off(O,"890/910/605/1102~en.5")), (r"^M SEAL", off(O,"890/186/002/0097~en.3")), (r"^DURACELL BATTERY AAA", off(O,"500/039/408/3912~en.5")),
+(r"^GOKUL POWDER", off(B,"890/601/452/0706~en.6")), (r"^PAMPERS XL", off(O,"498/717/616/4155~en.5")),
+(r"^VELLA ULUNDHU", wiki("9/9f/White_lentil.jpg","Sanjay Acharya","CC BY-SA 3.0")), (r"^PACHA PATTANI", wiki("6/6e/Dried_Green_Peas.jpg","Gaurav Dhwaj Khadka","CC BY-SA 4.0")), (r"^BRINJU ELLAI", wiki("3/37/Indian_bay_leaf_-_tejpatta_-_indisches_Lorbeerblatt.jpg","Sonja Pauen","Public domain")),
+(r"^KOMBU MANJAL", wiki("0/09/Dried_Waigaon_Turmeric_fingers.jpg","Shobha Tai Gaydhane","CC0")), (r"^SABJA SEEDS", wiki("5/5a/Basilseeds.jpg","Badagnani","CC BY 3.0")), (r"^BLACK SALT", wiki("d/d6/Black_Salt_%28crystals%29.jpg","Sushant savla","CC BY-SA 4.0")),
+(r"^SALT PISTA", wiki("f/f4/Salted_Pistachio.jpg","Mervat Salman","CC BY-SA 4.0")), (r"^BLACK GRAPES", wiki("1/1c/BLACK_RAISINS.jpg","Ranjithkumar Murugesan","CC0")), (r"^(THRATCHAI 5RS|THRACHAI YELLOW)", wiki("c/cb/Golden_Jumbo_Raisins.jpg","Vassia Atanassova","CC BY-SA 4.0")),
+(r"^CHINNA KAA?RASA?EV", wiki("d/d9/Sev_2013-12-01_16-57.jpg","Randhirreddy","CC BY-SA 3.0")), (r"^(MASALA MANILA|KADALAPAYIR MASALA)", wiki("3/39/Spicy_peanut1.jpg","Rocky231293","CC BY-SA 4.0")), (r"^SOAN PAPADI", wiki("d/d2/Soan_Papdi.jpg","Dokabakibokan","CC BY-SA 4.0")), (r"^URULAI CHIPS", wiki("6/69/Potato-Chips.jpg","Evan-Amos","Public domain")),
+(r"^PORRII", wiki("7/73/Puffed_rice.jpg","Ferdous","CC BY-SA 4.0")), (r"^MACRONI", wiki("e/ea/Macaroni_closeup.jpg","Wikimedia Commons contributor","CC BY-SA 3.0")), (r"^WOOD CLIP", wiki("6/66/Wooden_clothes_pegs_on_a_table.jpg","Mike Peel","CC BY-SA 4.0")),
+(r"^BULB 60W", wiki("3/3a/Gluehlampe_01_KMJ.jpg","KMJ","CC BY-SA 3.0")), (r"^NAIL CUTTER", wiki("b/b8/2023_Obcinacze_do_paznokci.jpg","Jacek Halicki","CC BY-SA 4.0")),
 ]
 P = json.loads((ROOT/"data/products.json").read_text())
 src, idx, mp, used = [], {}, {}, collections.Counter()
