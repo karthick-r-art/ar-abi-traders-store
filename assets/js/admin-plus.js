@@ -94,10 +94,10 @@ function printBill(num){
   const w=window.open("","_blank","width=420,height=720"); if(!w){ toast("Please allow pop-ups to print the bill",true); return; }
   w.document.write(`<!DOCTYPE html><meta charset="utf-8"><title>Bill ${o.num}</title><style>body{font:14px/1.45 system-ui,sans-serif;max-width:360px;margin:14px auto;padding:0 10px;color:#000}h1{font-size:19px;margin:0;text-align:center}.c{text-align:center;font-size:12.5px}hr{border:0;border-top:1px dashed #000;margin:10px 0}table{width:100%;border-collapse:collapse}td,th{padding:3px 0;text-align:left;vertical-align:top}td:last-child,th:last-child{text-align:right;white-space:nowrap}td:nth-child(2),th:nth-child(2){text-align:center;padding:3px 8px}.t{font-size:17px;font-weight:700}@media print{button{display:none}}</style>
   <h1>A.R. Abi Traders</h1><div class="c">54/41C, Angalamman Koil St, Manjakuppam, Cuddalore 607001<br>Phone 95665 61558 · arabitraders.in</div><hr>
-  <b>Order ${o.num}</b><br>${new Date(o.at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})}<br>${o.name}, ${o.mobile}<br>${o.address||""}${o.notes?`<br>Note: ${o.notes}`:""}<hr>
+  <b>Order ${o.num}</b><br>${new Date(o.at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})}<br>${o.name}${o.mobile?", "+o.mobile:""}<br>${o.address||""}${o.notes?`<br>Note: ${o.notes}`:""}<hr>
   <table><tr><th>Item</th><th>Qty</th><th>₹</th></tr>${o.items.map(i=>`<tr><td>${i.name}<br><small>${money(i.price)} each</small></td><td>${fmtQtyAdm(i.q)}</td><td>${i.line.toLocaleString("en-IN")}</td></tr>`).join("")}</table><hr>
   <table><tr><td>Subtotal</td><td>${money(o.subtotal)}</td></tr><tr><td>Delivery</td><td>${o.delivery?money(o.delivery):"Free"}</td></tr><tr class="t"><td>Total</td><td>${money(o.total)}</td></tr></table>
-  <p class="c">Payment: ${o.pay==="upi"?"UPI":"Cash on delivery"}<br>Thank you. Please visit again.</p><p class="c"><button onclick="print()">Print</button></p>`);
+  <p class="c">Payment: ${({upi:"UPI",credit:"Credit"})[o.pay]||"Cash on delivery"}${o.by?`<br>Order taken by ${o.byName||o.by}`:""}<br>Thank you. Please visit again.</p><p class="c"><button onclick="print()">Print</button></p>`);
   w.document.close(); w.focus(); setTimeout(()=>{ try{ w.print(); }catch{} },350);
 }
 

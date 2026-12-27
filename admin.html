@@ -153,6 +153,11 @@
     .order-alert.show{transform:translateX(0) translateY(0)} }
 
   .admin-content{padding:24px 26px 70px;max-width:1360px;width:100%}
+  .taken{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;margin-top:3px;background:#EEF1F5;color:#475569;white-space:nowrap}
+  .st-visit{background:#DDF3E5;color:#0B6B3F}.st-phone{background:#E3EDFF;color:#1D4FB8}.st-whatsapp{background:#E2F6D8;color:#2E6B0F}.st-counter{background:#FFF1CC;color:#7A5200}
+  .sf-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;padding:18px 22px}.sf-card{border:1px solid var(--adm-border);border-radius:14px;padding:16px;background:var(--adm-card)}.sf-card h4{margin:0 0 2px;font-size:16px}.sf-card>small{color:var(--muted)}
+  .sf-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0;font-size:12px;color:var(--muted)}.sf-nums b{display:block;font-size:18px;color:var(--ink)}.sf-ch{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .sf-give{display:flex;flex-wrap:wrap;gap:10px;padding:6px 22px 22px}.sf-give input{flex:1 1 220px;border:1px solid var(--adm-border);border-radius:10px;padding:11px 14px;font:inherit;background:var(--adm-card);color:var(--ink)}
   .page-section{display:none}
   .page-section.active{display:block}
 
@@ -584,6 +589,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 19c0-3.5 2.7-6 6-6s6 2.5 6 6"/><path d="M16 8.5a2.5 2.5 0 1 1 1-4.8"/><path d="M15 13.2c2.5.4 4 2.3 4 5.8"/></svg>
         Customers
       </button>
+      <button class="side-link" data-section="staff"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="2.6"/><path d="M8 17c.6-2 2.1-3 4-3s3.4 1 4 3"/></svg>Staff</button>
       <button class="side-link" data-section="reports">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M11 20V4"/><path d="M18 20v-7"/></svg>
         Reports
@@ -753,7 +759,9 @@
               <option value="">All payments</option>
               <option value="cod">Cash on Delivery</option>
               <option value="upi">UPI</option>
+              <option value="credit">Credit</option>
             </select>
+            <select class="st-sel" id="oWho" aria-label="Taken by"><option value="">Taken by: all</option></select>
             <input type="date" class="st-sel" id="oDateFrom" title="From date">
             <span style="color:var(--adm-soft);font-size:12px">to</span>
             <input type="date" class="st-sel" id="oDateTo" title="To date">
@@ -1069,6 +1077,9 @@
         </div>
       </section>
 
+      <!-- Staff -->
+      <section class="page-section" data-page="staff" id="staffRoot"></section>
+
       <!-- Settings -->
       <section class="page-section" data-page="settings">
         <div class="panel">
@@ -1219,13 +1230,20 @@ const cleanText=v=>String(v??"").replace(/</g,"\u2039").replace(/>/g,"\u203A").r
 const cleanNum=v=>{ const n=Number(v); return Number.isFinite(n)?n:0; };
 function cleanOrder(o){
   const c={...o};
-  ["name","mobile","address","notes","pay","status","src","cancelReason"].forEach(k=>{ if(c[k]!=null) c[k]=cleanText(c[k]); });
+  ["name","mobile","address","notes","pay","status","src","cancelReason","by","byName","ch"].forEach(k=>{ if(c[k]!=null) c[k]=cleanText(c[k]); });
   c.num=String(o.num||"").replace(/[^A-Za-z0-9]/g,"").slice(0,20);
   c.mobile=c.mobile?c.mobile.replace(/[^0-9+ ]/g,""):"";
   ["at","subtotal","delivery","total"].forEach(k=>c[k]=cleanNum(c[k]));
-  c.items=(Array.isArray(o.items)?o.items:[]).slice(0,300).map(i=>({...i,name:cleanText(i&&i.name),ta:cleanText(i&&i.ta),q:cleanNum(i&&i.q),price:cleanNum(i&&i.price),line:cleanNum(i&&i.line)}));
+  c.items=(Array.isArray(o.items)?o.items:[]).slice(0,300).map(i=>({...i,name:cleanText(i&&i.name),ta:cleanText(i&&i.ta),q:cleanNum(i&&i.q),price:cleanNum(i&&i.price),lp:cleanNum(i&&i.lp),line:cleanNum(i&&i.line)}));
+  if(!c.by&&c.src==="staff"&&c.byName) c.by="s:"+c.byName.toLowerCase();   // staff page has no login, only a name
+  c.loc=o.loc&&cleanNum(o.loc.lat)?{lat:cleanNum(o.loc.lat),lng:cleanNum(o.loc.lng)}:null;
   return c;
 }
+const PAYL={cod:"COD",upi:"UPI",credit:"Credit"}, payOf=o=>PAYL[o.pay]?o.pay:"cod", payLabel=o=>PAYL[payOf(o)];
+/* how an order came in, and which employee took it (orders from /staff) */
+const CHL={visit:"Shop visit",phone:"Phone",whatsapp:"WhatsApp",counter:"Counter"};
+const takenBy=o=>o.by?`${CHL[o.ch]||"Staff"} · ${o.byName||o.by}`:"Website";
+const takenBadge=o=>`<span class="taken${o.by?" st-"+(CHL[o.ch]?o.ch:"phone"):""}">${takenBy(o)}</span>`;
 const val=(p,f)=>edits[p.id]&&edits[p.id][f]!=null?edits[p.id][f]:p[f];
 // avail() means "has the owner explicitly hidden this" — defaults to true (not hidden) when
 // never touched. It used to default to (stock>0), which silently reclassified every product
@@ -1452,6 +1470,7 @@ const PAGE_META={
   products:{title:"Products",sub:"Prices, stock and photos — synced live to the storefront"},
   inventory:{title:"Inventory",sub:"Monitor stock levels and prevent stock-outs"},
   customers:{title:"Customers",sub:"Everyone who has ordered from your store"},
+  staff:{title:"Staff",sub:"Who took which orders, and which shops they visited"},
   reports:{title:"Reports & Analytics",sub:"Understand your sales, products and business performance"},
   settings:{title:"Settings",sub:"Preferences for this dashboard"},
 };
@@ -1462,6 +1481,7 @@ const PAGE_INIT={
   products:()=>{ products(); },
   inventory:()=>{ invPage=1; inventoryPage(); },
   customers:()=>{ custPage=1; customersPage(); },
+  staff:()=>{ staffPage(); },
   reports:()=>{ renderReportsPage(); },
   settings:()=>{ $("#setThreshold").value=getLowStockThreshold(); renderDeleted(); },
 };
@@ -1487,7 +1507,7 @@ $("#backBtn").onclick=()=>showPage("dash");
 $("#viewAllOrdersBtn").onclick=()=>showPage("orders");
 $$("[data-logout]").forEach(b=>b.addEventListener("click",()=>{ if(window.ARFire&&window.ARFire.auth) window.ARFire.signOut(window.ARFire.auth); }));
 
-function resetOrderFilters(){ $("#oStatus").value=""; $("#oPay").value=""; $("#oDateFrom").value=""; $("#oDateTo").value=""; $("#oSearch").value=""; }
+function resetOrderFilters(){ $("#oStatus").value=""; $("#oPay").value=""; $("#oWho").value=""; $("#oDateFrom").value=""; $("#oDateTo").value=""; $("#oSearch").value=""; }
 function routeKpi(target){
   if(target==="products"){ showPage("products"); }
   else if(target==="products-oos"){ $("#pSearch").value=""; $("#pCat").value=""; $("#pStock").value="out"; prodPage=1; showPage("products"); }
@@ -1713,7 +1733,7 @@ function notifyNewOrders(newOrders){
   pushNotifLog(newOrders);
   const n=newOrders.length, latest=newOrders[0];
   $("#orderAlertText").innerHTML = n===1
-    ? `New order <b>#${latest.num}</b> — ${money(latest.total)} from ${latest.name}`
+    ? `New order <b>#${latest.num}</b> — ${money(latest.total)} from ${latest.name}${latest.by?` (${takenBy(latest)})`:""}`
     : `<b>${n} new orders</b> just came in`;
   $("#orderAlert").classList.add("show");
   document.title = n===1 ? `(1) New order — ${baseTitle}` : `(${n}) New orders — ${baseTitle}`;
@@ -1738,9 +1758,10 @@ function subscribeOrders(){
       if(added.length) notifyNewOrders(added);
     }
     ordersFirstSnapshot=false;
-    kpis(); orders(); charts();
+    fillWho(); kpis(); orders(); charts();
     const active=$(".page-section.active").dataset.page;
     if(active==="customers") customersPage();
+    if(active==="staff") staffPage();
     if(active==="reports") renderReportsPage();
   }, err=>{ console.warn("[A.R. Abi] admin orders listener error:",err); ordersLoaded=true; setLive(false,"Offline"); orders(); charts(); });
 }
@@ -1907,13 +1928,13 @@ function orderCardHTML(o){
   const canCancel=st!=="delivered"&&st!=="cancelled";
   return `<div class="ocard">
     <div class="oc-top">
-      <div><div class="oc-num">#${o.num}</div><div class="oc-date">${new Date(o.at).toLocaleString("en-IN",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}</div></div>
+      <div><div class="oc-num">#${o.num}</div>${takenBadge(o)}<div class="oc-date">${new Date(o.at).toLocaleString("en-IN",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}</div></div>
       <span class="badge2 ${SBADGE[st]}">${SLABEL[st]}</span>
     </div>
     <div class="oc-row"><span>Customer</span><span>${o.name}</span></div>
     <div class="oc-row"><span>Phone</span><span>${o.mobile||"—"}</span></div>
     <div class="oc-row"><span>Items</span><span>${qtyLabel(o)}</span></div>
-    <div class="oc-row"><span>Payment</span><span>${o.pay==="upi"?"UPI":"COD"}</span></div>
+    <div class="oc-row"><span>Payment</span><span>${payLabel(o)}</span></div>
     <div class="oc-row"><span>Order Value</span><span><b>${money(o.total)}</b></span></div>
     ${NEXT_STEP[st]?`<div class="oc-next">${nextStepHTML(o)}</div>`:""}
     <select class="st-sel" data-status="${st}" data-onum="${o.num}" data-prev="${st}">${STATUSES.map(s=>`<option value="${s}" ${st===s?"selected":""}>${SLABEL[s]}</option>`).join("")}</select>
@@ -1928,13 +1949,14 @@ function orderCardHTML(o){
 let oSort={key:"at",dir:"desc"};
 function filteredOrders(){
   const all=currentOrders();
-  const statusF=$("#oStatus").value, payF=$("#oPay").value;
+  const statusF=$("#oStatus").value, payF=$("#oPay").value, whoF=$("#oWho").value;
   const fromF=$("#oDateFrom").value, toF=$("#oDateTo").value;
   const q=($("#oSearch").value||"").trim().toLowerCase();
   let os=all;
   if(statusF==="processing") os=os.filter(o=>["confirmed","preparing"].includes(o.status));
   else if(statusF) os=os.filter(o=>(o.status||"received")===statusF);
-  if(payF) os=os.filter(o=>(o.pay==="upi"?"upi":"cod")===payF);
+  if(payF) os=os.filter(o=>payOf(o)===payF);
+  if(whoF) os=os.filter(o=>whoF==="web"?!o.by:whoF==="staff"?!!o.by:whoF.startsWith("ch:")?o.ch===whoF.slice(3):o.by===whoF);
   if(fromF) os=os.filter(o=>isoDate(new Date(o.at))>=fromF);
   if(toF) os=os.filter(o=>isoDate(new Date(o.at))<=toF);
   if(q) os=os.filter(o=>o.num.toLowerCase().includes(q)||o.name.toLowerCase().includes(q)||(o.mobile&&o.mobile.includes(q)));
@@ -1992,12 +2014,12 @@ function orders(){
   $("#oCount").textContent = ordersLoaded && all.length ? `Showing ${os.length} of ${all.length} orders` : "";
 
   $("#ordersBody").innerHTML=os.map(o=>{ const st=o.status||"received"; return `<tr data-order-num="${o.num}">
-    <td><b>#${o.num}</b></td>
+    <td><b>#${o.num}</b><br>${takenBadge(o)}</td>
     <td style="color:var(--muted);font-size:12px;white-space:nowrap">${new Date(o.at).toLocaleString("en-IN",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}</td>
     <td>${o.name}<br><span style="color:var(--muted);font-size:12px">${o.mobile||""}</span></td>
     <td>${qtyLabel(o)}</td>
     <td><b>${money(o.total)}</b></td>
-    <td><span class="badge2 b-cat">${o.pay==="upi"?"UPI":"COD"}</span></td>
+    <td><span class="badge2 b-cat">${payLabel(o)}</span></td>
     <td><span class="badge2 ${SBADGE[st]}">${SLABEL[st]}</span></td>
     <td class="row-actions"><div class="ra">${nextStepHTML(o)}
       <button class="topbar-icon-btn" data-actions-btn="${o.num}" aria-label="Order actions" style="width:32px;height:32px;border-radius:8px">
@@ -2142,9 +2164,15 @@ function openOrderDrawer(num){
       </div>
     </div>
     <div class="od-section">
+      <h4>Order taken by</h4>
+      <div class="od-row"><span>${o.by?"Employee":"Source"}</span><span>${o.by?(o.byName||o.by):"Customer, on the website"}</span></div>
+      ${o.by?`<div class="od-row"><span>How</span><span>${CHL[o.ch]||"Staff"}</span></div>`:""}
+      ${o.loc?`<div class="od-contact"><a href="https://www.google.com/maps?q=${o.loc.lat},${o.loc.lng}" target="_blank" rel="noopener">Open shop on map</a></div>`:""}
+    </div>
+    <div class="od-section">
       <h4>Items</h4>
       ${(o.items||[]).map(i=>`<div class="od-item">
-        <div><div class="odi-name">${i.name}</div><div class="odi-meta">${fmtQtyAdm(i.q)} × ${money(i.price)}</div></div>
+        <div><div class="odi-name">${i.name}</div><div class="odi-meta">${fmtQtyAdm(i.q)} × ${money(i.price)}${i.lp&&i.lp!==i.price?` <b style="color:var(--adm-amber)">list price ${money(i.lp)}</b>`:""}</div></div>
         <div class="odi-amt">${money(i.line)}</div>
       </div>`).join("")}
     </div>
@@ -2152,7 +2180,7 @@ function openOrderDrawer(num){
       <div class="od-row"><span>Subtotal</span><span>${money(o.subtotal)}</span></div>
       <div class="od-row"><span>Delivery charge</span><span>${o.delivery?money(o.delivery):"FREE"}</span></div>
       <div class="od-row final"><span>Total</span><span>${money(o.total)}</span></div>
-      <div class="od-row"><span>Payment method</span><span>${o.pay==="upi"?"UPI":"Cash on Delivery"}</span></div>
+      <div class="od-row"><span>Payment method</span><span>${({upi:"UPI",credit:"Credit (not paid yet)"})[o.pay]||"Cash on Delivery"}</span></div>
     </div>
     <div class="od-section">
       <div class="od-contact"><button data-print-order="${o.num}">${window.icon('receipt')}Print bill</button></div>
@@ -2178,6 +2206,7 @@ const fmtQtyAdm=q=>Number.isInteger(q)?String(q):q.toFixed(2).replace(/\.?0+$/,"
 
 $("#oStatus").addEventListener("change",orders);
 $("#oPay").addEventListener("change",orders);
+$("#oWho").addEventListener("change",orders);
 $("#oDateFrom").addEventListener("change",orders);
 $("#oDateTo").addEventListener("change",orders);
 $("#oSearch").addEventListener("input",orders);
@@ -2186,12 +2215,12 @@ $("#oClearDate").addEventListener("click",()=>{ $("#oDateFrom").value=""; $("#oD
 function exportOrders(){
   const {os}=filteredOrders();
   if(!os.length){ toast("No orders to export with the current filter"); return; }
-  const headers=["Order #","Date","Time","Customer","Mobile","Address","Payment","Status","Items","Subtotal","Delivery","Total"];
+  const headers=["Order #","Date","Time","Customer","Mobile","Address","Payment","Taken by","Status","Items","Subtotal","Delivery","Total"];
   const rows=os.map(o=>{
     const d=new Date(o.at);
     const items=(o.items||[]).map(i=>`${i.name} x${i.q}`).join("; ");
     return [o.num,d.toLocaleDateString("en-IN"),d.toLocaleTimeString("en-IN"),o.name,o.mobile,o.address||"",
-      o.pay==="upi"?"UPI":"COD",SLABEL[o.status||"received"],items,o.subtotal,o.delivery,o.total];
+      payLabel(o),takenBy(o),SLABEL[o.status||"received"],items,o.subtotal,o.delivery,o.total];
   });
   const fromF=$("#oDateFrom").value, toF=$("#oDateTo").value, statusF=$("#oStatus").value, payF=$("#oPay").value;
   const tag=(fromF||toF)?`${fromF||"start"}_to_${toF||"now"}`:statusF?statusF:payF?payF:"all";
@@ -2427,7 +2456,7 @@ function renderRecentOrders(){
   if(!all.length){ el.innerHTML=`<tr><td colspan="8" style="text-align:center;padding:30px;color:var(--muted)">No orders yet.</td></tr>`; return; }
   el.innerHTML=all.slice(0,6).map(o=>{ const st=o.status||"received"; return `<tr>
     <td><b>#${o.num}</b></td><td>${o.name}</td><td>${qtyLabel(o)}</td>
-    <td><b>${money(o.total)}</b></td><td><span class="badge2 b-cat">${o.pay==="upi"?"UPI":"COD"}</span></td>
+    <td><b>${money(o.total)}</b></td><td><span class="badge2 b-cat">${payLabel(o)}</span></td>
     <td><span class="badge2 ${SBADGE[st]}">${SLABEL[st]}</span></td>
     <td style="color:var(--muted);font-size:12px;white-space:nowrap">${new Date(o.at).toLocaleDateString("en-IN",{day:"2-digit",month:"short"})}</td>
     <td><button class="btn btn-ghost" data-view-order-drawer="${o.num}" style="padding:6px 12px;font-size:11.5px;font-weight:700">View</button></td>
@@ -2638,14 +2667,10 @@ function renderReportsSources(orders){
 function renderReportsPaymentSplit(orders){
   const el=$("#reportsPaymentSplit"); if(!el) return;
   if(!orders.length){ el.innerHTML=`<div class="chart-empty">No orders in this range.</div>`; return; }
-  const cod=orders.filter(o=>o.pay!=="upi").length, upi=orders.filter(o=>o.pay==="upi").length, total=orders.length;
-  el.innerHTML=`<div class="stack-bar">
-    <div class="stack-seg" style="flex:${cod} 0 0;background:#0E7A54" data-tip="Cash on Delivery<small>${cod} orders · ${Math.round(cod/total*100)}%</small>"></div>
-    <div class="stack-seg" style="flex:${upi} 0 0;background:#2563EB" data-tip="UPI<small>${upi} orders · ${Math.round(upi/total*100)}%</small>"></div>
-  </div><div class="stack-legend">
-    <div class="stack-leg"><i style="background:#0E7A54"></i>Cash on Delivery <b>${cod}</b><span>(${Math.round(cod/total*100)}%)</span></div>
-    <div class="stack-leg"><i style="background:#2563EB"></i>UPI <b>${upi}</b><span>(${Math.round(upi/total*100)}%)</span></div>
-  </div>`;
+  const total=orders.length, parts=[["cod","Cash on Delivery","#0E7A54"],["upi","UPI","#2563EB"],["credit","Credit","#D97706"]].map(([k,l,c])=>[l,c,orders.filter(o=>payOf(o)===k).length]).filter(x=>x[2]||x[0]!=="Credit");
+  const pc=n=>Math.round(n/total*100);
+  el.innerHTML=`<div class="stack-bar">${parts.map(([l,c,n])=>`<div class="stack-seg" style="flex:${n} 0 0;background:${c}" data-tip="${l}<small>${n} orders · ${pc(n)}%</small>"></div>`).join("")}</div>
+  <div class="stack-legend">${parts.map(([l,c,n])=>`<div class="stack-leg"><i style="background:${c}"></i>${l} <b>${n}</b><span>(${pc(n)}%)</span></div>`).join("")}</div>`;
   wireChartTips(el);
 }
 function renderInventoryPerfStrip(){
@@ -3434,14 +3459,14 @@ function customersPage(){
     <td>${c.orders}</td>
     <td><b>${money(c.total)}</b></td>
     <td>${new Date(c.last).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"})}</td>
-    <td><button class="btn btn-ghost" data-view-cust="${c.mobile||''}" style="padding:6px 12px;font-size:12px">View orders</button></td>
+    <td><button class="btn btn-ghost" data-view-cust="${c.mobile||c.name}" style="padding:6px 12px;font-size:12px">View orders</button></td>
   </tr>`).join("");
   $("#custCards").innerHTML=pageList.map(c=>`<div class="pcard" style="display:block">
     <b>${c.name}</b><br><span style="color:var(--muted);font-size:12px">${c.mobile||""}</span>
     <div class="oc-row"><span>Orders</span><span>${c.orders}</span></div>
     <div class="oc-row"><span>Total spent</span><span><b>${money(c.total)}</b></span></div>
     <div class="oc-row"><span>Last order</span><span>${new Date(c.last).toLocaleDateString("en-IN")}</span></div>
-    <button class="btn btn-ghost" data-view-cust="${c.mobile||''}" style="width:100%;margin-top:8px;justify-content:center">View orders</button>
+    <button class="btn btn-ghost" data-view-cust="${c.mobile||c.name}" style="width:100%;margin-top:8px;justify-content:center">View orders</button>
   </div>`).join("");
   $$("[data-view-cust]").forEach(btn=>btn.onclick=()=>{
     showPage("orders"); resetOrderFilters(); $("#oSearch").value=btn.dataset.viewCust; oSort={key:"at",dir:"desc"}; orders();
@@ -3451,5 +3476,6 @@ $("#custPrevBtn").addEventListener("click",()=>{custPage--; customersPage();});
 $("#custNextBtn").addEventListener("click",()=>{custPage++; customersPage();});
 </script>
 <script src="assets/js/admin-plus.js"></script>
+<script src="assets/js/admin-staff.js"></script>
 </body>
 </html>
