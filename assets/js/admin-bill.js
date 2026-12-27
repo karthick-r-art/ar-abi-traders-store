@@ -11,7 +11,8 @@ const billSize=()=>BILL_SIZES[store.get("bill_printer","")]?store.get("bill_prin
 const billPic={logo:location.origin+"/assets/img/logo-bill.png",van:location.origin+"/assets/img/van-bill.png"};
 Object.keys(billPic).forEach(k=>fetch(billPic[k]).then(r=>r.ok?r.blob():Promise.reject(r.status)).then(b=>{ const f=new FileReader(); f.onload=()=>billPic[k]=f.result; f.readAsDataURL(b); }).catch(e=>console.warn("[admin] bill picture",e)));
 /* item names in English and Tamil; older orders without the Tamil name take it from the product list */
-const billTa=i=>{ if(i.ta) return i.ta; const p=P.find(x=>x.name===i.name)||P.find(x=>x.id==i.id&&val(x,"name")===i.name); return p&&p.ta?cleanText(p.ta):""; };
+const isTamil=t=>/[\u0B80-\u0BFF]/.test(t||"");   // a product without a Tamil name can hold the English name twice
+const billTa=i=>{ if(isTamil(i.ta)) return i.ta; const p=P.find(x=>x.name===i.name)||P.find(x=>x.id==i.id&&val(x,"name")===i.name); return p&&isTamil(p.ta)?cleanText(p.ta):""; };
 const isPrinted=n=>!!store.get("printed",{})[n];
 function markPrinted(n){ const m=store.get("printed",{}); m[n]=Date.now(); const k=Object.keys(m); if(k.length>400) k.sort((a,b)=>m[a]-m[b]).slice(0,k.length-400).forEach(x=>delete m[x]); store.set("printed",m); }
 function billBtn(o,cls){ const st=o.status||"received"; if(st==="cancelled") return ""; const sm=/ sm$/.test(cls||""), l=st==="received"?"Accept & print":isPrinted(o.num)?(sm?"Bill ✓":"Print again"):sm?"Bill":"Print bill";
