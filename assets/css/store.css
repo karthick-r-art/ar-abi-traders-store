@@ -727,3 +727,8 @@ html[lang="ta"] .vanb h2{font-size:clamp(25px,2.900vw,38px);line-height:1.3}
 @media(max-width:760px){.vanb{height:500px;margin:20px 0 4px}.vanb::after{background:linear-gradient(rgba(8,44,30,.95) 0,rgba(8,44,30,.88) 34%,rgba(8,44,30,0) 56%)}.vanb-in{align-items:flex-start;padding-top:26px}.vanb p{margin-bottom:14px;font-size:15px}.vanb .sc-back{height:72%}.vanb .sc-road{height:34%}.vanb .sc-van{width:222px;right:calc(50% - 116px);bottom:6px}}
 .ascene+.tick{display:none}
 @media(prefers-reduced-motion:reduce){.ascene *,.abar *,.vanb *{animation:none!important;transition:none!important}.vanb.wait .sc-van{transform:none}}
+/* search suggestions: full names, price never over the text */
+.sgst-t b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.sgst-t small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sgst strong{flex:none;white-space:nowrap}
+@media(min-width:701px){.suggest{right:auto!important;width:max(100%,400px)}}
