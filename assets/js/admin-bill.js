@@ -2,7 +2,9 @@
    One tap from the new-order alert, the orders list or the open order. It is also the packing
    list: the employee ticks each item while filling.
    Made for the shop's TVS RP 3200 Plus (80 mm paper, prints 72 mm wide, 203 dpi, black only):
-   everything is solid black, and the page is exactly as long as the bill. */
+   everything is solid black. Never give @page a size here: when it differs from the paper set in
+   Windows, Chrome centres the bill on that paper and leaves blank space above and below. Without a
+   size the bill starts at the top, and margin 0 leaves no room for Chrome's date and link lines. */
 const BILL_SIZES={roll:{w:72,n:"Bill printer, 80 mm paper"},roll58:{w:48,n:"Bill printer, 58 mm paper"},a4:{w:0,n:"Normal printer, A4 paper"}};
 const billSize=()=>BILL_SIZES[store.get("bill_printer","")]?store.get("bill_printer",""):"roll";
 /* logo and vehicle are kept inside the page, so a bill never waits for them */
@@ -30,10 +32,10 @@ function billHTML(o,size){
   .q{text-align:center;white-space:nowrap;width:${small?"9mm":a4?"22mm":"12mm"}}.q b{font-size:1.25em;font-weight:900;line-height:1.05}.q span{display:block;font-size:.92em}.r{text-align:right;white-space:nowrap;width:${small?"11mm":a4?"28mm":"15mm"}}
   .l{display:flex;justify-content:space-between;padding-top:.5mm}.g{border:solid #000;border-width:.6mm 0;margin-top:.8mm;padding:.7mm 0;font-size:1.6em;font-weight:900;line-height:1.1}
   .nt{border:.4mm solid #000;padding:.8mm 1.4mm;margin-top:1.4mm}.f{display:flex;justify-content:space-between;gap:4mm;margin-top:${a4?"14mm":"7mm"}}.f span{flex:1;border-top:.35mm solid #000;text-align:center;padding-top:.5mm}.y{text-align:center;margin:.8mm 0 0}
-  .bar{position:sticky;top:0;background:#0E5A3C;padding:10px;display:flex;gap:10px;margin-bottom:10px}.bar button{flex:1;font:700 17px Arial;padding:13px;border:0;border-radius:10px;background:#E3A11B}.bar button+button{background:#fff}@media print{.bar{display:none!important}}@media screen{.s{margin:0 auto}}`;
+  .bar{position:sticky;top:0;background:#0E5A3C;padding:10px;display:flex;gap:10px;margin-bottom:10px}.bar button{flex:1;font:700 17px Arial;padding:13px;border:0;border-radius:10px;background:#E3A11B}.bar button+button{background:#fff}@media print{.bar{display:none!important}}.s{margin:0 auto}`;
   const pics=`<img class="lg" src="${billPic.logo}" alt="">`, van=`<img class="vn" src="${billPic.van}" alt="">`;
   const head=`<div class="h"><h1>A.R. ABI TRADERS</h1><p class="big">Wholesale Grocery Store</p><p>54/41C, Angalamman Koil Street,${a4?" ":"<br>"}Manjakuppam, Cuddalore - 607001</p>${small?`<p>Ph: 95665 61558</p><p>arabitraders.in</p>`:`<p>Ph: 95665 61558 | arabitraders.in</p>`}</div>`;
-  return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bill ${o.num}</title><style>${css}</style><style id="pg">@page{margin:${a4?"12mm":"0"}}</style></head><body><div class="s">
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bill ${o.num}</title><style>${css}</style><style>@page{margin:${a4?"12mm":"0"}}</style></head><body><div class="s">
   ${a4?`<div class="p">${pics}${head}${van}</div>`:`<div class="p">${pics}${van}</div>${head}`}
   <div class="t">ORDER BILL</div>
   <div class="m"><span>Bill No</span><b>: ${o.num}</b><span>Date</span><b>: ${when}</b><span>Taken by</span><b>: ${by}</b><span>Payment</span><b>: ${pay}</b><span>Customer</span><b class="c">: ${o.name}</b>${o.address||o.mobile?`<span></span><b class="ad">${[o.address,o.mobile&&"Ph "+o.mobile].filter(Boolean).join(", ")}</b>`:""}</div>
@@ -44,8 +46,6 @@ function billHTML(o,size){
   <div class="l g"><span>TOTAL</span><span>₹${n(o.total)}</span></div>
   <div class="f"><span>Packed by</span><span>Received by</span></div><p class="y">Thank you! Please visit again.</p></div></body></html>`;
 }
-/* the paper is cut right after the bill: page height = height of what is printed */
-function fitPaper(doc,size){ const w=BILL_SIZES[size].w; if(!w) return; const h=Math.ceil(doc.querySelector(".s").getBoundingClientRect().height*25.4/96)+2; doc.getElementById("pg").textContent=`@page{size:${w}mm ${Math.max(h,w+1)}mm;margin:0}`; }
 let billBusy=false;
 async function printBill(num,btn){
   if(billBusy) return; const o=currentOrders().find(x=>x.num===num); if(!o) return;
@@ -57,10 +57,10 @@ async function printBill(num,btn){
     if(touch){ win=window.open("","_blank"); if(!win){ toast("Please allow pop-ups to print the bill",true); return; } }   // phones print a page, not a hidden frame
     else{ $("#billFrame")&&$("#billFrame").remove(); frame=document.createElement("iframe"); frame.id="billFrame"; frame.setAttribute("aria-hidden","true"); frame.style.cssText="position:fixed;left:-9999px;top:0;width:800px;height:1000px;border:0"; document.body.appendChild(frame); win=frame.contentWindow; }
     win.document.open(); win.document.write(billHTML(o,size)); win.document.close();
-    if(touch){ const b=win.document.createElement("div"); b.className="bar"; b.innerHTML="<button>Print</button><button>Close</button>"; b.children[0].onclick=()=>{ fitPaper(win.document,size); win.print(); }; b.children[1].onclick=()=>win.close(); win.document.body.prepend(b); }
+    if(touch){ const b=win.document.createElement("div"); b.className="bar"; b.innerHTML="<button>Print</button><button>Close</button>"; b.children[0].onclick=()=>win.print(); b.children[1].onclick=()=>win.close(); win.document.body.prepend(b); }
     if((o.status||"received")==="received") await Promise.race([handleStatusSelectChange({dataset:{onum:num,prev:"received"},value:"confirmed"}),new Promise(r=>setTimeout(r,4000))]);
     await Promise.race([Promise.all([...win.document.images].map(im=>im.decode?im.decode().catch(()=>{}):0)),new Promise(r=>setTimeout(r,3000))]);
-    fitPaper(win.document,size); markPrinted(num); win.focus(); win.print();
+    markPrinted(num); win.focus(); win.print();
   }catch(e){ console.warn("[admin] bill",e); toast("Couldn't open the bill. Please try again.",true); }
   finally{ billBusy=false; if(btn&&btn.isConnected){ btn.disabled=false; btn.innerHTML=old; } orders(); renderTodo(); if($("#orderDrawer").classList.contains("show")&&$("#orderDrawer").dataset.openNum===num) openOrderDrawer(num); }
 }
