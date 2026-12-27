@@ -20,16 +20,17 @@ const TX={ta:{
  back:"← இன்னும் பொருள் சேர்க்க",other:"+ பட்டியலில் இல்லாத பொருள்",pay:"பணம் எப்படி?",cod:"Cash",upi:"UPI",credit:"கடன்",opts:"குறிப்பு, delivery, இடம்",note:"குறிப்பு",fee:"Delivery",total:"மொத்தம்",submit:"ஆர்டரை அனுப்பு ✓",each:"ஒன்று",rateQ:"புது விலை (₹)",was:"பட்டியல் விலை",otherN:"பொருளின் பெயர்",otherP:"ஒன்றின் விலை (₹)",otherQ:"எத்தனை?",loc:"📍 கடையின் இடத்தை சேர்",locOk:"✓ இடம் சேர்க்கப்பட்டது",locNo:"இடம் கிடைக்கவில்லை. Phone-ல் Location on பண்ணுங்க.",
  sent:"ஆர்டர் போயிடுச்சு!",sentSub:"முதலாளி இப்போதே பார்க்கலாம்.",waitT:"Phone-ல் பத்திரமா இருக்கு",waitSub:"Internet வந்ததும் தானாக போகும். இந்த page-ஐ மூடாதீங்க.",waBill:"கடைக்கு WhatsApp-ல் bill அனுப்பு",newO:"அடுத்த கடை →",sending:"அனுப்புகிறது…",fail:"Save ஆகவில்லை. திரும்ப முயற்சி பண்ணுங்க.",
  navNew:"புது ஆர்டர்",navMine:"என் ஆர்டர்கள்",today:"இன்று",week:"7 நாள்",allT:"எல்லாம்",orders:"ஆர்டர்",value:"மதிப்பு",shops:"கடைகள்",empty:"இங்கே ஆர்டர் எதுவும் இல்லை.",change:"மாற்றவோ cancel பண்ணவோ முதலாளிக்கு சொல்லுங்க.",waiting:"ஆர்டர் இன்னும் போகவில்லை. Internet-ஐ பாருங்க.",denied:"ஆர்டரை server ஏற்கவில்லை. முதலாளிக்கு call பண்ணுங்க.",online:"Online",offline:"Internet இல்லை",notSent:"போகவில்லை",
- st:{received:"புதுசு",confirmed:"ஏற்கப்பட்டது",preparing:"Packing",out:"Delivery-ல்",delivered:"கொடுத்தாச்சு",cancelled:"Cancel"}},
+ install:"App ஆக phone-ல் வைக்க",instSub:"அடுத்த முறை link தேட வேண்டாம்",instA:"Chrome-ல் மேலே உள்ள ⋮ அழுத்தி, “Add to Home screen” அல்லது “Install app” தேர்வு பண்ணுங்க.",instI:"Safari-ல் கீழே உள்ள Share பட்டனை அழுத்தி, “Add to Home Screen” தேர்வு பண்ணுங்க.",installed:"App phone-ல் சேர்ந்தாச்சு",clear:"அழி",prices:"புது விலைகளை எடுக்கிறது…",checking:"நிலையை பார்க்கிறது…",item:"பொருள்",st:{received:"புதுசு",confirmed:"ஏற்கப்பட்டது",preparing:"Packing",out:"Delivery-ல்",delivered:"கொடுத்தாச்சு",cancelled:"Cancel"}},
 en:{hello:"Take orders shop by shop",yourName:"What is your name?",start:"Start",nameQ:"Your name",s1:"Shop",s2:"Items",s3:"Send",
  shopQ:"Which shop?",shopN:"Shop name",shopPh:"e.g. Murugan Stores",mobile:"Phone number",area:"Area / address",opt:"(if you know)",needName:"Enter the shop name",badMob:"Enter a correct 10-digit number, or leave it empty",recent:"Shops you took orders from",repeat:"Repeat the last order",how:"How did this order come?",visit:"Shop visit",phone:"Phone call",whatsapp:"WhatsApp",counter:"At our shop",toItems:"Choose items →",
  search:"Search: rice, arisi, surf",all:"All",items:"items",more:"Show more",none:"No product with that name. Try another word.",add:"Add",oos:"Out of stock",noprice:"Set price",next:"Next",
  back:"← Add more items",other:"+ Item not in the list",pay:"How will they pay?",cod:"Cash",upi:"UPI",credit:"Credit",opts:"Note, delivery, location",note:"Note",fee:"Delivery",total:"Total",submit:"Send order ✓",each:"each",rateQ:"New price (₹)",was:"List price",otherN:"Item name",otherP:"Price for one (₹)",otherQ:"How many?",loc:"📍 Add this shop's location",locOk:"✓ Location added",locNo:"Couldn't get the location. Turn on Location on the phone.",
  sent:"Order sent!",sentSub:"The owner can see it now.",waitT:"Saved on this phone",waitSub:"It will go by itself when internet is back. Keep this page open.",waBill:"Send bill to the shop on WhatsApp",newO:"Next shop →",sending:"Sending…",fail:"Not saved. Please try again.",
  navNew:"New order",navMine:"My orders",today:"Today",week:"7 days",allT:"All",orders:"Orders",value:"Value",shops:"Shops",empty:"No orders here.",change:"To change or cancel an order, tell the owner.",waiting:"order not sent yet. Check your internet.",denied:"The server did not accept an order. Please call the owner.",online:"Online",offline:"No internet",notSent:"Not sent",
- st:{received:"New",confirmed:"Accepted",preparing:"Packing",out:"Out for delivery",delivered:"Delivered",cancelled:"Cancelled"}}};
+ install:"Keep this as an app on the phone",instSub:"No need to look for the link next time",instA:"In Chrome, press ⋮ at the top, then “Add to Home screen” or “Install app”.",instI:"In Safari, press the Share button, then “Add to Home Screen”.",installed:"The app is on your phone",clear:"Clear",prices:"Getting the latest prices…",checking:"Checking status…",item:"item",st:{received:"New",confirmed:"Accepted",preparing:"Packing",out:"Out for delivery",delivered:"Delivered",cancelled:"Cancelled"}}};
 const T=k=>TX[S.lang][k]??TX.en[k]??k;
 let toastT; const toast=m=>{ const e=$("#toast"); e.textContent=m; e.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>e.classList.remove("show"),2600); };
+const nItems=n=>`${n.toLocaleString("en-IN")} ${T(n===1?"item":"items")}`;
 const r2=n=>Math.round(n*100)/100, num=v=>{ const n=parseFloat(String(v).replace(/,/g,"")); return Number.isFinite(n)&&n>0?r2(n):0; };
 const PM=()=>{ if(!PM.m){ PM.m=new Map(P.map(p=>[String(p.id),p])); } return PM.m; };
 const ICO={visit:'<path d="M3 9l1.5-5h15L21 9M4 9v11h16V9M9 20v-6h6v6"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/>',phone:'<path d="M5 3h4l2 5-2.5 1.500a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>',whatsapp:'<path d="M21 11.500a8.5 8.5 0 0 1-12.6 7.400L3 21l2.1-5.400A8.5 8.5 0 1 1 21 11.500z"/>',counter:'<circle cx="9" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/><path d="M2 3h3l2.7 11.500h10.600L21 7H6"/>'};
@@ -40,7 +41,7 @@ function setLang(l){ S.lang=l; try{ localStorage.setItem("arabi_staff_lang",l); 
 $$("[data-lang]").forEach(b=>b.onclick=()=>{ keep(); setLang(S.lang==="ta"?"en":"ta"); });
 function redraw(){ net(); drawCats(); drawList(); drawBar(); if(view==="vShop") drawShop(); if(view==="vBill") drawBill(); if(view==="vMine") drawMine(); }
 const STEPS=["vShop","vNew","vBill"];
-function go(v){ view=v; ["vShop","vNew","vBill","vDone","vMine"].forEach(x=>$("#"+x).hidden=x!==v); const n=STEPS.indexOf(v); $("#steps").hidden=n<0;
+function go(v){ view=v; ["vShop","vNew","vBill","vDone","vMine"].forEach(x=>$("#"+x).hidden=x!==v); const n=STEPS.indexOf(v); $("#steps").hidden=n<0; $("#instBox").hidden=v!=="vShop";
   $$("#steps button").forEach((b,k)=>{ b.className=k===n?"on":k<n?"ok":""; }); $("#shopNow").textContent=v==="vNew"?D.c.name||T(D.ch):"";
   $$("#nav button").forEach(b=>b.classList.toggle("on",(b.dataset.v==="vMine")===(v==="vMine"))); drawBar(); window.scrollTo(0,0); }
 function open_(v){ keep(); if(v!=="vShop"&&v!=="vMine"&&!shopOk()) v="vShop"; if(v==="vBill"&&!lines().length) v="vNew"; ({vShop:drawShop,vNew:drawList,vBill:drawBill,vMine:drawMine})[v](); go(v); if(v==="vMine") refresh(); }
@@ -77,8 +78,10 @@ const qOf=id=>(D.items[id]||{}).q||0;
 const rateOf=p=>{ const it=D.items[p.id]; return it&&it.r!=null?it.r:p.price; };
 function ctrl(p){ const q=qOf(p.id); return q?`<div class="qt"><button data-d="${p.id}" aria-label="−1">−</button><input data-q="${p.id}" inputmode="decimal" value="${fmtQty(q)}" aria-label="${esc(titleOf(p))}"><button data-i="${p.id}" aria-label="+1">+</button></div>`:`<button class="add" data-i="${p.id}">${T("add")}</button>`; }
 function row(p){ const s=rateOf(p); return `<div class="row${qOf(p.id)?" has":""}" data-row="${p.id}"><div class="pic">${productImg(p)}</div><div class="inf"><b>${esc(titleOf(p))}</b><small>${esc(subOf(p))}</small><span class="pr">${s>0?money(s):T("noprice")}</span> <small style="display:inline">/ ${esc(unitOf(p))}</small>${inStock(p)||!(p.stock<=0)?"":`<span class="oos">${T("oos")}</span>`}</div><div class="ct">${ctrl(p)}</div></div>`; }
-function found(){ let l=P; if(cat) l=l.filter(p=>p.cat===cat); const q=$("#q").value.trim(); return q?searchProducts(q,l):l.slice().sort(popSort); }
-function drawList(){ const l=found(); $("#count").textContent=`${l.length.toLocaleString("en-IN")} ${T("items")}`;
+function found(){ let l=P; if(cat) l=l.filter(p=>p.cat===cat); const q=$("#q").value.trim(); if(q) return searchProducts(q,l); l=l.slice().sort(popSort); if(cat||!recent.length) return l;
+  const top=recent.filter(id=>qOf(id)).slice(0,4), set=new Set(top); return top.map(id=>PM().get(id)).filter(Boolean).concat(l.filter(p=>!set.has(String(p.id)))); }
+let recent=[];   // ids added in this order, newest first
+function drawList(){ const l=found(); $("#count").textContent=nItems(l.length); $("#qx").hidden=!$("#q").value;
   $("#list").innerHTML=l.length?l.slice(0,shown).map(row).join(""):`<p class="empty">${T("none")}</p>`; $("#more").hidden=l.length<=shown; }
 let qT; $("#q").oninput=()=>{ clearTimeout(qT); qT=setTimeout(()=>{ shown=STEP; drawList(); },130); };
 $("#q").onkeydown=e=>{ if(e.key==="Enter") e.target.blur(); };
@@ -88,7 +91,12 @@ function setQty(id,q){ const p=PM().get(String(id)); if(!p) return; q=r2(q);
   if(q>0 && !(rateOf(p)>0)){ const v=num(prompt(`${titleOf(p)}\n${T("rateQ")}`)||0); if(!v) return; D.items[id]={q,r:v,lp:0}; }
   else if(q>0) D.items[id]={...(D.items[id]||{}),q}; else delete D.items[id];
   save(); const r=$(`#list [data-row="${id}"]`); if(r) r.outerHTML=row(p); drawBar(); }
-$("#list").onclick=e=>{ const i=e.target.closest("[data-i]"), d=e.target.closest("[data-d]"); if(i){ const p=PM().get(i.dataset.i); setQty(i.dataset.i,qOf(i.dataset.i)+(qOf(i.dataset.i)?qtyStep(p):1)); } if(d){ const p=PM().get(d.dataset.d); setQty(d.dataset.d,qOf(d.dataset.d)-qtyStep(p)); } };
+$("#list").onclick=e=>{ const i=e.target.closest("[data-i]"), d=e.target.closest("[data-d]"); if(i){ const id=i.dataset.i, p=PM().get(id), q=qOf(id); setQty(id,q+(q?qtyStep(p):1)); if(!q&&qOf(id)) nextSearch(id); } if(d){ const p=PM().get(d.dataset.d); setQty(d.dataset.d,qOf(d.dataset.d)-qtyStep(p)); } };
+/* after adding: empty the search box, show the added item on top so its quantity can be set, ready for the next name */
+const finePointer=matchMedia("(hover:hover) and (pointer:fine)");
+function nextSearch(id){ id=String(id); recent=[id,...recent.filter(x=>x!==id)]; toast(`✓ ${titleOf(PM().get(id))}`); if(!$("#q").value) return;
+  clearTimeout(qT); $("#q").value=""; shown=STEP; drawList(); window.scrollTo(0,0); const e=$(`#list [data-row="${id}"]`); if(e) e.classList.add("new"); if(finePointer.matches) $("#q").focus(); }
+$("#qx").onclick=()=>{ clearTimeout(qT); $("#q").value=""; shown=STEP; drawList(); $("#q").focus(); };
 $("#list").addEventListener("focusin",e=>{ if(e.target.dataset.q) e.target.select(); });
 $("#list").addEventListener("change",e=>{ const id=e.target.dataset.q; if(id){ const p=PM().get(id); let q=num(e.target.value); if(!isWeighable(p)) q=Math.round(q); setQty(id,q); } });
 $("#list").addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target.dataset.q) e.target.blur(); });
@@ -96,7 +104,7 @@ function lines(){ const o=[]; Object.entries(D.items).forEach(([id,it])=>{ const
   D.extra.forEach((x,k)=>o.push({id:"x"+(k+1),name:x.n,ta:"",q:x.q,price:x.r,line:r2(x.r*x.q),other:true})); return o; }
 const subT=()=>r2(lines().reduce((s,i)=>s+i.line,0));
 const feeT=()=>D.fee!=null?D.fee:(D.ch==="counter"||subT()>=FREE_OVER?0:DELIVERY);
-function drawBar(){ const l=lines(), b=$("#bar"); b.hidden=!(view==="vNew"&&l.length); b.innerHTML=`<span>${l.length} ${T("items")} · ${money(subT())}</span><span>${T("next")} →</span>`; }
+function drawBar(){ const l=lines(), b=$("#bar"); b.hidden=!(view==="vNew"&&l.length); b.innerHTML=`<span>${nItems(l.length)} · ${money(subT())}</span><span>${T("next")} →</span>`; }
 $("#bar").onclick=()=>open_("vBill");
 
 /* ---------- step 3: check and send ---------- */
@@ -137,12 +145,12 @@ const pushAll=()=>{ if(navigator.onLine!==false) Object.keys(box()).forEach(push
 function net(){ $("#net").textContent=T(navigator.onLine===false?"offline":"online"); drawWait(); }
 addEventListener("online",()=>{ net(); pushAll(); }); addEventListener("offline",net); setInterval(pushAll,30000);
 const within=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(false),ms))]);
-async function submit(btn){ keep(); if(!shopOk()){ open_("vShop"); return; } const l=lines(), c=D.c; if(!l.length) return; btn.disabled=true; btn.textContent=T("sending");
+async function submit(btn){ keep(); if(!shopOk()){ open_("vShop"); return; } const l=lines(), c=D.c; if(!l.length) return; btn.disabled=true; btn.innerHTML=`<i class="spin"></i>${T("sending")}`; $("#busy").hidden=false;
   const s=subT(), f=feeT(), id="AB"+Date.now().toString().slice(-6)+Math.floor(10+Math.random()*90);
   const o={num:id,at:Date.now(),status:"received",name:c.name||"Counter customer",mobile:c.mobile,address:c.address||(D.ch==="counter"?"Shop counter":""),notes:c.notes,pay:D.pay,items:l,subtotal:s,delivery:f,total:r2(s+f),src:"staff",ch:D.ch,byName:ME.name,...(D.loc&&D.ch==="visit"?{loc:D.loc}:{})};
-  const ob=box(); ob[id]={data:o}; if(!put("outbox",ob)){ btn.disabled=false; btn.textContent=T("submit"); $("#bErr").textContent=T("fail"); return; }
-  put("sent",[o,...sentList()].slice(0,200)); const ch=D.ch; D=blank(); D.ch=ch; pick=null; save(); $("#q").value=""; cat=""; shown=STEP; drawCats();
-  const ok=await within(push(id),9000); drawWait(); done(o,ok); }
+  const ob=box(); ob[id]={data:o}; if(!put("outbox",ob)){ $("#busy").hidden=true; btn.disabled=false; btn.textContent=T("submit"); $("#bErr").textContent=T("fail"); return; }
+  put("sent",[o,...sentList()].slice(0,200)); const ch=D.ch; D=blank(); D.ch=ch; pick=null; save(); $("#q").value=""; cat=""; recent=[]; shown=STEP; drawCats();
+  const ok=await within(push(id),9000); $("#busy").hidden=true; drawWait(); done(o,ok); }
 function done(o,ok){ $("#vDone").innerHTML=`<div class="done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ${ok?"":'style="color:#B57A00"'}><circle cx="12" cy="12" r="10"/>${ok?'<path d="m7.5 12.5 3 3 6-6.5"/>':'<path d="M12 7v5l3 2"/>'}</svg>
   <h2>${T(ok?"sent":"waitT")}</h2><p><b>${esc(o.name)}</b> · ${money(o.total)}<br><small>#${o.num}</small></p><p>${T(ok?"sentSub":"waitSub")}</p><button class="big" id="again">${T("newO")}</button>${o.mobile?`<a class="big wa" target="_blank" rel="noopener" href="${waBill(o)}">${T("waBill")}</a>`:""}</div>`;
   $("#again").onclick=()=>open_("vShop"); go("vDone"); }
@@ -152,14 +160,14 @@ function waBill(o){ const pay={cod:"Cash",upi:"UPI",credit:"Credit"}[o.pay]||"Ca
 
 /* ---------- my orders: kept on this phone, status read from the shop ---------- */
 const since=()=>{ const d=new Date(); d.setHours(0,0,0,0); return range==="today"?+d:range==="week"?+d-6*864e5:0; };
-async function refresh(){ if(!(window.ARFire&&window.ARFire.ready)) return; const {db,doc,getDoc}=window.ARFire, w=box(), st={};
+async function refresh(){ if(!(window.ARFire&&window.ARFire.ready)) return; const {db,doc,getDoc}=window.ARFire, w=box(), st={}; $("#load").textContent=T("checking"); $("#load").hidden=false;
   await Promise.all(sentList().filter(o=>!w[o.num]&&!["delivered","cancelled"].includes(o.status)).slice(0,40).map(async o=>{ try{ const s=await getDoc(doc(db,"orders",o.num)); if(s.exists()) st[o.num]=s.data().status; }catch(x){ console.warn("[staff] status",x); } }));
-  put("sent",sentList().map(o=>st[o.num]?{...o,status:st[o.num]}:o)); if(view==="vMine") drawMine(); }
+  put("sent",sentList().map(o=>st[o.num]?{...o,status:st[o.num]}:o)); if(view==="vMine") drawMine(); $("#load").hidden=true; }
 function drawMine(){ const w=box(), l=sentList().filter(o=>o.at>=since()), live=l.filter(o=>o.status!=="cancelled");
   $("#vMine").innerHTML=`<div class="seg" style="margin-bottom:12px">${[["today","today"],["week","week"],["all","allT"]].map(([k,n])=>`<button data-r="${k}" class="${range===k?"on":""}">${T(n)}</button>`).join("")}</div>
   <div class="stat"><div><b>${live.length}</b>${T("orders")}</div><div><b>${money(r2(live.reduce((s,o)=>s+o.total,0)))}</b>${T("value")}</div><div><b>${new Set(live.filter(o=>o.ch==="visit").map(o=>o.name.toLowerCase())).size}</b>${T("shops")}</div></div>
   ${l.map(o=>{ const n=!!w[o.num], st=n?"wait1":o.status; return `<div class="card o"><div class="top"><div><b>${esc(o.name)}</b><br><small>${new Date(o.at).toLocaleString("en-IN",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})} · ${T(o.ch)}</small></div><span class="st ${st}">${n?T("notSent"):T("st")[st]||esc(st)}</span></div>
-   <div class="sum"><span>${o.items.length} ${T("items")} · ${T(o.pay)}</span><b>${money(o.total)}</b></div>${o.mobile?`<div class="acts"><a target="_blank" rel="noopener" href="${waBill(o)}">WhatsApp bill</a><a href="tel:${o.mobile}">Call</a></div>`:""}</div>`; }).join("")||`<p class="empty">${T("empty")}</p>`}<p class="count" style="text-align:center">${T("change")}</p>`; }
+   <div class="sum"><span>${nItems(o.items.length)} · ${T(o.pay)}</span><b>${money(o.total)}</b></div>${o.mobile?`<div class="acts"><a target="_blank" rel="noopener" href="${waBill(o)}">WhatsApp bill</a><a href="tel:${o.mobile}">Call</a></div>`:""}</div>`; }).join("")||`<p class="empty">${T("empty")}</p>`}<p class="count" style="text-align:center">${T("change")}</p>`; }
 $("#vMine").addEventListener("click",e=>{ const b=e.target.closest("[data-r]"); if(b){ range=b.dataset.r; drawMine(); } });
 
 /* ---------- start: a name, typed once (or in the link: /staff?n=Ravi) ---------- */
@@ -167,10 +175,17 @@ const tidy=n=>n.trim().replace(/\s+/g," ").slice(0,30).replace(/(^| )[a-z]/g,x=>
 function start(n){ ME={name:n}; put("name",n); $("#who").textContent=n; D={...blank(),...get("draft",{})}; $("#login").hidden=true; $("#app").hidden=false; setLang(S.lang); drawShop(); go("vShop"); live(); }
 $("#whoB").onclick=()=>{ const n=tidy(prompt(T("nameQ"),ME.name)||""); if(n){ ME.name=n; put("name",n); $("#who").textContent=n; } };
 $("#login").onsubmit=e=>{ e.preventDefault(); const n=tidy($("#lgName").value); if(!n){ $("#lgName").classList.add("bad"); $("#lgName").focus(); return; } start(n); };
-let on=false; function live(){ if(on||!ME||!(window.ARFire&&window.ARFire.ready)) return; on=true; const {db,collection,onSnapshot}=window.ARFire;
-  onSnapshot(collection(db,"productOverrides"),s=>{ const m={}; s.docs.forEach(d=>m[d.id]=d.data()); applyProductOverrides(m); PM.m=null; if(s.docs.length) try{ localStorage.setItem("arabi_saved",JSON.stringify(m)); }catch{}
-    const a=document.activeElement; if(!(a&&a.dataset&&a.dataset.q)) drawList(); drawCats(); drawBar(); },e=>console.warn("[staff] products",e)); pushAll(); }
+let on=false; function live(){ if(on||!ME||!(window.ARFire&&window.ARFire.ready)) return; on=true; const {db,collection,onSnapshot}=window.ARFire; $("#load").textContent=T("prices"); $("#load").hidden=false; const lt=setTimeout(()=>$("#load").hidden=true,8000);
+  onSnapshot(collection(db,"productOverrides"),s=>{ clearTimeout(lt); $("#load").hidden=true; const m={}; s.docs.forEach(d=>m[d.id]=d.data()); applyProductOverrides(m); PM.m=null; if(s.docs.length) try{ localStorage.setItem("arabi_saved",JSON.stringify(m)); }catch{}
+    const a=document.activeElement; if(!(a&&a.dataset&&a.dataset.q)) drawList(); drawCats(); drawBar(); },e=>{ $("#load").hidden=true; console.warn("[staff] products",e); }); pushAll(); }
 try{ S.lang=localStorage.getItem("arabi_staff_lang")==="en"?"en":"ta"; const s=JSON.parse(localStorage.getItem("arabi_saved")||"null"); if(s) applyProductOverrides(s); }catch{}
-$("#boot").hidden=true; setLang(S.lang);
+/* ---------- keep it on the phone as an app, and open even without internet ---------- */
+let instEvt=null; const isApp=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true, isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+$$("[data-install]").forEach(b=>{ b.hidden=isApp; b.onclick=async()=>{ if(instEvt){ const e=instEvt; instEvt=null; e.prompt(); await e.userChoice; return; } const h=b.nextElementSibling; h.textContent=T(isIOS?"instI":"instA"); h.hidden=!h.hidden; if(!h.hidden) h.scrollIntoView({block:"center"}); }; });
+addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); instEvt=e; });
+addEventListener("appinstalled",()=>{ $$("[data-install]").forEach(b=>{ b.hidden=true; b.nextElementSibling.hidden=true; }); toast(T("installed")); });
+if("serviceWorker" in navigator) navigator.serviceWorker.register("/staff-sw.js",{scope:"/staff"}).catch(e=>console.warn("[staff] offline copy",e));
+
+clearTimeout(window.bootT); $("#boot").hidden=true; setLang(S.lang);
 { const n=get("name","")||tidy(new URLSearchParams(location.search).get("n")||""); if(n) start(n); else $("#login").hidden=false; }
 addEventListener("arfire-ready",live);

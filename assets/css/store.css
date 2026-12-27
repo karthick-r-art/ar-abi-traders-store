@@ -604,6 +604,7 @@ body.store{
 .suggest{position:absolute;left:-1px;right:-1px;top:calc(100% + 6px);z-index:80;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-lg);padding:6px;animation:megaIn .18s var(--ease)}
 .sgst{display:flex;align-items:center;gap:12px;width:100%;padding:7px 8px;border-radius:9px;text-align:left}
 .sgst:hover,.sgst:focus-visible{background:var(--line-2)}
+.sgst-r{display:flex;align-items:center;gap:6px}.sgst-r .sgst{flex:1;min-width:0}.sgst-add{flex:none;width:44px;height:44px;border-radius:10px;background:var(--green);color:#fff;font-size:22px;font-weight:700}
 .sgst-im{width:44px;height:44px;flex-shrink:0;display:grid;place-items:center;background:#fff;border-radius:8px;overflow:hidden}
 .sgst-im .pimg{width:100%;height:100%;object-fit:contain}.sgst-im .pill-art{height:42px!important;width:42px!important;filter:none}
 .sgst-t{flex:1;min-width:0}.sgst-t b{display:block;font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

@@ -71,10 +71,10 @@ function nextStepHTML(o){
 document.addEventListener("click",async e=>{
   const n=e.target.closest("[data-next]"), r=e.target.closest("[data-reject]"), pr=e.target.closest("[data-print-order]"), ed=e.target.closest("[data-edit-product]"), op=e.target.closest("[data-open-order]");
   if(n||r||pr||ed||op) e.stopPropagation();
-  if(n){ n.disabled=true;
-    try{ await handleStatusSelectChange({dataset:{onum:n.dataset.num,prev:""},value:n.dataset.next}); } finally{ n.disabled=false; } }
+  if(n){ n.disabled=true; n.classList.add("wait");
+    try{ await handleStatusSelectChange({dataset:{onum:n.dataset.num,prev:""},value:n.dataset.next}); } finally{ n.disabled=false; n.classList.remove("wait"); } }
   else if(r) requestCancelOrder(r.dataset.reject);
-  else if(pr) printBill(pr.dataset.printOrder);
+  else if(pr) printBill(pr.dataset.printOrder,pr);
   else if(ed){ closeProductActionsMenu(); closeProductDrawer(); editProduct(ed.dataset.editProduct); }
   else if(op) openOrderDrawer(op.dataset.openOrder);
 },true);
@@ -89,18 +89,6 @@ async function askCancelReason(o){
     if(!v){ $("#fcErr").textContent="Please type a reason."; return; } closeForm(cleanText(v)); };
   return p;
 }
-function printBill(num){
-  const o=currentOrders().find(x=>x.num===num); if(!o) return;
-  const w=window.open("","_blank","width=420,height=720"); if(!w){ toast("Please allow pop-ups to print the bill",true); return; }
-  w.document.write(`<!DOCTYPE html><meta charset="utf-8"><title>Bill ${o.num}</title><style>body{font:14px/1.45 system-ui,sans-serif;max-width:360px;margin:14px auto;padding:0 10px;color:#000}h1{font-size:19px;margin:0;text-align:center}.c{text-align:center;font-size:12.5px}hr{border:0;border-top:1px dashed #000;margin:10px 0}table{width:100%;border-collapse:collapse}td,th{padding:3px 0;text-align:left;vertical-align:top}td:last-child,th:last-child{text-align:right;white-space:nowrap}td:nth-child(2),th:nth-child(2){text-align:center;padding:3px 8px}.t{font-size:17px;font-weight:700}@media print{button{display:none}}</style>
-  <h1>A.R. Abi Traders</h1><div class="c">54/41C, Angalamman Koil St, Manjakuppam, Cuddalore 607001<br>Phone 95665 61558 · arabitraders.in</div><hr>
-  <b>Order ${o.num}</b><br>${new Date(o.at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})}<br>${o.name}${o.mobile?", "+o.mobile:""}<br>${o.address||""}${o.notes?`<br>Note: ${o.notes}`:""}<hr>
-  <table><tr><th>Item</th><th>Qty</th><th>₹</th></tr>${o.items.map(i=>`<tr><td>${i.name}<br><small>${money(i.price)} each</small></td><td>${fmtQtyAdm(i.q)}</td><td>${i.line.toLocaleString("en-IN")}</td></tr>`).join("")}</table><hr>
-  <table><tr><td>Subtotal</td><td>${money(o.subtotal)}</td></tr><tr><td>Delivery</td><td>${o.delivery?money(o.delivery):"Free"}</td></tr><tr class="t"><td>Total</td><td>${money(o.total)}</td></tr></table>
-  <p class="c">Payment: ${({upi:"UPI",credit:"Credit"})[o.pay]||"Cash on delivery"}${o.by?`<br>Order taken by ${o.byName||o.by}`:""}<br>Thank you. Please visit again.</p><p class="c"><button onclick="print()">Print</button></p>`);
-  w.document.close(); w.focus(); setTimeout(()=>{ try{ w.print(); }catch{} },350);
-}
-
 /* ============================================================ DASHBOARD: what needs doing now */
 function renderTodo(){
   const el=$("#todo"); if(!el) return;
@@ -109,7 +97,7 @@ function renderTodo(){
   const h=!ordersLoaded?["Loading orders…",""]:fresh.length?[`${fresh.length} new order${fresh.length>1?"s":""} waiting`,"Accept quickly. The customer sees it live"]:["No orders waiting","New orders appear here with a sound"];
   el.innerHTML=`<section class="todo"><div class="todo-h"><div><h2>${h[0]}</h2><p>${h[1]}</p></div>
     <div class="todo-q"><button class="pri" data-q="add">+ Add product</button><button data-q="photo">${noPhoto.toLocaleString("en-IN")} need photos</button><button data-q="shop">Open shop</button></div></div>
-    ${fresh.slice(0,5).map(o=>`<div class="todo-o"><button class="w" data-open-order="${o.num}"><b>#${o.num} · ${o.name}</b><small>${timeAgo(o.at)} · ${o.items.length} product${o.items.length===1?"":"s"} · ${o.address||""}</small></button><strong>${money(o.total)}</strong><div class="ra">${nextStepHTML(o)}</div></div>`).join("")}</section>`;
+    ${fresh.slice(0,5).map(o=>`<div class="todo-o"><button class="w" data-open-order="${o.num}"><b>#${o.num} · ${o.name}</b><small>${timeAgo(o.at)} · ${o.items.length} product${o.items.length===1?"":"s"} · ${o.address||""}</small></button><strong>${money(o.total)}</strong><div class="ra">${billBtn(o)}${nextStepHTML(o)}</div></div>`).join("")}</section>`;
   $$("[data-q]",el).forEach(b=>b.onclick=()=>{
     if(b.dataset.q==="add") editProduct(null);
     else if(b.dataset.q==="shop") window.open("/","_blank","noopener");

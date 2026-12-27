@@ -6,18 +6,21 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Staff orders – A.R. Abi Traders</title>
 <meta name="theme-color" content="#0E5A3C">
-<link rel="icon" href="/assets/img/icon-192.png"><link rel="apple-touch-icon" href="/assets/img/icon-192.png">
+<link rel="icon" href="/assets/img/staff-192.png"><link rel="apple-touch-icon" href="/assets/img/staff-192.png">
+<meta name="apple-mobile-web-app-title" content="AR Abi Staff">
 <link rel="manifest" href="/staff.webmanifest">
 <link rel="stylesheet" href="assets/css/staff.css">
 </head>
 <body>
-<div id="boot" class="boot"><img src="assets/img/icon-192.png" alt="" width="72" height="72"><p>A.R. Abi Traders</p></div>
+<div id="boot" class="boot"><img src="assets/img/icon-192.png" alt="" width="72" height="72"><p>A.R. Abi Traders</p><i class="spin"></i><button id="bootR" class="link" hidden onclick="location.reload()">மீண்டும் திற / Reload</button></div>
+<script>window.bootT=setTimeout(function(){document.getElementById("bootR").hidden=false},12000)</script>
 
 <form id="login" class="login" hidden novalidate>
   <img src="assets/img/icon-192.png" alt="" width="84" height="84">
   <h1>A.R. Abi Traders</h1><p data-t="hello"></p>
   <label for="lgName" data-t="yourName"></label><input id="lgName" class="xl" autocomplete="given-name" maxlength="30">
   <button class="big" style="margin-top:16px" data-t="start"></button>
+  <button type="button" class="inst" data-install><img src="assets/img/staff-192.png" alt="" width="44" height="44"><span><b data-t="install"></b><small data-t="instSub"></small></span></button><p class="insth" hidden></p>
   <button type="button" class="link" data-lang>English</button>
 </form>
 
@@ -27,10 +30,12 @@
   <div id="wait" class="wait" hidden></div>
 
   <div id="steps"><button><i>1</i><span data-t="s1"></span></button><button><i>2</i><span data-t="s2"></span></button><button><i>3</i><span data-t="s3"></span></button></div>
+  <div id="load" class="load" hidden></div>
   <main id="vShop"></main>
+  <div id="instBox"><button type="button" class="inst" data-install><img src="assets/img/staff-192.png" alt="" width="44" height="44"><span><b data-t="install"></b><small data-t="instSub"></small></span></button><p class="insth" hidden></p></div>
   <main id="vNew" hidden>
     <p class="cap" id="shopNow"></p>
-    <div class="find"><input id="q" type="search" enterkeyhint="search" autocomplete="off"><div class="cats" id="cats"></div></div>
+    <div class="find"><div class="qw"><input id="q" type="search" enterkeyhint="search" autocomplete="off"><button id="qx" type="button" hidden aria-label="Clear search">✕</button></div><div class="cats" id="cats"></div></div>
     <p class="count" id="count"></p>
     <div id="list"></div><button class="more" id="more" data-t="more" hidden></button>
   </main>
@@ -43,6 +48,7 @@
   <nav id="nav"><button data-v="vShop" class="on"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span data-t="navNew"></span></button>
     <button data-v="vMine"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span data-t="navMine"></span></button></nav>
 </div>
+<div id="busy" hidden><i class="spin"></i></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script type="module" src="assets/js/firebase-init.js"></script>

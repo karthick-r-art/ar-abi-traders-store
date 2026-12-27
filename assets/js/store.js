@@ -404,7 +404,9 @@ function refreshCount(){
 
 function addToCart(id){ const p=P.find(x=>x.id==id); if(!p||!inStock(p)) return;
   S.cart[id]=Math.min(round2((S.cart[id]||0)+qtyStep(p)), p.stock); saveCart(); syncControls(id); renderCart();
-  bumpCart(); toast(t('added'),window.icon('cart')); }
+  bumpCart(); toast(t('added'),window.icon('cart')); clearSearchBox(); }
+/* after adding, the box is empty for the next product; the results stay on the page */
+function clearSearchBox(){ const i=$("#searchInput"), b=$("#suggest"); if(i) i.value=""; if(b) b.hidden=true; }
 function incCart(id){ const p=P.find(x=>x.id==id); if(!p) return;
   S.cart[id]=Math.min(round2((S.cart[id]||0)+qtyStep(p)),p.stock); saveCart(); syncControls(id); renderCart(); }
 function decCart(id){ const p=P.find(x=>x.id==id); if(!p) return;
@@ -985,7 +987,7 @@ function renderSuggest(){
   if(q.length<2){ box.hidden=true; return; }
   const list=searchProducts(q,P).slice(0,6);
   box.hidden=!list.length;
-  box.innerHTML=list.map(p=>`<button type="button" class="sgst" data-open="${p.id}"><span class="sgst-im">${productImg(p)}</span><span class="sgst-t"><b>${esc(titleOf(p))}</b><small>${esc(catName(p.cat))}</small></span><strong>${money(p.price)}</strong></button>`).join("");
+  box.innerHTML=list.map(p=>`<div class="sgst-r"><button type="button" class="sgst" data-open="${p.id}"><span class="sgst-im">${productImg(p)}</span><span class="sgst-t"><b>${esc(titleOf(p))}</b><small>${esc(catName(p.cat))}</small></span><strong>${money(p.price)}</strong></button>${inStock(p)?`<button type="button" class="sgst-add" data-add="${p.id}" aria-label="${t('addCart')}: ${esc(titleOf(p))}">+</button>`:""}</div>`).join("");
   wireDynamic();
 }
 let installEvt=null;
@@ -1084,7 +1086,8 @@ function init(){
   inp.addEventListener("input",()=>{ clearTimeout(dq); dq=setTimeout(()=>{ if(sug) renderSuggest(); if(!inp.value.trim() && S.q) runSearch(false); },140); });
   inp.addEventListener("focus",renderSuggest);
   document.addEventListener("click",e=>{ if(sug && !e.target.closest("#searchForm")) sug.hidden=true; });
-  if(sug) sug.addEventListener("click",()=>{ sug.hidden=true; });
+  if(sug){ sug.addEventListener("click",()=>{ sug.hidden=true; });
+    sug.addEventListener("mousedown",e=>{ if(e.target.closest("[data-add]")) e.preventDefault(); }); }   // keep the keyboard open for the next product
   $("#searchForm").addEventListener("submit",e=>{ e.preventDefault(); clearTimeout(dq); if(sug) sug.hidden=true; runSearch(true); inp.blur(); });
   $("#sortSel").addEventListener("change",e=>{ S.sort=e.target.value; S.shown=PAGE_SIZE; renderAll(); });
   $("#fInStock").addEventListener("change",e=>{ S.inStockOnly=e.target.checked; S.shown=PAGE_SIZE; renderAll(); });

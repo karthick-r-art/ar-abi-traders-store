@@ -136,7 +136,7 @@
 
   .order-alert{position:fixed;top:18px;left:50%;transform:translateX(-50%) translateY(-160%);z-index:90;
     background:var(--ink);color:#fff;padding:14px 16px;border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.3);
-    display:flex;align-items:center;gap:13px;max-width:min(92vw,440px);transition:transform .4s cubic-bezier(.34,1.4,.64,1)}
+    display:flex;align-items:center;gap:13px;max-width:min(92vw,600px);transition:transform .4s cubic-bezier(.34,1.4,.64,1)}
   .order-alert{visibility:hidden;transition:transform .4s cubic-bezier(.34,1.4,.64,1),visibility 0s linear .4s}
   .order-alert.show{transform:translateX(-50%) translateY(0);visibility:visible;transition:transform .4s cubic-bezier(.34,1.4,.64,1),visibility 0s}
   .order-alert .oa-icon{width:38px;height:38px;border-radius:50%;background:var(--marigold);color:#20301f;
@@ -478,7 +478,9 @@
   .ra{display:flex;align-items:center;justify-content:flex-end;gap:6px}
   .nx{padding:8px 13px;border-radius:9px;background:var(--green);color:#fff;font-size:12.5px;font-weight:700;white-space:nowrap}
   .nx:hover{filter:brightness(1.12)} .nx.no{background:none;color:#B42318;border:1px solid color-mix(in srgb,#B42318 35%,transparent)}
-  .nx:disabled{opacity:.5}
+  .nx:disabled{opacity:.6} .nx.wait::before,.bspin{content:"";display:inline-block;width:13px;height:13px;border:2px solid #ffffff66;border-top-color:currentColor;border-radius:50%;animation:bsp .8s linear infinite;margin-right:7px;vertical-align:-2px}@keyframes bsp{to{transform:rotate(1turn)}}
+  .nx.bill{background:#E3A11B;color:#2A1C00;display:inline-flex;align-items:center;justify-content:center;gap:6px} .nx.bill svg{width:15px;height:15px;flex:none} .oc-next{flex-wrap:wrap} .oc-next .nx.bill{flex:1 1 100%}
+  .order-alert [hidden]{display:none} .order-alert .oa-2{background:none;color:#fff;border:1px solid rgba(255,255,255,.45)}
   .oc-next{display:flex;gap:8px;margin-top:12px} .oc-next .nx{flex:1;padding:12px 10px;font-size:14px;text-align:center}
   .otabs{display:flex;align-items:center;gap:8px;margin-bottom:16px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
   .otabs::-webkit-scrollbar{display:none}
@@ -670,7 +672,8 @@
     <div class="order-alert" id="orderAlert">
       <div class="oa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
       <div class="oa-text" id="orderAlertText"></div>
-      <button class="oa-view" id="orderAlertView">View →</button>
+      <button class="oa-view" id="orderAlertPrint">Accept &amp; print</button>
+      <button class="oa-view oa-2" id="orderAlertView">View →</button>
       <button class="oa-close" id="orderAlertClose" aria-label="Dismiss">✕</button>
     </div>
 
@@ -777,7 +780,7 @@
               <th class="sortable" data-sort="at">Order ID <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></th>
               <th>Date &amp; Time</th><th>Customer</th><th>Items</th>
               <th class="sortable" data-sort="total">Order Value <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></th>
-              <th>Payment</th><th>Status</th><th>Actions</th></tr></thead>
+              <th>Status</th><th>Actions</th></tr></thead>
             <tbody id="ordersBody"></tbody>
           </table></div>
           <div class="cards-view" id="ordersCards"></div>
@@ -1090,6 +1093,7 @@
               <input id="setThreshold" type="number" min="1" class="in" style="width:100%">
               <p style="font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5">Products at or below this stock level are flagged "Low stock" on the Dashboard, Inventory page and alerts.</p>
             </div>
+            <div class="field" style="max-width:360px;margin-top:22px"><label for="setBill">Bill printer</label><select id="setBill" class="st-sel" style="width:100%"><option value="a4">Normal printer (A4 / A5 paper)</option><option value="roll">Small bill printer (80 mm roll)</option><option value="roll58">Small bill printer (58 mm roll)</option></select></div>
             <div style="display:flex;align-items:center;justify-content:space-between;max-width:360px;margin-top:22px;padding-top:22px;border-top:1px solid var(--adm-border-soft)">
               <div><b style="font-size:13.5px;color:var(--ink)">New-order sound alerts</b><div style="font-size:12px;color:var(--muted);margin-top:2px">Play a sound when a new order arrives</div></div>
               <button class="mini-toggle" data-sound-toggle aria-label="Toggle sound alerts"></button>
@@ -1735,11 +1739,12 @@ function notifyNewOrders(newOrders){
   $("#orderAlertText").innerHTML = n===1
     ? `New order <b>#${latest.num}</b> — ${money(latest.total)} from ${latest.name}${latest.by?` (${takenBy(latest)})`:""}`
     : `<b>${n} new orders</b> just came in`;
+  $("#orderAlertPrint").hidden=n!==1; $("#orderAlertPrint").dataset.num=latest.num;
   $("#orderAlert").classList.add("show");
   document.title = n===1 ? `(1) New order — ${baseTitle}` : `(${n}) New orders — ${baseTitle}`;
   setFaviconBadge(true);
   clearTimeout(orderAlertTimer);
-  orderAlertTimer=setTimeout(()=>{ $("#orderAlert").classList.remove("show"); },15000);
+  orderAlertTimer=setTimeout(()=>{ $("#orderAlert").classList.remove("show"); },60000);
 }
 $("#orderAlertClose").addEventListener("click",clearOrderAlert);
 $("#orderAlertView").addEventListener("click",()=>{ showPage("orders"); clearOrderAlert(); });
@@ -1936,7 +1941,7 @@ function orderCardHTML(o){
     <div class="oc-row"><span>Items</span><span>${qtyLabel(o)}</span></div>
     <div class="oc-row"><span>Payment</span><span>${payLabel(o)}</span></div>
     <div class="oc-row"><span>Order Value</span><span><b>${money(o.total)}</b></span></div>
-    ${NEXT_STEP[st]?`<div class="oc-next">${nextStepHTML(o)}</div>`:""}
+    ${st!=="cancelled"?`<div class="oc-next">${billBtn(o)}${nextStepHTML(o)}</div>`:""}
     <select class="st-sel" data-status="${st}" data-onum="${o.num}" data-prev="${st}">${STATUSES.map(s=>`<option value="${s}" ${st===s?"selected":""}>${SLABEL[s]}</option>`).join("")}</select>
     <div class="od-contact" style="margin-top:10px">
       <button data-view-order-drawer="${o.num}">${window.icon('receipt')}View</button>
@@ -2018,10 +2023,9 @@ function orders(){
     <td style="color:var(--muted);font-size:12px;white-space:nowrap">${new Date(o.at).toLocaleString("en-IN",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}</td>
     <td>${o.name}<br><span style="color:var(--muted);font-size:12px">${o.mobile||""}</span></td>
     <td>${qtyLabel(o)}</td>
-    <td><b>${money(o.total)}</b></td>
-    <td><span class="badge2 b-cat">${payLabel(o)}</span></td>
+    <td><b>${money(o.total)}</b><br><span style="font-size:12px;${o.pay==="credit"?"color:var(--adm-amber);font-weight:700":"color:var(--muted)"}">${payLabel(o)}</span></td>
     <td><span class="badge2 ${SBADGE[st]}">${SLABEL[st]}</span></td>
-    <td class="row-actions"><div class="ra">${nextStepHTML(o)}
+    <td class="row-actions"><div class="ra">${billBtn(o,"nx bill sm")}${st==="received"?`<button class="nx no" data-reject="${o.num}">Reject</button>`:nextStepHTML(o)}
       <button class="topbar-icon-btn" data-actions-btn="${o.num}" aria-label="Order actions" style="width:32px;height:32px;border-radius:8px">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="19" r="1.3"/></svg>
       </button></div>
@@ -2183,8 +2187,7 @@ function openOrderDrawer(num){
       <div class="od-row"><span>Payment method</span><span>${({upi:"UPI",credit:"Credit (not paid yet)"})[o.pay]||"Cash on Delivery"}</span></div>
     </div>
     <div class="od-section">
-      <div class="od-contact"><button data-print-order="${o.num}">${window.icon('receipt')}Print bill</button></div>
-      ${NEXT_STEP[st]?`<div class="oc-next" style="margin-top:12px">${nextStepHTML(o)}</div>`:""}
+      ${st!=="cancelled"?`<div class="oc-next">${billBtn(o)}${nextStepHTML(o)}</div>`:""}
     </div>
     <div class="od-section">
       <h4>Update status</h4>
@@ -3476,6 +3479,7 @@ $("#custPrevBtn").addEventListener("click",()=>{custPage--; customersPage();});
 $("#custNextBtn").addEventListener("click",()=>{custPage++; customersPage();});
 </script>
 <script src="assets/js/admin-plus.js"></script>
+<script src="assets/js/admin-bill.js"></script>
 <script src="assets/js/admin-staff.js"></script>
 </body>
 </html>
