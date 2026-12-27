@@ -1,68 +1,71 @@
 /* ============================================================ ADMIN: order bill
    One tap from the new-order alert, the orders list or the open order. It is also the packing
-   list: the employee ticks each item while filling. Paper size is asked once and remembered. */
-const BILL_SIZES={a4:"Normal printer (A4 / A5 paper)",roll:"Small bill printer (80 mm roll)",roll58:"Small bill printer (58 mm roll)"};
+   list: the employee ticks each item while filling.
+   Made for the shop's TVS RP 3200 Plus (80 mm paper, prints 72 mm wide, 203 dpi, black only):
+   everything is solid black, and the page is exactly as long as the bill. */
+const BILL_SIZES={roll:{w:72,n:"Bill printer, 80 mm paper"},roll58:{w:48,n:"Bill printer, 58 mm paper"},a4:{w:0,n:"Normal printer, A4 paper"}};
+const billSize=()=>BILL_SIZES[store.get("bill_printer","")]?store.get("bill_printer",""):"roll";
 /* logo and vehicle are kept inside the page, so a bill never waits for them */
 const billPic={logo:location.origin+"/assets/img/logo-bill.png",van:location.origin+"/assets/img/van-bill.png"};
 Object.keys(billPic).forEach(k=>fetch(billPic[k]).then(r=>r.ok?r.blob():Promise.reject(r.status)).then(b=>{ const f=new FileReader(); f.onload=()=>billPic[k]=f.result; f.readAsDataURL(b); }).catch(e=>console.warn("[admin] bill picture",e)));
 /* item names in English and Tamil; older orders without the Tamil name take it from the product list */
 const billTa=i=>{ if(i.ta) return i.ta; const p=P.find(x=>x.name===i.name)||P.find(x=>x.id==i.id&&val(x,"name")===i.name); return p&&p.ta?cleanText(p.ta):""; };
-const billSize=()=>BILL_SIZES[store.get("bill_size","")]?store.get("bill_size",""):"";
-function askBillSize(){
-  const p=openForm(`<h3>Which printer do you use?</h3><p class="fc-sub">Asked only once. You can change it in Settings.</p><div class="fc-list">${Object.entries(BILL_SIZES).map(([k,l],i)=>`<label><input type="radio" name="bs" value="${k}" ${(billSize()||"a4")===k?"checked":""}>${l}</label>`).join("")}</div>${formBtns("Save and print")}`);
-  $("#formCard").onsubmit=e=>{ e.preventDefault(); const v=$("#formCard [name=bs]:checked").value; store.set("bill_size",v); syncBillSetting(); closeForm(v); };
-  return p;
-}
 const isPrinted=n=>!!store.get("printed",{})[n];
 function markPrinted(n){ const m=store.get("printed",{}); m[n]=Date.now(); const k=Object.keys(m); if(k.length>400) k.sort((a,b)=>m[a]-m[b]).slice(0,k.length-400).forEach(x=>delete m[x]); store.set("printed",m); }
 function billBtn(o,cls){ const st=o.status||"received"; if(st==="cancelled") return ""; const sm=/ sm$/.test(cls||""), l=st==="received"?"Accept & print":isPrinted(o.num)?(sm?"Bill ✓":"Print again"):sm?"Bill":"Print bill";
   return `<button class="${cls||"nx bill"}" data-print-order="${o.num}" title="${isPrinted(o.num)?"Printed. Tap to print again":"Print bill"}">${window.icon("receipt")}<span>${l}</span></button>`; }
 function billHTML(o,size){
-  const roll=size!=="a4", w=size==="roll58"?"50mm":"72mm", n=v=>Number(v).toLocaleString("en-IN",{maximumFractionDigits:2});
-  const pay={upi:"UPI",credit:"CREDIT (not paid)"}[o.pay]||"Cash", total=o.items.length, when=new Date(o.at).toLocaleString("en-IN",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
-  const shop=`<h1>A.R. ABI TRADERS</h1><p class="k">Wholesale Grocery Store</p><p>54/41C, Angalamman Koil Street, Manjakuppam, Cuddalore 607001</p><p><b>95665 61558</b> &nbsp;|&nbsp; arabitraders.in</p>`;
-  const css=`*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0 auto;color:#000;background:#fff;font:${roll?"12.5px":"14px"}/1.35 Arial,"Nirmala UI","Noto Sans Tamil",Latha,sans-serif;${roll?`width:${w}`:"max-width:190mm;padding:6mm 0"}}
-  @page{${roll?`size:${size==="roll58"?"58mm":"80mm"} auto;margin:3mm`:"margin:10mm"}}h1{margin:0;font-size:${roll?"17px":"25px"};letter-spacing:.5px}p{margin:1px 0}
-  .hd{display:flex;align-items:center;gap:14px;padding-bottom:10px;text-align:center}.hd .lg{width:112px;height:auto}.hd .vn{width:92px;height:auto}.hd>div{flex:1}.k{font-weight:700;font-size:1.05em}
-  .no{display:flex;justify-content:space-between;align-items:center;border:2px solid #000;border-width:2px 0;padding:6px 4px;font-size:15px}.no b{font-size:17px}
-  .rh{text-align:center;border-bottom:1px dashed #000;padding-bottom:5px}.rh .pc{display:flex;justify-content:center;align-items:center;gap:${size==="roll58"?"4mm":"7mm"};margin-bottom:4px}.rh .lg{width:${size==="roll58"?"21mm":"27mm"};height:auto}.rh .vn{width:${size==="roll58"?"17mm":"21mm"};height:auto}
-  .to{display:flex;gap:18px;justify-content:space-between;padding:9px 0}.to>div{flex:1}.roll .to{display:block;border-bottom:1px dashed #000;padding:5px 0}.to small{color:#333;display:block}.to b.n{font-size:${roll?"15px":"18px"}}
-  table{width:100%;border-collapse:collapse}thead{display:table-header-group}tr{break-inside:avoid}th{font-size:.88em;text-align:left;border-bottom:1.5px solid #000;padding:4px 3px}td{padding:${roll?"4px 2px":"6px 4px"};vertical-align:top;border-bottom:1px solid #bbb;overflow-wrap:anywhere}.r{text-align:right;white-space:nowrap}.q{text-align:center;font-weight:700;font-size:1.15em;white-space:nowrap}td small{display:block;color:#222}.nm{font-weight:600}.nm span{display:block;font-weight:400;font-size:${roll?"1em":"1.03em"};line-height:1.4}.nm small{font-weight:400}
-  .bx{width:${roll?"17px":"26px"}}.bx i{display:block;width:${roll?"12px":"16px"};height:${roll?"12px":"16px"};border:1.5px solid #000;margin-top:1px}
-  .tt{margin-left:auto;${roll?"":"width:75mm;"}margin-top:6px;break-inside:avoid}.tt div{display:flex;justify-content:space-between;padding:2px 4px}.tt .g{border-top:2px solid #000;border-bottom:2px solid #000;font-size:${roll?"17px":"20px"};font-weight:700;padding:5px 4px;margin-top:3px}
-  .sg{display:flex;gap:20px;margin-top:${roll?"16px":"34px"};break-inside:avoid}.sg div{flex:1;border-top:1px solid #000;padding-top:3px;font-size:.88em;text-align:center}.ty{text-align:center;margin-top:10px}
-  .bar{position:sticky;top:0;background:#0E5A3C;padding:10px;display:flex;gap:10px;margin-bottom:10px}.bar button{flex:1;font:700 17px Arial;padding:13px;border:0;border-radius:10px;background:#E3A11B}.bar button+button{background:#fff}@media print{.bar{display:none}}@media screen and (max-width:700px){body{padding:0 10px}}`;
+  const w=BILL_SIZES[size].w, a4=!w, small=size==="roll58", n=v=>Number(v).toLocaleString("en-IN",{maximumFractionDigits:2});
+  const pay={upi:"UPI",credit:"CREDIT (not paid)"}[o.pay]||"Cash", cnt=o.items.length, d=new Date(o.at);
+  const when=d.toLocaleDateString("en-GB",{day:"2-digit",month:"2-digit",year:"numeric"})+"  "+d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
   const by=o.by?`${o.byName||o.by} (${CHL[o.ch]||"Staff"})`:"Website";
-  return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bill ${o.num}</title><style>${css}</style></head><body class="${roll?"roll":""}">
-  ${roll?`<div class="rh"><div class="pc"><img class="lg" src="${billPic.logo}" alt=""><img class="vn" src="${billPic.van}" alt=""></div>${shop}</div>`:`<div class="hd"><img class="lg" src="${billPic.logo}" alt=""><div>${shop}</div><img class="vn" src="${billPic.van}" alt=""></div><div class="no"><span>Bill No: <b>${o.num}</b></span><b>ORDER BILL</b><span>${when}</span></div>`}
-  <div class="to"><div><small>Customer</small><b class="n">${o.name}</b>${o.address?`<br>${o.address}`:""}${o.mobile?`<br>Phone: ${o.mobile}`:""}</div>
-  <div${roll?"":' style="text-align:right"'}>${roll?`Bill no: <b>${o.num}</b><br>`:""}${roll?`Date: ${when}<br>`:""}Order taken by: <b>${by}</b><br>Payment: <b>${pay}</b></div></div>
-  ${o.notes?`<p style="border:1.5px solid #000;padding:5px 7px;margin:4px 0 7px"><b>Note:</b> ${o.notes}</p>`:""}
-  <table><thead><tr><th class="bx">✓</th>${roll?"":"<th>#</th>"}<th>Item</th><th style="text-align:center">Qty</th>${roll?"":'<th class="r">Rate</th>'}<th class="r">Amount</th></tr></thead><tbody>
-  ${o.items.map((i,k)=>`<tr><td class="bx"><i></i></td>${roll?"":`<td>${k+1}</td>`}<td class="nm">${i.name}${(t=>t?`<span>${t}</span>`:"")(billTa(i))}${roll?`<small>@ ₹${n(i.price)}</small>`:""}</td><td class="q">${fmtQtyAdm(i.q)}</td>${roll?"":`<td class="r">₹${n(i.price)}</td>`}<td class="r">₹${n(i.line)}</td></tr>`).join("")}</tbody></table>
-  <div class="tt"><div><span>${total} ${total===1?"item":"items"}</span><span>₹${n(o.subtotal)}</span></div><div><span>Delivery</span><span>${o.delivery?"₹"+n(o.delivery):"Free"}</span></div><div class="g"><span>TOTAL</span><span>₹${n(o.total)}</span></div></div>
-  <div class="sg"><div>Packed by</div><div>Received by</div></div><p class="ty">Thank you! Please visit again.</p></body></html>`;
+  const css=`*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}html,body{margin:0;background:#fff}
+  .s{color:#000;width:${a4?"180mm":w+"mm"};padding:${a4?"0":small?"0 1mm 1mm":"0 2mm 1mm"};font:700 ${a4?"14.5px":small?"11.5px":"13px"}/1.18 Arial,"Nirmala UI","Noto Sans Tamil",Latha,sans-serif}
+  .p{display:flex;justify-content:${a4?"space-between":"center"};align-items:center;gap:${small?"3mm":"6mm"}}.p img{display:block;height:auto}.lg{width:${a4?"34mm":small?"17mm":"24mm"}}.vn{width:${a4?"32mm":small?"15mm":"20.5mm"}}
+  .h{text-align:center;flex:1}h1{margin:.5mm 0 0;font:900 ${a4?"30px":small?"18px":"25px"}/1.1 "Arial Black",Arial,sans-serif;font-weight:900;white-space:nowrap}.h p{margin:.2mm 0 0}.big{font-size:1.18em}
+  .t{background:#000;color:#fff;text-align:center;font-size:1.12em;letter-spacing:1px;padding:.6mm 0;margin:1mm 0}
+  .m{display:grid;grid-template-columns:auto 1fr;gap:0 1.5mm;align-items:baseline}.m b{font-weight:900;overflow-wrap:anywhere;padding-left:2mm;text-indent:-2mm}.m .ad{text-indent:0}.m .c{font-size:1.2em}
+  table{width:100%;border-collapse:collapse;margin-top:1mm}th{border:solid #000;border-width:.45mm 0;padding:.4mm 0;text-align:left;font-weight:900}td{padding:.7mm 0;vertical-align:top;border-bottom:.25mm dashed #000}tr{break-inside:avoid}
+  .x{width:${small?"4.5mm":"6mm"}}.x i{display:block;width:${small?"3mm":"3.8mm"};height:${small?"3mm":"3.8mm"};border:.45mm solid #000;margin-top:.3mm}.nm{overflow-wrap:anywhere;padding-right:1.5mm}.nm span{display:block;line-height:1.25}
+  .q{text-align:center;white-space:nowrap;width:${small?"9mm":a4?"22mm":"12mm"}}.q b{font-size:1.25em;font-weight:900;line-height:1.05}.q span{display:block;font-size:.92em}.r{text-align:right;white-space:nowrap;width:${small?"11mm":a4?"28mm":"15mm"}}
+  .l{display:flex;justify-content:space-between;padding-top:.5mm}.g{border:solid #000;border-width:.6mm 0;margin-top:.8mm;padding:.7mm 0;font-size:1.6em;font-weight:900;line-height:1.1}
+  .nt{border:.4mm solid #000;padding:.8mm 1.4mm;margin-top:1.4mm}.f{display:flex;justify-content:space-between;gap:4mm;margin-top:${a4?"14mm":"7mm"}}.f span{flex:1;border-top:.35mm solid #000;text-align:center;padding-top:.5mm}.y{text-align:center;margin:.8mm 0 0}
+  .bar{position:sticky;top:0;background:#0E5A3C;padding:10px;display:flex;gap:10px;margin-bottom:10px}.bar button{flex:1;font:700 17px Arial;padding:13px;border:0;border-radius:10px;background:#E3A11B}.bar button+button{background:#fff}@media print{.bar{display:none!important}}@media screen{.s{margin:0 auto}}`;
+  const pics=`<img class="lg" src="${billPic.logo}" alt="">`, van=`<img class="vn" src="${billPic.van}" alt="">`;
+  const head=`<div class="h"><h1>A.R. ABI TRADERS</h1><p class="big">Wholesale Grocery Store</p><p>54/41C, Angalamman Koil Street,${a4?" ":"<br>"}Manjakuppam, Cuddalore - 607001</p>${small?`<p>Ph: 95665 61558</p><p>arabitraders.in</p>`:`<p>Ph: 95665 61558 | arabitraders.in</p>`}</div>`;
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bill ${o.num}</title><style>${css}</style><style id="pg">@page{margin:${a4?"12mm":"0"}}</style></head><body><div class="s">
+  ${a4?`<div class="p">${pics}${head}${van}</div>`:`<div class="p">${pics}${van}</div>${head}`}
+  <div class="t">ORDER BILL</div>
+  <div class="m"><span>Bill No</span><b>: ${o.num}</b><span>Date</span><b>: ${when}</b><span>Taken by</span><b>: ${by}</b><span>Payment</span><b>: ${pay}</b><span>Customer</span><b class="c">: ${o.name}</b>${o.address||o.mobile?`<span></span><b class="ad">${[o.address,o.mobile&&"Ph "+o.mobile].filter(Boolean).join(", ")}</b>`:""}</div>
+  ${o.notes?`<div class="nt">Note: ${o.notes}</div>`:""}
+  <table><tr><th></th><th>Item</th><th class="q">Qty</th><th class="r">Amount</th></tr>
+  ${o.items.map(i=>`<tr><td class="x"><i></i></td><td class="nm">${i.name}${(t=>t?`<span>${t}</span>`:"")(billTa(i))}</td><td class="q"><b>${fmtQtyAdm(i.q)}</b><span>x ${n(i.price)}</span></td><td class="r">${n(i.line)}</td></tr>`).join("")}</table>
+  <div class="l"><span>Items: ${cnt}</span><span>Subtotal ${n(o.subtotal)}</span></div><div class="l" style="padding:0"><span></span><span>Delivery ${o.delivery?n(o.delivery):"Free"}</span></div>
+  <div class="l g"><span>TOTAL</span><span>₹${n(o.total)}</span></div>
+  <div class="f"><span>Packed by</span><span>Received by</span></div><p class="y">Thank you! Please visit again.</p></div></body></html>`;
 }
+/* the paper is cut right after the bill: page height = height of what is printed */
+function fitPaper(doc,size){ const w=BILL_SIZES[size].w; if(!w) return; const h=Math.ceil(doc.querySelector(".s").getBoundingClientRect().height*25.4/96)+2; doc.getElementById("pg").textContent=`@page{size:${w}mm ${Math.max(h,w+1)}mm;margin:0}`; }
 let billBusy=false;
 async function printBill(num,btn){
   if(billBusy) return; const o=currentOrders().find(x=>x.num===num); if(!o) return;
   billBusy=true; const old=btn&&btn.innerHTML; if(btn){ btn.disabled=true; btn.innerHTML='<i class="bspin"></i><span>Preparing…</span>'; }
   let frame=null;
   try{
-    const size=billSize()||await askBillSize(); if(!size) return;
+    const size=billSize();
     const touch=matchMedia("(pointer:coarse)").matches; let win;
     if(touch){ win=window.open("","_blank"); if(!win){ toast("Please allow pop-ups to print the bill",true); return; } }   // phones print a page, not a hidden frame
     else{ $("#billFrame")&&$("#billFrame").remove(); frame=document.createElement("iframe"); frame.id="billFrame"; frame.setAttribute("aria-hidden","true"); frame.style.cssText="position:fixed;left:-9999px;top:0;width:800px;height:1000px;border:0"; document.body.appendChild(frame); win=frame.contentWindow; }
     win.document.open(); win.document.write(billHTML(o,size)); win.document.close();
-    if(touch){ const b=win.document.createElement("div"); b.className="bar"; b.innerHTML="<button>Print</button><button>Close</button>"; b.children[0].onclick=()=>win.print(); b.children[1].onclick=()=>win.close(); win.document.body.prepend(b); }
+    if(touch){ const b=win.document.createElement("div"); b.className="bar"; b.innerHTML="<button>Print</button><button>Close</button>"; b.children[0].onclick=()=>{ fitPaper(win.document,size); win.print(); }; b.children[1].onclick=()=>win.close(); win.document.body.prepend(b); }
     if((o.status||"received")==="received") await Promise.race([handleStatusSelectChange({dataset:{onum:num,prev:"received"},value:"confirmed"}),new Promise(r=>setTimeout(r,4000))]);
     await Promise.race([Promise.all([...win.document.images].map(im=>im.decode?im.decode().catch(()=>{}):0)),new Promise(r=>setTimeout(r,3000))]);
-    markPrinted(num); win.focus(); win.print();
+    fitPaper(win.document,size); markPrinted(num); win.focus(); win.print();
   }catch(e){ console.warn("[admin] bill",e); toast("Couldn't open the bill. Please try again.",true); }
   finally{ billBusy=false; if(btn&&btn.isConnected){ btn.disabled=false; btn.innerHTML=old; } orders(); renderTodo(); if($("#orderDrawer").classList.contains("show")&&$("#orderDrawer").dataset.openNum===num) openOrderDrawer(num); }
 }
 /* alert: print the order that just came in */
 $("#orderAlertPrint").addEventListener("click",async e=>{ const n=e.currentTarget.dataset.num; if(!n) return; await printBill(n,e.currentTarget); clearOrderAlert(); });
 /* settings */
-function syncBillSetting(){ $("#setBill").value=billSize()||"a4"; }
-$("#setBill").addEventListener("change",e=>{ store.set("bill_size",e.target.value); toast("Bill size saved"); }); syncBillSetting();
+$("#setBill").innerHTML=Object.entries(BILL_SIZES).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join(""); $("#setBill").value=billSize();
+$("#setBill").addEventListener("change",e=>{ store.set("bill_printer",e.target.value); toast("Bill printer saved"); });
