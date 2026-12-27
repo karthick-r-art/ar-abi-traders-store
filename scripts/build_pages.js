@@ -471,7 +471,7 @@ const sm = pages.filter(p => !p.noindex).map(p => `  <url>
     <priority>${!p.kind ? "1.0" : p.kind === "cat" ? "0.8" : "0.7"}</priority>
   </url>`).join("\n");
 fs.writeFileSync(path.join(ROOTDIR, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sm}\n</urlset>\n`);
-fs.writeFileSync(path.join(ROOTDIR, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /admin.html\n\nSitemap: ${abs("sitemap.xml")}\n`);
+fs.writeFileSync(path.join(ROOTDIR, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /admin.html\nDisallow: /staff\nDisallow: /staff.html\n\nSitemap: ${abs("sitemap.xml")}\n`);
 
 // a redirect-only site to deploy over the old Netlify bulk-enquiry site (ar-abi-traders-cuddalore.netlify.app),
 // so its visitors and its Google ranking pass to /wholesale/ on the main domain
