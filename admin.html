@@ -1772,15 +1772,17 @@ function subscribeOrders(){
   if(ordersUnsub) ordersUnsub();
   ordersFirstSnapshot=true;
   ordersUnsub=onSnapshot(query(collection(db,"orders"),orderBy("at","desc")), snap=>{
-    ordersCache=snap.docs.map(d=>cleanOrder(d.data()));
+    const raw=snap.docs.map(d=>d.data());
+    ordersCache=raw.filter(o=>o.kind!=="staff").map(cleanOrder);
+    sfTake(raw.filter(o=>o.kind==="staff").map(o=>o.staff));   // employee list, see admin-staff.js
     ordersLoaded=true;
     setLive(true,"Live");
     if(!ordersFirstSnapshot){
-      const added=snap.docChanges().filter(c=>c.type==="added").map(c=>cleanOrder(c.doc.data()));
+      const added=snap.docChanges().filter(c=>c.type==="added"&&c.doc.data().kind!=="staff").map(c=>cleanOrder(c.doc.data()));
       if(added.length) notifyNewOrders(added);
     }
     ordersFirstSnapshot=false;
-    fillWho(); kpis(); orders(); charts(); sfSync();
+    fillWho(); kpis(); orders(); charts();
     const active=$(".page-section.active").dataset.page;
     if(active==="customers") customersPage();
     if(active==="staff") staffPage();
