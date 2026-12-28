@@ -1,5 +1,6 @@
 /* ============================================================
-   STAFF ORDER PAGE (/staff): shop → items → send. No password: the employee types a name once.
+   STAFF ORDER PAGE (/staff): shop → items → send. No password: the owner sends each employee
+   a link (admin → Staff) or, while the page is open to all, the employee types a name once.
    Orders go to the same "orders" list as the website, marked src:"staff" with byName (who) and
    ch (visit, phone, whatsapp, counter). The owner sees and accepts them in admin.
    ============================================================ */
@@ -19,6 +20,7 @@ const TX={ta:{
  search:"தேடுங்க: அரிசி, rice, surf",all:"எல்லாம்",items:"பொருட்கள்",more:"இன்னும் காட்டு",none:"இந்த பொருள் இல்லை. வேற பெயரில் தேடுங்க.",add:"சேர்",oos:"Stock இல்லை",noprice:"விலை போடுங்க",next:"அடுத்து",
  back:"← இன்னும் பொருள் சேர்க்க",other:"+ பட்டியலில் இல்லாத பொருள்",pay:"பணம் எப்படி?",cod:"Cash",upi:"UPI",credit:"கடன்",opts:"குறிப்பு, delivery, இடம்",note:"குறிப்பு",fee:"Delivery",total:"மொத்தம்",submit:"ஆர்டரை அனுப்பு ✓",each:"ஒன்று",rateQ:"புது விலை (₹)",was:"பட்டியல் விலை",otherN:"பொருளின் பெயர்",otherP:"ஒன்றின் விலை (₹)",otherQ:"எத்தனை?",loc:"📍 கடையின் இடத்தை சேர்",locOk:"✓ இடம் சேர்க்கப்பட்டது",locNo:"இடம் கிடைக்கவில்லை. Phone-ல் Location on பண்ணுங்க.",
  sent:"ஆர்டர் போயிடுச்சு!",sentSub:"முதலாளி இப்போதே பார்க்கலாம்.",waitT:"Phone-ல் பத்திரமா இருக்கு",waitSub:"Internet வந்ததும் தானாக போகும். இந்த page-ஐ மூடாதீங்க.",waBill:"கடைக்கு WhatsApp-ல் bill அனுப்பு",newO:"அடுத்த கடை →",sending:"அனுப்புகிறது…",fail:"Save ஆகவில்லை. திரும்ப முயற்சி பண்ணுங்க.",
+ gTitle:"முதலாளி அனுமதி வேண்டும்",gSub:"முதலாளி அனுப்பிய link-ஐ open பண்ணுங்க, அல்லது 8 எழுத்து code-ஐ இங்கே போடுங்க.",gCode:"உங்க code",gGo:"திற",gAsk:"முதலாளியிடம் code கேள்",gWrong:"இந்த code சரியில்லை அல்லது பழையது. முதலாளியிடம் புது code கேளுங்க.",gWait:"Code-ஐ சரிபார்க்கிறது… Internet தேவை.",gOff:"உங்க அனுமதி நிறுத்தப்பட்டுள்ளது",gOffSub:"Staff page திறக்க முதலாளியிடம் பேசுங்க. அனுமதி கொடுத்ததும் இது தானாக திறக்கும்.",gKept:"அனுப்பாத ஆர்டர் phone-ல் பத்திரமா இருக்கு:",nameFix:"பெயரை முதலாளி வைத்திருக்கிறார்",sel:"✓ எடுத்தது",fav:"★ அடிக்கடி",month:"30 நாள்",mSearch:"தேடுங்க: கடை, phone, பொருள்",seeItems:"பொருட்களை பார்",
  navNew:"புது ஆர்டர்",navMine:"என் ஆர்டர்கள்",today:"இன்று",week:"7 நாள்",allT:"எல்லாம்",orders:"ஆர்டர்",value:"மதிப்பு",shops:"கடைகள்",empty:"இங்கே ஆர்டர் எதுவும் இல்லை.",change:"மாற்றவோ cancel பண்ணவோ முதலாளிக்கு சொல்லுங்க.",waiting:"ஆர்டர் இன்னும் போகவில்லை. Internet-ஐ பாருங்க.",denied:"ஆர்டரை server ஏற்கவில்லை. முதலாளிக்கு call பண்ணுங்க.",online:"Online",offline:"Internet இல்லை",notSent:"போகவில்லை",
  install:"App ஆக phone-ல் வைக்க",instSub:"அடுத்த முறை link தேட வேண்டாம்",instA:"Chrome-ல் மேலே உள்ள ⋮ அழுத்தி, “Add to Home screen” அல்லது “Install app” தேர்வு பண்ணுங்க.",instI:"Safari-ல் கீழே உள்ள Share பட்டனை அழுத்தி, “Add to Home Screen” தேர்வு பண்ணுங்க.",installed:"App phone-ல் சேர்ந்தாச்சு",clear:"அழி",prices:"புது விலைகளை எடுக்கிறது…",checking:"நிலையை பார்க்கிறது…",item:"பொருள்",st:{received:"புதுசு",confirmed:"ஏற்கப்பட்டது",preparing:"Packing",out:"Delivery-ல்",delivered:"கொடுத்தாச்சு",cancelled:"Cancel"}},
 en:{hello:"Take orders shop by shop",yourName:"What is your name?",start:"Start",nameQ:"Your name",s1:"Shop",s2:"Items",s3:"Send",
@@ -26,6 +28,7 @@ en:{hello:"Take orders shop by shop",yourName:"What is your name?",start:"Start"
  search:"Search: rice, arisi, surf",all:"All",items:"items",more:"Show more",none:"No product with that name. Try another word.",add:"Add",oos:"Out of stock",noprice:"Set price",next:"Next",
  back:"← Add more items",other:"+ Item not in the list",pay:"How will they pay?",cod:"Cash",upi:"UPI",credit:"Credit",opts:"Note, delivery, location",note:"Note",fee:"Delivery",total:"Total",submit:"Send order ✓",each:"each",rateQ:"New price (₹)",was:"List price",otherN:"Item name",otherP:"Price for one (₹)",otherQ:"How many?",loc:"📍 Add this shop's location",locOk:"✓ Location added",locNo:"Couldn't get the location. Turn on Location on the phone.",
  sent:"Order sent!",sentSub:"The owner can see it now.",waitT:"Saved on this phone",waitSub:"It will go by itself when internet is back. Keep this page open.",waBill:"Send bill to the shop on WhatsApp",newO:"Next shop →",sending:"Sending…",fail:"Not saved. Please try again.",
+ gTitle:"The owner's permission is needed",gSub:"Open the link the owner sent you, or type your 8-letter code here.",gCode:"Your code",gGo:"Open",gAsk:"Ask the owner for a code",gWrong:"This code is wrong or old. Ask the owner for a new one.",gWait:"Checking the code… Internet is needed.",gOff:"Your access is stopped",gOffSub:"Please talk to the owner. This page opens by itself when access is given again.",gKept:"Orders not sent yet, safe on this phone:",nameFix:"The owner has set this name",sel:"✓ Chosen",fav:"★ Often",month:"30 days",mSearch:"Search: shop, phone, item",seeItems:"See items",
  navNew:"New order",navMine:"My orders",today:"Today",week:"7 days",allT:"All",orders:"Orders",value:"Value",shops:"Shops",empty:"No orders here.",change:"To change or cancel an order, tell the owner.",waiting:"order not sent yet. Check your internet.",denied:"The server did not accept an order. Please call the owner.",online:"Online",offline:"No internet",notSent:"Not sent",
  install:"Keep this as an app on the phone",instSub:"No need to look for the link next time",instA:"In Chrome, press ⋮ at the top, then “Add to Home screen” or “Install app”.",instI:"In Safari, press the Share button, then “Add to Home Screen”.",installed:"The app is on your phone",clear:"Clear",prices:"Getting the latest prices…",checking:"Checking status…",item:"item",st:{received:"New",confirmed:"Accepted",preparing:"Packing",out:"Out for delivery",delivered:"Delivered",cancelled:"Cancelled"}}};
 const T=k=>TX[S.lang][k]??TX.en[k]??k;
@@ -72,13 +75,16 @@ $("#vShop").addEventListener("click",e=>{ const b=e.target.closest("button"); if
   else if("items" in d){ keep(); if(shopOk()){ open_("vNew"); return; } const bad=!D.c.name&&D.ch!=="counter"; const f=$(bad?"#fN":"#fM"); f.classList.add("bad"); f.focus(); $("#sErr").textContent=T(bad?"needName":"badMob"); } });
 
 /* ---------- step 2: items ---------- */
-function drawCats(){ countCats(); $("#cats").innerHTML=[["",T("all")],...catsInOrder().map(c=>[c,catName(c)])].map(([c,n])=>`<button data-c="${esc(c)}" class="${cat===c?"on":""}">${esc(n)}</button>`).join(""); }
+const selN=()=>Object.keys(D.items).filter(id=>PM().has(id)).length;
+function favIds(){ const m=new Map(); sentList().forEach(o=>(o.items||[]).forEach(i=>{ const k=String(i.id); if(!i.other&&PM().has(k)) m.set(k,(m.get(k)||0)+1); })); return [...m].sort((a,b)=>b[1]-a[1]).slice(0,60).map(x=>x[0]); }
+function drawCats(){ countCats(); const n=selN(); if(cat==="@sel"&&!n) cat=""; $("#cats").innerHTML=[["",T("all")],...(n?[["@sel",`${T("sel")} (${n})`]]:[]),...(favIds().length?[["@fav",T("fav")]]:[]),...catsInOrder().map(c=>[c,catName(c)])].map(([c,n])=>`<button data-c="${esc(c)}" class="${cat===c?"on":""}">${esc(n)}</button>`).join(""); }
 $("#cats").onclick=e=>{ const b=e.target.closest("[data-c]"); if(!b) return; cat=b.dataset.c; shown=STEP; $$("#cats button").forEach(x=>x.classList.toggle("on",x===b)); drawList(); $("#vNew").scrollIntoView(); };
 const qOf=id=>(D.items[id]||{}).q||0;
 const rateOf=p=>{ const it=D.items[p.id]; return it&&it.r!=null?it.r:p.price; };
 function ctrl(p){ const q=qOf(p.id); return q?`<div class="qt"><button data-d="${p.id}" aria-label="−1">−</button><input data-q="${p.id}" inputmode="decimal" value="${fmtQty(q)}" aria-label="${esc(titleOf(p))}"><button data-i="${p.id}" aria-label="+1">+</button></div>`:`<button class="add" data-i="${p.id}">${T("add")}</button>`; }
 function row(p){ const s=rateOf(p); return `<div class="row${qOf(p.id)?" has":""}" data-row="${p.id}"><div class="pic">${productImg(p)}</div><div class="inf"><b>${esc(titleOf(p))}</b><small>${esc(subOf(p))}</small><span class="pr">${s>0?money(s):T("noprice")}</span> <small style="display:inline">/ ${esc(unitOf(p))}</small>${inStock(p)||!(p.stock<=0)?"":`<span class="oos">${T("oos")}</span>`}</div><div class="ct">${ctrl(p)}</div></div>`; }
-function found(){ let l=P; if(cat) l=l.filter(p=>p.cat===cat); const q=$("#q").value.trim(); if(q) return searchProducts(q,l); l=l.slice().sort(popSort); if(cat||!recent.length) return l;
+function found(){ let l=P; const own=cat[0]==="@", q=$("#q").value.trim(); if(cat&&!own) l=l.filter(p=>p.cat===cat); if(q) return searchProducts(q,l);
+  if(own) return (cat==="@sel"?Object.keys(D.items):favIds()).map(id=>PM().get(id)).filter(Boolean); l=l.slice().sort(popSort); if(cat||!recent.length) return l;
   const top=recent.filter(id=>qOf(id)).slice(0,4), set=new Set(top); return top.map(id=>PM().get(id)).filter(Boolean).concat(l.filter(p=>!set.has(String(p.id)))); }
 let recent=[];   // ids added in this order, newest first
 function drawList(){ const l=found(); $("#count").textContent=nItems(l.length); $("#qx").hidden=!$("#q").value;
@@ -90,7 +96,7 @@ if("IntersectionObserver" in window) new IntersectionObserver(es=>{ if(es[0].isI
 function setQty(id,q){ const p=PM().get(String(id)); if(!p) return; q=r2(q);
   if(q>0 && !(rateOf(p)>0)){ const v=num(prompt(`${titleOf(p)}\n${T("rateQ")}`)||0); if(!v) return; D.items[id]={q,r:v,lp:0}; }
   else if(q>0) D.items[id]={...(D.items[id]||{}),q}; else delete D.items[id];
-  save(); const r=$(`#list [data-row="${id}"]`); if(r) r.outerHTML=row(p); drawBar(); }
+  save(); const r=$(`#list [data-row="${id}"]`); if(r) r.outerHTML=row(p); drawCats(); drawBar(); }
 $("#list").onclick=e=>{ const i=e.target.closest("[data-i]"), d=e.target.closest("[data-d]"); if(i){ const id=i.dataset.i, p=PM().get(id), q=qOf(id); setQty(id,q+(q?qtyStep(p):1)); if(!q&&qOf(id)) nextSearch(id); } if(d){ const p=PM().get(d.dataset.d); setQty(d.dataset.d,qOf(d.dataset.d)-qtyStep(p)); } };
 /* after adding: empty the search box, show the added item on top so its quantity can be set, ready for the next name */
 const finePointer=matchMedia("(hover:hover) and (pointer:fine)");
@@ -134,11 +140,12 @@ const flying=new Set(), box=()=>get("outbox",{});
 function drawWait(){ const o=Object.values(box()), w=$("#wait"); w.hidden=!o.length; w.textContent=o.some(x=>x.denied)?T("denied"):`${o.length} ${T("waiting")}`; }
 function outDel(id){ const o=box(); delete o[id]; put("outbox",o); }
 function flag(id,k){ const o=box(); if(o[id]){ o[id][k]=true; put("outbox",o); } }
-async function push(id){ const e=box()[id]; if(!e||flying.has(id)||!(window.ARFire&&window.ARFire.ready)) return false; flying.add(id);
+async function push(id){ const e=box()[id]; if(!e||flying.has(id)||access()!=="ok"||!(window.ARFire&&window.ARFire.ready)) return false; flying.add(id);
   const {db,doc,getDoc,setDoc,serverTimestamp}=window.ARFire, ref=doc(db,"orders",id);
   try{
     if(e.tried){ const s=await getDoc(ref); if(s.exists()){ const m=s.metadata||{}; if(m.hasPendingWrites||m.fromCache) return false; outDel(id); return true; } }   // already there: never send twice
-    flag(id,"tried"); await setDoc(ref,{...e.data,createdAt:serverTimestamp()}); outDel(id); return true;
+    const k=get("key",null), sig=k?await sha(`${k.m}|s|${id}`).then(h=>h.slice(0,16)).catch(()=>""):"";   // shows admin that an approved employee sent it
+    flag(id,"tried"); await setDoc(ref,{...e.data,...(sig?{sig}:{}),createdAt:serverTimestamp()}); outDel(id); return true;
   }catch(x){ console.warn("[staff] not sent",x); if(x.code==="permission-denied") flag(id,"denied"); return false; }
   finally{ flying.delete(id); drawWait(); if(view==="vMine") drawMine(); } }
 const pushAll=()=>{ if(navigator.onLine!==false) Object.keys(box()).forEach(push); };
@@ -149,7 +156,7 @@ async function submit(btn){ keep(); if(!shopOk()){ open_("vShop"); return; } con
   const s=subT(), f=feeT(), id="AB"+Date.now().toString().slice(-6)+Math.floor(10+Math.random()*90);
   const o={num:id,at:Date.now(),status:"received",name:c.name||"Counter customer",mobile:c.mobile,address:c.address||(D.ch==="counter"?"Shop counter":""),notes:c.notes,pay:D.pay,items:l,subtotal:s,delivery:f,total:r2(s+f),src:"staff",ch:D.ch,byName:ME.name,...(D.loc&&D.ch==="visit"?{loc:D.loc}:{})};
   const ob=box(); ob[id]={data:o}; if(!put("outbox",ob)){ $("#busy").hidden=true; btn.disabled=false; btn.textContent=T("submit"); $("#bErr").textContent=T("fail"); return; }
-  put("sent",[o,...sentList()].slice(0,200)); const ch=D.ch; D=blank(); D.ch=ch; pick=null; save(); $("#q").value=""; cat=""; recent=[]; shown=STEP; drawCats();
+  put("sent",[o,...sentList()].slice(0,400)); const ch=D.ch; D=blank(); D.ch=ch; pick=null; save(); $("#q").value=""; cat=""; recent=[]; shown=STEP; drawCats();
   const ok=await within(push(id),9000); $("#busy").hidden=true; drawWait(); done(o,ok); }
 function done(o,ok){ $("#vDone").innerHTML=`<div class="done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ${ok?"":'style="color:#B57A00"'}><circle cx="12" cy="12" r="10"/>${ok?'<path d="m7.5 12.5 3 3 6-6.5"/>':'<path d="M12 7v5l3 2"/>'}</svg>
   <h2>${T(ok?"sent":"waitT")}</h2><p><b>${esc(o.name)}</b> · ${money(o.total)}<br><small>#${o.num}</small></p><p>${T(ok?"sentSub":"waitSub")}</p><button class="big" id="again">${T("newO")}</button>${o.mobile?`<a class="big wa" target="_blank" rel="noopener" href="${waBill(o)}">${T("waBill")}</a>`:""}</div>`;
@@ -159,36 +166,89 @@ function waBill(o){ const pay={cod:"Cash",upi:"UPI",credit:"Credit"}[o.pay]||"Ca
   return `https://wa.me/91${o.mobile}?text=${encodeURIComponent(m)}`; }
 
 /* ---------- my orders: kept on this phone, status read from the shop ---------- */
-const since=()=>{ const d=new Date(); d.setHours(0,0,0,0); return range==="today"?+d:range==="week"?+d-6*864e5:0; };
+const since=()=>{ const d=new Date(); d.setHours(0,0,0,0); return range==="today"?+d:range==="week"?+d-6*864e5:range==="month"?+d-29*864e5:0; };
+let mf="", mq="";   // my orders: chosen status, search words
 async function refresh(){ if(!(window.ARFire&&window.ARFire.ready)) return; const {db,doc,getDoc}=window.ARFire, w=box(), st={}; $("#load").textContent=T("checking"); $("#load").hidden=false;
-  await Promise.all(sentList().filter(o=>!w[o.num]&&!["delivered","cancelled"].includes(o.status)).slice(0,40).map(async o=>{ try{ const s=await getDoc(doc(db,"orders",o.num)); if(s.exists()) st[o.num]=s.data().status; }catch(x){ console.warn("[staff] status",x); } }));
-  put("sent",sentList().map(o=>st[o.num]?{...o,status:st[o.num]}:o)); if(view==="vMine") drawMine(); $("#load").hidden=true; }
-function drawMine(){ const w=box(), l=sentList().filter(o=>o.at>=since()), live=l.filter(o=>o.status!=="cancelled");
-  $("#vMine").innerHTML=`<div class="seg" style="margin-bottom:12px">${[["today","today"],["week","week"],["all","allT"]].map(([k,n])=>`<button data-r="${k}" class="${range===k?"on":""}">${T(n)}</button>`).join("")}</div>
-  <div class="stat"><div><b>${live.length}</b>${T("orders")}</div><div><b>${money(r2(live.reduce((s,o)=>s+o.total,0)))}</b>${T("value")}</div><div><b>${new Set(live.filter(o=>o.ch==="visit").map(o=>o.name.toLowerCase())).size}</b>${T("shops")}</div></div>
-  ${l.map(o=>{ const n=!!w[o.num], st=n?"wait1":o.status; return `<div class="card o"><div class="top"><div><b>${esc(o.name)}</b><br><small>${new Date(o.at).toLocaleString("en-IN",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})} · ${T(o.ch)}</small></div><span class="st ${st}">${n?T("notSent"):T("st")[st]||esc(st)}</span></div>
-   <div class="sum"><span>${nItems(o.items.length)} · ${T(o.pay)}</span><b>${money(o.total)}</b></div>${o.mobile?`<div class="acts"><a target="_blank" rel="noopener" href="${waBill(o)}">WhatsApp bill</a><a href="tel:${o.mobile}">Call</a></div>`:""}</div>`; }).join("")||`<p class="empty">${T("empty")}</p>`}<p class="count" style="text-align:center">${T("change")}</p>`; }
-$("#vMine").addEventListener("click",e=>{ const b=e.target.closest("[data-r]"); if(b){ range=b.dataset.r; drawMine(); } });
+  await Promise.all(sentList().filter(o=>!w[o.num]&&!["delivered","cancelled"].includes(o.status)).slice(0,40).map(async o=>{ try{ const s=await getDoc(doc(db,"orders",o.num)); if(s.exists()){ const v=s.data(); st[o.num]={status:v.status,why:String(v.cancelReason||"").slice(0,200)}; } }catch(x){ console.warn("[staff] status",x); } }));
+  put("sent",sentList().map(o=>st[o.num]?{...o,...st[o.num]}:o)); if(view==="vMine") drawMine(); $("#load").hidden=true; }
+function drawMine(){ if(!$("#mL")){ $("#vMine").innerHTML=`<div class="seg" id="mR"></div><div class="qw" style="margin:10px 0"><input id="mQ" type="search" enterkeyhint="search" autocomplete="off"></div><div class="cats" id="mF"></div><div id="mL"></div>`; $("#mQ").value=mq; }
+  $("#mQ").placeholder=T("mSearch"); $("#mQ").setAttribute("aria-label",T("mSearch"));
+  $("#mR").innerHTML=[["today","today"],["week","week"],["month","month"],["all","allT"]].map(([k,n])=>`<button data-r="${k}" class="${range===k?"on":""}">${T(n)}</button>`).join("");
+  const w=box(), stOf=o=>w[o.num]?"wait1":o.status, inTime=sentList().filter(o=>o.at>=since()), q=mq.trim().toLowerCase();
+  const has=o=>!q||[o.name,o.mobile,o.address,o.num,...(o.items||[]).flatMap(i=>[i.name,i.ta])].join(" ").toLowerCase().includes(q);
+  const all=inTime.filter(has), tabs=[["",T("allT"),all.length],...["wait1","received","confirmed","preparing","out","delivered","cancelled"].map(k=>[k,k==="wait1"?T("notSent"):T("st")[k],all.filter(o=>stOf(o)===k).length]),["credit",T("credit"),all.filter(o=>o.pay==="credit"&&o.status!=="cancelled").length]].filter(t=>!t[0]||t[2]);
+  if(!tabs.some(t=>t[0]===mf)) mf="";
+  $("#mF").innerHTML=tabs.map(([k,n,c])=>`<button data-f="${k}" class="${mf===k?"on":""}">${n} ${c}</button>`).join("");
+  const l=all.filter(o=>!mf||(mf==="credit"?o.pay==="credit"&&o.status!=="cancelled":stOf(o)===mf)), live=l.filter(o=>o.status!=="cancelled");
+  $("#mL").innerHTML=`<div class="stat"><div><b>${live.length}</b>${T("orders")}</div><div><b>${money(r2(live.reduce((s,o)=>s+o.total,0)))}</b>${T("value")}</div><div><b>${new Set(live.filter(o=>o.ch==="visit").map(o=>o.name.toLowerCase())).size}</b>${T("shops")}</div></div>
+  ${l.map(o=>{ const st=stOf(o); return `<div class="card o"><div class="top"><div><b>${esc(o.name)}</b><br><small>${new Date(o.at).toLocaleString("en-IN",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})} · ${T(o.ch)} · #${esc(o.num)}</small></div><span class="st ${st}">${st==="wait1"?T("notSent"):T("st")[st]||esc(st)}</span></div>${o.status==="cancelled"&&o.why?`<div class="chg">${esc(o.why)}</div>`:""}
+   <details><summary><span>${nItems(o.items.length)} · ${T(o.pay)} <u>${T("seeItems")}</u></span><b>${money(o.total)}</b></summary>${o.items.map(i=>`<div class="sum"><span>${esc(i.other?i.name:PM().has(String(i.id))?titleOf(PM().get(String(i.id))):i.name)} × ${fmtQty(i.q)}</span><span>${money(i.line)}</span></div>`).join("")}</details>${o.mobile?`<div class="acts"><a target="_blank" rel="noopener" href="${waBill(o)}">WhatsApp bill</a><a href="tel:${esc(o.mobile)}">Call</a></div>`:""}</div>`; }).join("")||`<p class="empty">${T("empty")}</p>`}<p class="count" style="text-align:center">${T("change")}</p>`; }
+$("#vMine").addEventListener("click",e=>{ const b=e.target.closest("[data-r],[data-f]"); if(!b) return; if(b.dataset.r) range=b.dataset.r; else mf=b.dataset.f; drawMine(); });
+let mT; $("#vMine").addEventListener("input",e=>{ if(e.target.id==="mQ"){ mq=e.target.value; clearTimeout(mT); mT=setTimeout(drawMine,150); } });
+
+/* ---------- who may use this page: the owner decides in admin → Staff ----------
+   Admin keeps one public document (productOverrides/_staff): {mode:"open"|"approved", list:{id:{on,n}}}.
+   id comes from the employee's code, n is the name locked with the same code, so neither can be read from it.
+   The last answer is kept on the phone, so an approved employee can work with no signal. */
+const enc=t=>new TextEncoder().encode(t), hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+const sha=async t=>hex(await crypto.subtle.digest("SHA-256",enc(t)));
+const cleanCode=c=>String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+async function keyFrom(code){ const k=await crypto.subtle.importKey("raw",enc(code),"PBKDF2",false,["deriveBits"]);
+  return keyOf(hex(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:enc("ar-abi-staff-v1"),iterations:150000},k,256))); }
+async function keyOf(m){ return {m,id:(await sha(m+"|id")).slice(0,32)}; }
+async function unlockName(m,n){ const pad=(await Promise.all([0,1,2].map(i=>sha(`${m}|n${i}`)))).join(""), at=(h,i)=>parseInt(h.substr(i*2,2),16);
+  return tidy(new TextDecoder().decode(Uint8Array.from({length:Math.min(n.length,192)/2},(_,i)=>at(n,i)^at(pad,i)))); }
+let accLive=false, accErr="";
+const entry=()=>{ const a=get("acc",null), k=get("key",null); return a&&k&&a.list&&a.list[k.id]||null; };
+function access(){ const a=get("acc",null), e=entry(); if(e) return e.on===false?"off":"ok"; return a&&a.mode==="approved"?"code":"ok"; }
+const gate=document.createElement("form"); gate.className="login"; gate.id="gate"; gate.hidden=true; gate.noValidate=true; $("#login").after(gate);
+function drawGate(st){ const n=Object.keys(box()).length, old=$("#gC")&&!gate.hidden?$("#gC").value:"", off=st==="off", who=ME&&ME.name||get("name","");
+  const ask=`https://wa.me/919566561558?text=${encodeURIComponent(`Staff page: ${who||"____"} – please give me access / அனுமதி கொடுங்க`)}`;
+  gate.innerHTML=`<img src="assets/img/icon-192.png" alt="" width="84" height="84"><h1>${T(off?"gOff":"gTitle")}</h1><p>${T(off?"gOffSub":"gSub")}</p>
+  <label for="gC">${T("gCode")}</label><input id="gC" class="xl code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="XXXX-XXXX"><p class="err" role="alert">${accErr?T(accErr):""}</p>
+  <button class="big">${T("gGo")}</button><a class="big wa" style="margin-top:10px;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="${ask}">${T("gAsk")}</a>${n?`<p style="margin-top:14px"><b>${T("gKept")} ${n}</b></p>`:""}<button type="button" class="link" data-gl>${S.lang==="ta"?"English":"தமிழ்"}</button>`;
+  $("#gC").value=old; }
+gate.addEventListener("click",e=>{ if(e.target.closest("[data-gl]")){ setLang(S.lang==="ta"?"en":"ta"); drawGate(access()); } });
+gate.onsubmit=async e=>{ e.preventDefault(); const c=cleanCode($("#gC").value); accErr=c.length===8?"":"gWrong"; if(!accErr) await useKey(()=>keyFrom(c),true); applyAccess(); };
+async function useKey(make,typed){ let k; try{ k=await make(); }catch(x){ console.warn("[staff] code",x); accErr="gWrong"; return; }
+  const a=get("acc",null), known=a&&a.list&&a.list[k.id]; if(accLive&&!known){ if(typed||access()!=="ok") accErr="gWrong"; return; }   // never replace a working code with a wrong one
+  if(!known&&entry()){ pend=k; return; } put("key",k); accErr=known?"":"gWait"; }
+let pend=null, wasOk=true;
+async function applyAccess(){ const e=entry(), k=get("key",null); if(e&&e.n){ try{ const n=await unlockName(k.m,e.n); if(n){ put("name",n); if(ME){ ME.name=n; $("#who").textContent=n; } } }catch{} }
+  const st=access(), n=get("name","");
+  if(st!=="ok"){ if(wasOk&&ME) keep(); wasOk=false; $("#login").hidden=true; $("#app").hidden=true; drawGate(st); gate.hidden=false; return; }
+  accErr=""; gate.hidden=true; const back=!wasOk; wasOk=true;
+  if(ME){ $("#app").hidden=false; if(back) redraw(); pushAll(); } else if(n) start(n); else $("#login").hidden=false; }
+async function newAccess(d){ accLive=true; put("acc",d&&d.list?{mode:d.mode==="approved"?"approved":"open",list:d.list}:{mode:"open",list:{}});
+  const l=get("acc",{list:{}}).list; if(pend){ if(l[pend.id]) put("key",pend); pend=null; }
+  const k=get("key",null); if(k&&!l[k.id]) accErr="gWrong"; await applyAccess(); }
 
 /* ---------- start: a name, typed once (or in the link: /staff?n=Ravi) ---------- */
 const tidy=n=>n.trim().replace(/\s+/g," ").slice(0,30).replace(/(^| )[a-z]/g,x=>x.toUpperCase());
-function start(n){ ME={name:n}; put("name",n); $("#who").textContent=n; D={...blank(),...get("draft",{})}; $("#login").hidden=true; $("#app").hidden=false; setLang(S.lang); drawShop(); go("vShop"); live(); }
-$("#whoB").onclick=()=>{ const n=tidy(prompt(T("nameQ"),ME.name)||""); if(n){ ME.name=n; put("name",n); $("#who").textContent=n; } };
+function start(n){ ME={name:n}; put("name",n); $("#who").textContent=n; D={...blank(),...get("draft",{})}; $("#login").hidden=true; $("#app").hidden=false; setLang(S.lang); drawShop(); go("vShop"); live(); pushAll(); }
+$("#whoB").onclick=()=>{ if(entry()){ toast(T("nameFix")); return; } const n=tidy(prompt(T("nameQ"),ME.name)||""); if(n){ ME.name=n; put("name",n); $("#who").textContent=n; } };
 $("#login").onsubmit=e=>{ e.preventDefault(); const n=tidy($("#lgName").value); if(!n){ $("#lgName").classList.add("bad"); $("#lgName").focus(); return; } start(n); };
-let on=false; function live(){ if(on||!ME||!(window.ARFire&&window.ARFire.ready)) return; on=true; const {db,collection,onSnapshot}=window.ARFire; $("#load").textContent=T("prices"); $("#load").hidden=false; const lt=setTimeout(()=>$("#load").hidden=true,8000);
-  onSnapshot(collection(db,"productOverrides"),s=>{ clearTimeout(lt); $("#load").hidden=true; const m={}; s.docs.forEach(d=>m[d.id]=d.data()); applyProductOverrides(m); PM.m=null; if(s.docs.length) try{ localStorage.setItem("arabi_saved",JSON.stringify(m)); }catch{}
-    const a=document.activeElement; if(!(a&&a.dataset&&a.dataset.q)) drawList(); drawCats(); drawBar(); },e=>{ $("#load").hidden=true; console.warn("[staff] products",e); }); pushAll(); }
+let on=false; function live(){ if(on||!(window.ARFire&&window.ARFire.ready)) return; on=true; const {db,collection,onSnapshot}=window.ARFire; $("#load").textContent=T("prices"); $("#load").hidden=false; const lt=setTimeout(()=>$("#load").hidden=true,8000);
+  onSnapshot(collection(db,"productOverrides"),s=>{ if(!s.docs.length&&s.metadata&&s.metadata.fromCache) return;   // no answer from the shop yet: keep the saved prices
+    clearTimeout(lt); $("#load").hidden=true; const m={}; s.docs.forEach(d=>m[d.id]=d.data()); const ac=m._staff; delete m._staff; newAccess(ac); applyProductOverrides(m); PM.m=null; if(s.docs.length) try{ localStorage.setItem("arabi_saved",JSON.stringify(m)); }catch{}
+    if(!ME) return; const a=document.activeElement; if(!(a&&a.dataset&&a.dataset.q)) drawList(); drawCats(); drawBar(); },e=>{ $("#load").hidden=true; console.warn("[staff] products",e); }); pushAll(); }
 try{ S.lang=localStorage.getItem("arabi_staff_lang")==="en"?"en":"ta"; const s=JSON.parse(localStorage.getItem("arabi_saved")||"null"); if(s) applyProductOverrides(s); }catch{}
 /* ---------- keep it on the phone as an app, and open even without internet ---------- */
 /* The staff app has its own address. On arabitraders.in Android counts it as part of the shop app and does not
    install it separately, so there the install button opens the staff address first. */
-const STAFF_APP="https://ar-abi-traders-store.vercel.app/staff", onShop=/(^|\.)arabitraders\.in$/.test(location.hostname);
+const STAFF_HOST="https://arabitraders-staff.vercel.app", onShop=/(^|\.)arabitraders\.in$/.test(location.hostname);
+let ownHost=false; if(onShop){ const i=new Image(); i.onload=()=>ownHost=true; i.src=STAFF_HOST+"/assets/img/staff-192.png?t="+Date.now(); }   // used only when that address really works
 let instEvt=null; const isApp=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true, isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-$$("[data-install]").forEach(b=>{ b.hidden=isApp; b.onclick=async()=>{ if(onShop){ location.href=STAFF_APP+"?n="+encodeURIComponent(ME&&ME.name||""); return; } if(instEvt){ const e=instEvt; instEvt=null; e.prompt(); await e.userChoice; return; } const h=b.nextElementSibling; h.textContent=T(isIOS?"instI":"instA"); h.hidden=!h.hidden; if(!h.hidden) h.scrollIntoView({block:"center"}); }; });
+$$("[data-install]").forEach(b=>{ b.hidden=isApp; b.onclick=async()=>{ if(ownHost){ const k=get("key",null); location.href=STAFF_HOST+"/staff?n="+encodeURIComponent(ME&&ME.name||"")+(k?"#m="+k.m:""); return; } if(instEvt){ const e=instEvt; instEvt=null; e.prompt(); await e.userChoice; return; } const h=b.nextElementSibling; h.textContent=T(isIOS?"instI":"instA"); h.hidden=!h.hidden; if(!h.hidden) h.scrollIntoView({block:"center"}); }; });
 addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); instEvt=e; });
 addEventListener("appinstalled",()=>{ $$("[data-install]").forEach(b=>{ b.hidden=true; b.nextElementSibling.hidden=true; }); toast(T("installed")); });
 if("serviceWorker" in navigator) navigator.serviceWorker.register("/staff-sw.js",{scope:"/staff"}).catch(e=>console.warn("[staff] offline copy",e));
 
 clearTimeout(window.bootT); $("#boot").hidden=true; setLang(S.lang);
-{ const n=get("name","")||tidy(new URLSearchParams(location.search).get("n")||""); if(n) start(n); else $("#login").hidden=false; }
+async function boot(){ const n=tidy(new URLSearchParams(location.search).get("n")||""), h=new URLSearchParams(location.hash.slice(1)), c=cleanCode(h.get("k")), m=h.get("m")||"";
+  if(n&&(!get("name","")||c||m)) put("name",n);
+  if(c||m){ history.replaceState(null,"",location.pathname); await useKey(()=>m?keyOf(m):keyFrom(c)); }
+  await applyAccess(); live(); }
+addEventListener("hashchange",()=>{ if(/^#[km]=/.test(location.hash)) boot(); });
+boot();
 addEventListener("arfire-ready",live);

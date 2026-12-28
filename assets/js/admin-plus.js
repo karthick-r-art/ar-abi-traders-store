@@ -49,7 +49,7 @@ function subscribeProducts(){
   prodUnsub=onSnapshot(collection(db,"productOverrides"), snap=>{
     if(!snap.docs.length && snap.metadata && snap.metadata.fromCache) return;       // offline, nothing real yet
     const map={}; snap.docs.forEach(d=>map[d.id]=d.data());
-    applyRemoteProducts(map); redrawProducts();
+    applyRemoteProducts(map); redrawProducts(); sfSync();
   }, err=>{ console.warn("[A.R. Abi] admin products listener error:",err); toast("Couldn't load your saved products. Please reload the page",true); });
 }
 

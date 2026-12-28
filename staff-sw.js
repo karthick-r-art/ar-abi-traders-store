@@ -1,5 +1,5 @@
 /* Staff order page only (scope /staff): keeps the last good copy on the phone so the app opens with a weak or no signal.
-   Page, code and prices files: newest from the internet, saved copy after 4 seconds. Pictures: saved copy first.
+   Page, code and prices files: newest from the internet, saved copy after 2 seconds. Pictures: saved copy first.
    Orders never pass through here. */
 const C="staff-v1", FB="https://www.gstatic.com/firebasejs/10.12.2/";
 const CORE=["/staff","/staff.webmanifest","/assets/css/staff.css",...["firebase-init","i18n","icons","art","data","photos","catalog","staff"].map(f=>`/assets/js/${f}.js`),"/assets/img/icon-192.png","/assets/img/staff-192.png",FB+"firebase-app.js",FB+"firebase-firestore.js",FB+"firebase-auth.js"];
@@ -14,6 +14,6 @@ self.addEventListener("fetch",e=>{
     if(old&&(!own||/\.(png|jpe?g|webp|svg|woff2?)$/.test(u.pathname))) return old;
     const net=fetch(r).then(x=>{ if(x.ok&&x.type!=="opaque"&&!x.redirected) c.put(key,x.clone()); return x; });
     if(!old) return net;
-    net.catch(()=>{}); return Promise.race([net.catch(()=>old),new Promise(f=>setTimeout(()=>f(old),4000))]);
+    net.catch(()=>{}); return Promise.race([net.catch(()=>old),new Promise(f=>setTimeout(()=>f(old),2000))]);
   }));
 });
