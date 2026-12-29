@@ -32,7 +32,7 @@ function billHTML(o,size){
   .m{display:grid;grid-template-columns:auto 1fr;gap:0 1.5mm;align-items:baseline}.m b{font-weight:900;overflow-wrap:anywhere;padding-left:2mm;text-indent:-2mm}.m .ad{text-indent:0}.m .c{font-size:1.2em}
   table{width:100%;border-collapse:collapse;margin-top:1mm}th{border:solid #000;border-width:.45mm 0;padding:.4mm 0;text-align:left;font-weight:900}td{padding:.7mm 0;vertical-align:top;border-bottom:.25mm dashed #000}tr{break-inside:avoid}
   .x{width:${small?"4.5mm":"6mm"}}.x i{display:block;width:${small?"3mm":"3.8mm"};height:${small?"3mm":"3.8mm"};border:.45mm solid #000;margin-top:.3mm}.nm{overflow-wrap:anywhere;padding-right:1.5mm}.nm span{display:block;line-height:1.25}
-  .q{text-align:center;white-space:nowrap;width:${small?"9mm":a4?"22mm":"12mm"}}.q b{font-size:1.25em;font-weight:900;line-height:1.05}.q span{display:block;font-size:.92em}.r{text-align:right;white-space:nowrap;width:${small?"11mm":a4?"28mm":"15mm"}}
+  .q,.u,.r{white-space:nowrap;text-align:right;width:1%}.q,.u{font-size:1.06em}.q{padding-left:1mm;font-weight:900}.u{text-align:left;padding-left:${small?".6mm":"1mm"}}.r{padding-left:${small?"1.5mm":a4?"8mm":"2.5mm"}}th.q{font-size:1em;text-align:center}
   .l{display:flex;justify-content:space-between;padding-top:.5mm}.g{border:solid #000;border-width:.6mm 0;margin-top:.8mm;padding:.7mm 0;font-size:1.6em;font-weight:900;line-height:1.1}
   .nt{border:.4mm solid #000;padding:.8mm 1.4mm;margin-top:1.4mm}.f{display:flex;justify-content:space-between;gap:4mm;margin-top:${a4?"14mm":"7mm"}}.f span{flex:1;border-top:.35mm solid #000;text-align:center;padding-top:.5mm}.y{text-align:center;margin:.8mm 0 0}
   .qr{display:none;text-align:center;margin:0 auto;flex-direction:column;align-items:center;justify-content:center}.qr img,.k img{display:block;image-rendering:pixelated}.qr b{font-weight:900;font-size:1.12em}
@@ -46,8 +46,8 @@ function billHTML(o,size){
   <div class="t">ORDER BILL</div>
   <div class="m"><span>Bill No</span><b>: ${o.num}</b><span>Date</span><b>: ${when}</b><span>Taken by</span><b>: ${by}</b><span>Payment</span><b>: ${pay}</b><span>Customer</span><b class="c">: ${o.name}</b>${o.address||o.mobile?`<span></span><b class="ad">${[o.address,o.mobile&&"Ph "+o.mobile].filter(Boolean).join(", ")}</b>`:""}</div>
   ${o.notes?`<div class="nt">Note: ${o.notes}</div>`:""}
-  <table><tr><th></th><th>Item</th><th class="q">Qty</th><th class="r">Amount</th></tr>
-  ${o.items.map(i=>`<tr><td class="x"><i></i></td><td class="nm">${i.name}${(t=>t?` <span>${t}</span>`:"")(billTa(i))}</td><td class="q"><b>${fmtQtyAdm(i.q)}</b><span>x ${n(i.price)}</span></td><td class="r">${n(i.line)}</td></tr>`).join("")}</table>
+  <table><tr><th></th><th>Item</th><th class="q" colspan="2">${small?"Qty":"Qty x Rate"}</th><th class="r">Amount</th></tr>
+  ${o.items.map(i=>`<tr><td class="x"><i></i></td><td class="nm">${i.name}${(t=>t?` <span>${t}</span>`:"")(billTa(i))}</td><td class="q">${fmtQtyAdm(i.q)}</td><td class="u">x ${n(i.price)}</td><td class="r">${n(i.line)}</td></tr>`).join("")}</table>
   <div class="l"><span>Items: ${cnt}</span><span>Subtotal ${n(o.subtotal)}</span></div><div class="l" style="padding:0"><span></span><span>Delivery ${o.delivery?n(o.delivery):"Free"}</span></div>
   <div class="l g"><span>TOTAL</span><span>₹${n(o.total)}</span></div>
   ${a4?"":`<div class="qr"><b>Scan &amp; order from home</b><img src="${billPic.qr}" alt=""><span>arabitraders.in</span><span>Free delivery above ₹500</span></div>`}
@@ -59,7 +59,7 @@ function billHTML(o,size){
    follows the English name on the same line), at most 16% smaller, on the fewest pages. The items of each page
    are then spread to its end, because unused length also comes out blank. 210 and 297 are the two paper
    lengths the printer offers. */
-const PACK=[".nm span{display:inline}","td{padding:.3mm 0;line-height:1.1}",".nm span{line-height:1.1}",".x{width:5.4mm}",".q{width:10.5mm}",".q b{font-size:1.15em;line-height:1}",".r{width:13.5mm}",".nm{padding-right:.8mm}"];
+const PACK=[".nm span{display:inline}","td{padding:.3mm 0;line-height:1.1}",".nm span{line-height:1.1}",".x{width:5.4mm}",".nm{padding-right:.5mm}"];
 function fitBill(doc,size){
   const w=BILL_SIZES[size].w, el=doc.querySelector(".s"); if(!w||!el) return;
   const mm=96/25.4, st=doc.createElement("style"); doc.head.appendChild(st);
