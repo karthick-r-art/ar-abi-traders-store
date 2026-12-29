@@ -47,28 +47,42 @@ function billHTML(o,size){
   <div class="m"><span>Bill No</span><b>: ${o.num}</b><span>Date</span><b>: ${when}</b><span>Taken by</span><b>: ${by}</b><span>Payment</span><b>: ${pay}</b><span>Customer</span><b class="c">: ${o.name}</b>${o.address||o.mobile?`<span></span><b class="ad">${[o.address,o.mobile&&"Ph "+o.mobile].filter(Boolean).join(", ")}</b>`:""}</div>
   ${o.notes?`<div class="nt">Note: ${o.notes}</div>`:""}
   <table><tr><th></th><th>Item</th><th class="q">Qty</th><th class="r">Amount</th></tr>
-  ${o.items.map(i=>`<tr><td class="x"><i></i></td><td class="nm">${i.name}${(t=>t?`<span>${t}</span>`:"")(billTa(i))}</td><td class="q"><b>${fmtQtyAdm(i.q)}</b><span>x ${n(i.price)}</span></td><td class="r">${n(i.line)}</td></tr>`).join("")}</table>
+  ${o.items.map(i=>`<tr><td class="x"><i></i></td><td class="nm">${i.name}${(t=>t?` <span>${t}</span>`:"")(billTa(i))}</td><td class="q"><b>${fmtQtyAdm(i.q)}</b><span>x ${n(i.price)}</span></td><td class="r">${n(i.line)}</td></tr>`).join("")}</table>
   <div class="l"><span>Items: ${cnt}</span><span>Subtotal ${n(o.subtotal)}</span></div><div class="l" style="padding:0"><span></span><span>Delivery ${o.delivery?n(o.delivery):"Free"}</span></div>
   <div class="l g"><span>TOTAL</span><span>₹${n(o.total)}</span></div>
   ${a4?"":`<div class="qr"><b>Scan &amp; order from home</b><img src="${billPic.qr}" alt=""><span>arabitraders.in</span><span>Free delivery above ₹500</span></div>`}
   <div class="k"><div class="c"><img src="${billPic.qr}" alt=""><b>Scan &amp; order</b></div><div class="w"><span>Packed by</span><span>Received by</span></div></div>
   <div class="f" style="display:none"><span>Packed by</span><span>Received by</span></div><p class="y">Thank you! Please visit again.</p></div></body></html>`;
 }
-/* Long bills: use whole pages, so no nearly empty last page comes out. A bill just over a page is made
-   slightly smaller to fit; a longer one is stretched to the end of its last page. 210 and 297 are the
-   two paper lengths the shop printer offers. */
+/* The shop printer pushes about 4 cm of blank paper at every new page, so a long bill must use as few pages
+   as possible. A bill that fits one page keeps the normal look. A longer one gets the packed look (Tamil name
+   follows the English name on the same line), at most 16% smaller, on the fewest pages. The items of each page
+   are then spread to its end, because unused length also comes out blank. 210 and 297 are the two paper
+   lengths the printer offers. */
+const PACK=[".nm span{display:inline}","td{padding:.3mm 0;line-height:1.1}",".nm span{line-height:1.1}",".x{width:5.4mm}",".q{width:10.5mm}",".q b{font-size:1.15em;line-height:1}",".r{width:13.5mm}",".nm{padding-right:.8mm}"];
 function fitBill(doc,size){
   const w=BILL_SIZES[size].w, el=doc.querySelector(".s"); if(!w||!el) return;
-  const mm=96/25.4, h=el.getBoundingClientRect().height/mm; let css="";
+  const mm=96/25.4, st=doc.createElement("style"), ht=e=>e.getBoundingClientRect().height/mm; doc.head.appendChild(st);
+  const rows=[...el.querySelectorAll("tr")], roll=size==="roll";
+  const measure=(pack,z)=>{ st.textContent=`.s{width:${(w/z).toFixed(2)}mm!important}`+(pack&&roll?PACK.map(r=>".s "+r.replace(/^td/,"tr td")).join(""):""); const top=el.getBoundingClientRect().top, t=rows[0].getBoundingClientRect().top;
+    const r=rows.map(ht), head=(t-top)/mm; return {head,r,foot:ht(el)-head-r.reduce((x,y)=>x+y,0)}; };
+  const paginate=(m,H)=>{ const pages=[{from:0,used:m.head}]; m.r.forEach((h,i)=>{ let p=pages[pages.length-1]; if(p.used+h>H-1.5&&i>p.from){ p.to=i; pages.push(p={from:i,used:0}); } p.used+=h; });
+    const p=pages[pages.length-1]; p.to=m.r.length; if(p.used+m.foot>H-3-1.5*(pages.length-1)) return null; return pages; };   // null: the total does not fit under the last items
+  const zs=[1,.97,.94,.91,.88,.86,.84], full=[], packed=[]; let css="";
   for(const [H,q] of [[210,"(max-height:250mm)"],[297,"(min-height:250.1mm)"]]){
-    const slack=k=>(k-1)*9, room=k=>k*H-slack(k)-1.5; let k=1; while(room(k)<h*.84) k++;
-    const z=Math.min(1,room(k)/h), free=room(k)-h, big=Math.min(10,Math.floor((free-1)/33*8));   // QR dots per square: whole numbers print sharp
-    const qr=big>=6?`.s>.qr{display:flex;flex-grow:1!important}.qr img{width:${33*big/8}mm;height:${33*big/8}mm}.k{display:none}.f{display:flex!important}`
-      :`.s{--q:${(33*Math.min(8,Math.max(5,5+Math.floor((free-1)/33*8)))/8/z).toFixed(3)}mm}`;
-    css+=`@media print and ${q}{${qr}}`; if(k===1&&z===1) continue;
-    css+=`@media print and ${q}{.s{zoom:${z.toFixed(4)};width:${(w/z).toFixed(2)}mm;min-height:calc((${k*100}vh - ${slack(k)+.6}mm)/${z.toFixed(4)})}}`;
+    let best=null; const look=(pack,store)=>zs.forEach((z,i)=>{ const m=store[i]||(store[i]=measure(pack,z)), g=paginate(m,H/z); if(g&&(!best||g.length<best.g.length)) best={pack,z,m,g}; });
+    look(false,full); if(!best||best.g.length>1) look(true,packed);
+    if(!best){ best={pack:true,z:1,m:packed[0],g:null}; }
+    const {pack,z,m,g}=best, L=H/z, base=pack&&roll?.3:.7, k=g?g.length:1; let c="";
+    if(pack&&roll) c+=PACK.map(r=>".s "+r.replace(/^td/,"tr td")).join("");
+    if(g){ const last=g[k-1], free=(L-last.used-m.foot-2.5-3*(k-1))*z, big=Math.min(10,Math.floor((free-1)/33*8));   // QR dots per square: whole numbers print sharp
+      c+=big>=6?`.s>.qr{display:flex;flex-grow:1!important}.qr img{width:${33*big/8/z}mm;height:${33*big/8/z}mm}.k{display:none}.f{display:flex!important}`
+        :`.s{--q:${(33*Math.min(8,Math.max(5,5+Math.floor((free-1)/33*8)))/8/z).toFixed(3)}mm}`;
+      g.slice(0,-1).forEach(p=>{ const add=Math.max(0,(L-p.used-1.6-.05*(p.to-p.from))/(p.to-p.from)/2); c+=`.s tr:nth-child(n+${p.from+1}):nth-child(-n+${p.to}) :is(td,th){padding-top:${(add+base).toFixed(3)}mm;padding-bottom:${(add+base).toFixed(3)}mm}`; });
+      c+=`.s{zoom:${z};width:${(w/z).toFixed(2)}mm;min-height:calc((${k*100}vh - ${(k===1&&z===1?.6:1.2+3.6*(k-1)).toFixed(2)}mm)/${z})}`; }
+    css+=`@media print and ${q}{${c}}`;
   }
-  if(css){ const st=doc.createElement("style"); st.textContent=css; doc.head.appendChild(st); }
+  st.textContent=css;
 }
 let billBusy=false;
 async function printBill(num,btn){
