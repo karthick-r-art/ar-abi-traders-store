@@ -62,12 +62,12 @@ function billHTML(o,size){
 const PACK=[".nm span{display:inline}","td{padding:.3mm 0;line-height:1.1}",".nm span{line-height:1.1}",".x{width:5.4mm}",".q{width:10.5mm}",".q b{font-size:1.15em;line-height:1}",".r{width:13.5mm}",".nm{padding-right:.8mm}"];
 function fitBill(doc,size){
   const w=BILL_SIZES[size].w, el=doc.querySelector(".s"); if(!w||!el) return;
-  const mm=96/25.4, st=doc.createElement("style"), ht=e=>e.getBoundingClientRect().height/mm; doc.head.appendChild(st);
+  const mm=96/25.4, st=doc.createElement("style"); doc.head.appendChild(st);
   const rows=[...el.querySelectorAll("tr")], roll=size==="roll";
-  const measure=(pack,z)=>{ st.textContent=`.s{width:${(w/z).toFixed(2)}mm!important}`+(pack&&roll?PACK.map(r=>".s "+r.replace(/^td/,"tr td")).join(""):""); const top=el.getBoundingClientRect().top, t=rows[0].getBoundingClientRect().top;
-    const r=rows.map(ht), head=(t-top)/mm; return {head,r,foot:ht(el)-head-r.reduce((x,y)=>x+y,0)}; };
-  const paginate=(m,H)=>{ const pages=[{from:0,used:m.head}]; m.r.forEach((h,i)=>{ let p=pages[pages.length-1]; if(p.used+h>H-1.5&&i>p.from){ p.to=i; pages.push(p={from:i,used:0}); } p.used+=h; });
-    const p=pages[pages.length-1]; p.to=m.r.length; if(p.used+m.foot>H-3-1.5*(pages.length-1)) return null; return pages; };   // null: the total does not fit under the last items
+  const measure=(pack,z)=>{ /* at the real print size, because small type wraps a little differently */ st.textContent=`.s{zoom:${z};width:${(w/z).toFixed(2)}mm!important}`+(pack&&roll?PACK.map(r=>".s "+r.replace(/^td/,"tr td")).join(""):""); const f=el.getBoundingClientRect().width/mm*z/w, ht=e=>e.getBoundingClientRect().height/mm/f, top=el.getBoundingClientRect().top, t=rows[0].getBoundingClientRect().top;
+    const r=rows.map(ht), head=(t-top)/mm/f; return {head,r,foot:ht(el)-head-r.reduce((x,y)=>x+y,0)}; };
+  const paginate=(m,H)=>{ const pages=[{from:0,used:m.head}]; m.r.forEach((h,i)=>{ let p=pages[pages.length-1]; if(p.used+h>H-3&&i>p.from){ p.to=i; pages.push(p={from:i,used:0}); } p.used+=h; });
+    const p=pages[pages.length-1]; p.to=m.r.length; if(p.used+m.foot>H-3-5*(pages.length-1)) return null; return pages; };   // null: the total does not fit under the last items
   const zs=[1,.97,.94,.91,.88,.86,.84], full=[], packed=[]; let css="";
   for(const [H,q] of [[210,"(max-height:250mm)"],[297,"(min-height:250.1mm)"]]){
     let best=null; const look=(pack,store)=>zs.forEach((z,i)=>{ const m=store[i]||(store[i]=measure(pack,z)), g=paginate(m,H/z); if(g&&(!best||g.length<best.g.length)) best={pack,z,m,g}; });
