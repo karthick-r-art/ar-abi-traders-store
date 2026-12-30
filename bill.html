@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Order bill | A.R. Abi Traders</title>
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0E5A3C">
+<meta property="og:title" content="A.R. Abi Traders – Order bill"><meta property="og:description" content="Wholesale Grocery Store, Manjakuppam, Cuddalore"><meta property="og:image" content="https://arabitraders.in/assets/img/icon-512.png">
+<link rel="icon" href="assets/img/icon-192.png">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#EEF1EE;color:#14201A;font:16px/1.5 system-ui,"Noto Sans Tamil","Nirmala UI",sans-serif}
+main{max-width:460px;margin:0 auto;padding:14px 12px 110px}#paper{background:#fff;border-radius:10px;box-shadow:0 2px 14px rgba(0,0,0,.12);overflow:hidden;position:relative}
+iframe{border:0;display:block;transform-origin:0 0;pointer-events:none}#msg{text-align:center;padding:60px 18px}#msg b{display:block;font-size:19px;margin-bottom:6px}
+.no{background:#C0392B;color:#fff;text-align:center;font-weight:700;padding:10px}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #DCE3DD;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}nav div{max-width:436px;margin:0 auto;display:flex;gap:10px}
+nav button,nav a{flex:1;min-height:52px;display:flex;align-items:center;justify-content:center;border:0;border-radius:13px;font-family:inherit;font-size:16px;font-weight:700;text-decoration:none;background:#0E5A3C;color:#fff;cursor:pointer}nav a{background:#fff;color:#0E5A3C;border:1.5px solid #0E5A3C}nav button:disabled{opacity:.6}
+</style>
+</head>
+<body>
+<main><div id="msg" role="status"><b>Bill திறக்கிறது…</b>Opening your bill</div><div id="paper" hidden></div></main>
+<nav id="nav" hidden><div><button id="save">PDF save பண்ணு</button><a href="https://wa.me/919566561558">WhatsApp</a></div></nav>
+<script type="module" src="assets/js/firebase-init.js"></script>
+<script src="assets/js/bill-view.js"></script>
+<script>
+const $=s=>document.querySelector(s), [num,key]=decodeURIComponent(location.hash.slice(1)).split("."); let order=null, busy=false;
+const say=(a,b)=>{ $("#msg").hidden=false; $("#paper").hidden=$("#nav").hidden=true; $("#msg").innerHTML="<b></b><span></span>"; $("#msg b").textContent=a; $("#msg span").textContent=b; };
+async function show(){
+  if(order||busy) return; if(!/^[A-Za-z0-9]{4,20}$/.test(num||"")||!key) return say("இந்த link சரியில்லை","This bill link is not complete. Please ask the shop for it again.");
+  if(!(window.ARFire&&window.ARFire.ready)) return; busy=true;
+  try{ const {db,doc,getDoc}=window.ARFire, s=await getDoc(doc(db,"orders",num)), o=s.exists()&&s.data();
+    if(!o||o.kind||billKey(o)!==key){ say("Bill கிடைக்கவில்லை","We couldn't find this bill. Please call the shop: 95665 61558"); return; }
+    if((o.items||[]).some(i=>!i.ta&&!i.other)) await new Promise(r=>{ const x=document.createElement("script"); x.src="assets/js/data.js"; x.onload=x.onerror=r; document.head.appendChild(x); });   // older orders: Tamil names from the product list
+    await Promise.race([billPicReady,new Promise(r=>setTimeout(r,6000))]);
+    order=o; const p=$("#paper"), f=document.createElement("iframe"); f.title="Order bill "+num; p.replaceChildren(); if(o.status==="cancelled"){ const c=document.createElement("div"); c.className="no"; c.textContent="இந்த ஆர்டர் cancel ஆகிவிட்டது / Cancelled"; p.append(c); } p.append(f);
+    $("#msg").hidden=true; p.hidden=false; $("#nav").hidden=false; const d=f.contentDocument; d.open(); d.write(billHTML(billOrder(o),"roll",true)); d.close();
+    const fit=()=>{ const w=72*96/25.4, k=p.clientWidth/(w+16); f.style.width=w+16+"px"; d.body.style.cssText="padding:8px"; const h=d.querySelector(".s").getBoundingClientRect().height+16; f.style.height=h+"px"; f.style.transform=`scale(${k})`; f.style.marginBottom=(h*k-h)+"px"; };
+    await Promise.all([...d.images].map(i=>i.decode().catch(()=>{}))); fit(); addEventListener("resize",fit);
+  }catch(e){ console.warn("[bill]",e); say("Internet சரியில்லை","Couldn't open the bill. Check your internet and open the link again."); } finally{ busy=false; } }
+$("#save").onclick=async e=>{ const b=e.currentTarget; b.disabled=true; b.textContent="தயாராகிறது…"; try{ billSave(await billPDF(order)); b.textContent="PDF save ஆனது ✓"; }catch(x){ console.warn("[bill]",x); b.textContent="திரும்ப முயற்சி பண்ணு"; } b.disabled=false; };
+addEventListener("arfire-ready",show); addEventListener("hashchange",()=>location.reload()); show();
+setTimeout(()=>{ if(!order&&!$("#msg").querySelector("span")) say("Internet மெதுவாக உள்ளது","Still opening. Please wait, or open the link again."); },15000);
+</script>
+</body>
+</html>

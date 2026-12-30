@@ -2,7 +2,7 @@
    Page, code and prices files: newest from the internet, saved copy after 2 seconds. Pictures: saved copy first.
    Orders never pass through here. */
 const C="staff-v1", FB="https://www.gstatic.com/firebasejs/10.12.2/";
-const CORE=["/staff","/staff.webmanifest","/assets/css/staff.css",...["firebase-init","i18n","icons","art","data","photos","catalog","staff"].map(f=>`/assets/js/${f}.js`),"/assets/img/icon-192.png","/assets/img/staff-192.png",FB+"firebase-app.js",FB+"firebase-firestore.js",FB+"firebase-auth.js"];
+const CORE=["/staff","/staff.webmanifest","/assets/css/staff.css",...["firebase-init","i18n","icons","art","data","photos","catalog","staff","bill-view"].map(f=>`/assets/js/${f}.js`),"/assets/img/icon-192.png","/assets/img/staff-192.png","/assets/img/logo-bill.png","/assets/img/van-bill.png","/assets/img/logo-bill-203.png","/assets/img/van-bill-203.png","/assets/img/qr-bill.png",FB+"firebase-app.js",FB+"firebase-firestore.js",FB+"firebase-auth.js"];
 self.addEventListener("install",e=>{ self.skipWaiting(); e.waitUntil(caches.open(C).then(c=>Promise.all(CORE.map(u=>c.add(u).catch(()=>{}))))); });
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith("staff-")&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",e=>{

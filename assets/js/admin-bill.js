@@ -7,54 +7,12 @@
    size the bill starts at the top, and margin 0 leaves no room for Chrome's date and link lines.
    The printer feeds the unused part of the paper before the bill, so a short bill is stretched to the
    full page (100vh is the paper height when printing) and the free part holds a bigger QR code. Every bill has the QR code, also when there is no free part. */
-const BILL_SIZES={roll:{w:72,n:"Bill printer, 80 mm paper"},roll58:{w:48,n:"Bill printer, 58 mm paper"},a4:{w:0,n:"Normal printer, A4 paper"}};
 const billSize=()=>BILL_SIZES[store.get("bill_printer","")]?store.get("bill_printer",""):"roll";
-/* logo and vehicle are kept inside the page, so a bill never waits for them */
-/* "203" pictures are drawn dot for dot for the 80 mm printer (8 dots = 1 mm): print them only at that exact size, or thin lines drop out */
-const billPic={logo203:location.origin+"/assets/img/logo-bill-203.png",van203:location.origin+"/assets/img/van-bill-203.png",logo:location.origin+"/assets/img/logo-bill.png",van:location.origin+"/assets/img/van-bill.png",qr:location.origin+"/assets/img/qr-bill.png"};
-Object.keys(billPic).forEach(k=>fetch(billPic[k]).then(r=>r.ok?r.blob():Promise.reject(r.status)).then(b=>{ const f=new FileReader(); f.onload=()=>billPic[k]=f.result; f.readAsDataURL(b); }).catch(e=>console.warn("[admin] bill picture",e)));
-/* item names in English and Tamil; older orders without the Tamil name take it from the product list */
-const isTamil=t=>/[\u0B80-\u0BFF]/.test(t||"");   // a product without a Tamil name can hold the English name twice
-const billTa=i=>{ if(isTamil(i.ta)) return i.ta; const p=P.find(x=>x.name===i.name)||P.find(x=>x.id==i.id&&val(x,"name")===i.name); return p&&isTamil(p.ta)?cleanText(p.ta):""; };
 const isPrinted=n=>!!store.get("printed",{})[n];
 function markPrinted(n){ const m=store.get("printed",{}); m[n]=Date.now(); const k=Object.keys(m); if(k.length>400) k.sort((a,b)=>m[a]-m[b]).slice(0,k.length-400).forEach(x=>delete m[x]); store.set("printed",m); }
 function billBtn(o,cls){ const st=o.status||"received"; if(st==="cancelled") return ""; const sm=/ sm$/.test(cls||""), l=st==="received"?"Accept & print":isPrinted(o.num)?(sm?"Bill ✓":"Print again"):sm?"Bill":"Print bill";
   return `<button class="${cls||"nx bill"}" data-print-order="${o.num}" title="${isPrinted(o.num)?"Printed. Tap to print again":"Print bill"}">${window.icon("receipt")}<span>${l}</span></button>`; }
-function billHTML(o,size){
-  const w=BILL_SIZES[size].w, a4=!w, small=size==="roll58", n=v=>Number(v).toLocaleString("en-IN",{minimumFractionDigits:Number.isInteger(+v)?0:2,maximumFractionDigits:2});
-  const pay={upi:"UPI",credit:"CREDIT (not paid)"}[o.pay]||"Cash", cnt=o.items.length, d=new Date(o.at);
-  const when=d.toLocaleDateString("en-GB",{day:"2-digit",month:"2-digit",year:"numeric"})+"  "+d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
-  const by=o.by?`${o.byName||o.by} (${CHL[o.ch]||"Staff"})`:"Website";
-  const css=`*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}html,body{margin:0;background:#fff}
-  .s{color:#000;width:${a4?"180mm":w+"mm"};padding:${a4?"0":small?"0 1mm 1mm":"0 2mm 1mm"};font:700 ${a4?"14.5px":small?"11.5px":"13px"}/1.18 Arial,"Nirmala UI","Noto Sans Tamil",Latha,sans-serif;text-rendering:geometricPrecision}
-  .p{display:flex;justify-content:${a4?"space-between":"center"};align-items:center;gap:${small?"3mm":"6mm"}}.p img{display:block;height:auto}.lg{width:${a4?"34mm":small?"17mm":"calc(26mm/var(--z,1))"}}.vn{width:${a4?"32mm":small?"15mm":"calc(22mm/var(--z,1))"}}${a4||small?"":".p img{image-rendering:pixelated}"}
-  .h{text-align:center;flex:1}h1{margin:.5mm 0 0;font:900 ${a4?"30px":small?"18px":"25px"}/1.1 "Arial Black",Arial,sans-serif;font-weight:900;white-space:nowrap}.h p{margin:.2mm 0 0}.big{font-size:1.18em}
-  .t{background:#000;color:#fff;text-align:center;font-size:1.12em;letter-spacing:1px;padding:.6mm 0;margin:1mm 0}
-  .m{display:grid;grid-template-columns:auto 1fr;gap:0 1.5mm;align-items:baseline}.m b{font-weight:900;overflow-wrap:anywhere;padding-left:2mm;text-indent:-2mm}.m .ad{text-indent:0}.m .c{font-size:1.2em}
-  table{width:100%;border-collapse:collapse;margin-top:1mm}th{border:solid #000;border-width:.45mm 0;padding:.4mm 0;text-align:left;font-weight:900}td{padding:.7mm 0;vertical-align:top;border-bottom:.25mm dashed #000}tr{break-inside:avoid}
-  .x{width:${small?"4.5mm":"6mm"}}.x i{display:block;width:${small?"3mm":"3.8mm"};height:${small?"3mm":"3.8mm"};border:.45mm solid #000;margin-top:.3mm}.nm{${a4||small?"overflow-wrap:anywhere":"width:100%;overflow-wrap:break-word"};padding-right:.6mm}${a4||small?"":"td.x{padding-right:1.4mm}"}.nm span{display:block;line-height:1.25}
-  .q,.u,.r{white-space:nowrap;text-align:right;width:1%}.q,.u{font-size:1.06em}.q{padding-left:1mm;font-weight:900}.u{text-align:left;padding-left:${small?".6mm":"1mm"}}.r{padding-left:${small?"1.5mm":a4?"8mm":"2mm"}}th.q,th.u{font-size:1em}th.u{padding-left:${small?"2mm":"3.4mm"}}
-  .l{display:flex;justify-content:space-between;padding-top:.5mm}.g{border:solid #000;border-width:.6mm 0;margin-top:.8mm;padding:.7mm 0;font-size:1.6em;font-weight:900;line-height:1.1}
-  .nt{border:.4mm solid #000;padding:.8mm 1.4mm;margin-top:1.4mm}.f{display:flex;justify-content:space-between;gap:4mm;margin-top:${a4?"14mm":"7mm"}}.f span{flex:1;border-top:.35mm solid #000;text-align:center;padding-top:.5mm}.y{text-align:center;margin:.8mm 0 0}
-  .qr{display:none;text-align:center;margin:0 auto;flex-direction:column;align-items:center;justify-content:center}.qr img,.k img{display:block;image-rendering:pixelated}.qr b{font-weight:900;font-size:1.12em}
-  .k{display:flex;gap:2mm;margin-top:1.2mm;align-items:stretch}.k .c{text-align:center;font-size:.86em;line-height:1.1;flex:none}.k img{width:var(--q,20.6mm);height:var(--q,20.6mm);margin:0 auto}.k .w{flex:1;display:flex;flex-direction:column;justify-content:space-between}.k .w span{border-top:.35mm solid #000;text-align:center;padding-top:.5mm;margin-top:6.5mm}
-  ${a4?"":"@media print{.s{min-height:calc(100vh - .6mm);display:flex;flex-direction:column}.s>*{flex:none!important}.s>.y{margin-top:auto}.k,.l,.f,.y{break-inside:avoid}}"}
-  .bar{position:sticky;top:0;background:#0E5A3C;padding:10px;display:flex;gap:10px;margin-bottom:10px}.bar button{flex:1;font:700 17px Arial;padding:13px;border:0;border-radius:10px;background:#E3A11B}.bar button+button{background:#fff}@media print{.bar{display:none!important}}.s{margin:0 auto}`;
-  const pics=`<img class="lg" src="${a4||small?billPic.logo:billPic.logo203}" alt="">`, van=`<img class="vn" src="${a4||small?billPic.van:billPic.van203}" alt="">`;
-  const head=`<div class="h"><h1>A.R. ABI TRADERS</h1><p class="big">Wholesale Grocery Store</p><p>54/41C, Angalamman Koil Street,${a4?" ":"<br>"}Manjakuppam, Cuddalore - 607001</p>${small?`<p>Ph: 95665 61558</p><p>arabitraders.in</p>`:`<p>Ph: 95665 61558 | arabitraders.in</p>`}</div>`;
-  return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bill ${o.num}</title><style>${css}</style><style>@page{margin:${a4?"12mm":"0"}}</style></head><body><div class="s">
-  ${a4?`<div class="p">${pics}${head}${van}</div>`:`<div class="p">${pics}${van}</div>${head}`}
-  <div class="t">ORDER BILL</div>
-  <div class="m"><span>Bill No</span><b>: ${o.num}</b><span>Date</span><b>: ${when}</b><span>Taken by</span><b>: ${by}</b><span>Payment</span><b>: ${pay}</b><span>Customer</span><b class="c">: ${o.name}</b>${o.address||o.mobile?`<span></span><b class="ad">${[o.address,o.mobile&&"Ph\u00A0"+o.mobile].filter(Boolean).join(", ")}</b>`:""}</div>
-  ${o.notes?`<div class="nt">Note: ${o.notes}</div>`:""}
-  <table><tr><th></th><th>Item</th><th class="q">Qty</th><th class="u">Rate</th><th class="r">Amount</th></tr>
-  ${o.items.map(i=>`<tr><td class="x"><i></i></td><td class="nm">${i.name}${(t=>t?`<span>${t.replace(/ (?=₹)/g,"\u00A0")}</span>`:"")(billTa(i))}</td><td class="q">${fmtQtyAdm(i.q)}</td><td class="u">x ${n(i.price)}</td><td class="r">${n(i.line)}</td></tr>`).join("")}</table>
-  <div class="l"><span>Items: ${cnt}</span><span>${o.delivery?`Subtotal ${n(o.subtotal)}`:"Delivery Free"}</span></div>${o.delivery?`<div class="l" style="padding:0"><span></span><span>Delivery ${n(o.delivery)}</span></div>`:""}
-  <div class="l g"><span>TOTAL</span><span>₹${n(o.total)}</span></div>
-  ${a4?"":`<div class="qr"><b>Scan &amp; order from home</b><img src="${billPic.qr}" alt=""><span>arabitraders.in</span><span>Free delivery above ₹500</span></div>`}
-  <div class="k"><div class="c"><img src="${billPic.qr}" alt=""><b>Scan &amp; order</b></div><div class="w"><span>Packed by</span><span>Received by</span></div></div>
-  <div class="f" style="display:none"><span>Packed by</span><span>Received by</span></div><p class="y">Thank you! Please visit again.</p></div></body></html>`;
-}
+/* billHTML, the bill itself, is in bill-view.js: the staff page and bill.html use the same one */
 /* The shop printer pushes about 4 cm of blank paper at every new page, so a long bill must use as few pages
    as possible. A bill that fits one page keeps the normal look. A longer one gets tighter lines and is at
    most 16% smaller, on the fewest pages. The items of each page
@@ -126,6 +84,15 @@ async function printBill(num,btn){
 }
 /* alert: print the order that just came in */
 $("#orderAlertPrint").addEventListener("click",async e=>{ const n=e.currentTarget.dataset.num; if(!n) return; await printBill(n,e.currentTarget); clearOrderAlert(); });
+/* SEND THE BILL ON WHATSAPP. Phone: the photo goes to the share list. Computer: a website cannot attach a file in WhatsApp,
+   so the picture is copied and the customer's chat opens; Ctrl+V puts it in. The message already has a link to the same bill. */
+async function sendBill(num,btn){ const o=currentOrders().find(x=>x.num===num); if(!o||btn.disabled) return; btn.disabled=true;
+  try{
+    if(matchMedia("(pointer:coarse)").matches&&navigator.canShare){ const f=await billPhotos(o); if(navigator.canShare({files:f})){ try{ await navigator.share({files:f}); }catch(e){ if(e.name==="NotAllowedError") toast("Bill is ready. Tap again"); else if(e.name!=="AbortError") throw e; } return; } }
+    const pic=await billSheet(o), wa=billWa(o); let copied=false; try{ await navigator.clipboard.write([new ClipboardItem({"image/png":pic})]); copied=true; }catch(e){ console.warn("[admin] copy bill",e); billSave(new File([pic],billName(o,".png"),{type:"image/png"})); }
+    if(await confirmDialog(copied?"Bill picture is copied":"Bill picture is saved",(copied?"In the WhatsApp chat press Ctrl + V, then Enter.":"In the WhatsApp chat attach the picture from Downloads, then send.")+(wa?"":" This order has no phone number, so choose the chat yourself."),"Open WhatsApp")) window.open(wa||"https://web.whatsapp.com/","_blank","noopener");
+  }catch(e){ console.warn("[admin] send bill",e); toast("Couldn't make the bill picture. Please try again",true); } finally{ btn.disabled=false; } }
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-wabill]"); if(b){ sendBill(b.dataset.wabill,b); closeOrderActionsMenu(); } });
 /* settings */
 $("#setBill").innerHTML=Object.entries(BILL_SIZES).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join(""); $("#setBill").value=billSize();
 $("#setBill").addEventListener("change",e=>{ store.set("bill_printer",e.target.value); toast("Bill printer saved"); });

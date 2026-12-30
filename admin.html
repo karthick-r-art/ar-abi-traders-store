@@ -335,7 +335,7 @@
   .pcard .pc-fields label{font-size:10.5px;color:var(--muted);display:block;margin-bottom:3px}
 
   /* ---- Confirm dialog ---- */
-  .confirm-overlay{position:fixed;inset:0;background:rgba(15,25,35,.5);z-index:95;display:flex;align-items:center;justify-content:center;
+  .confirm-overlay{position:fixed;inset:0;background:rgba(15,25,35,.5);z-index:110;display:flex;align-items:center;justify-content:center;
     opacity:0;visibility:hidden;transition:opacity .15s;padding:20px}
   .confirm-overlay.show{opacity:1;visibility:visible}
   .confirm-card{background:var(--adm-card);border-radius:16px;padding:24px;width:100%;max-width:380px;box-shadow:0 24px 60px rgba(0,0,0,.25)}
@@ -486,6 +486,7 @@
   .nx:disabled{opacity:.6} .nx.wait::before,.bspin{content:"";display:inline-block;width:13px;height:13px;border:2px solid #ffffff66;border-top-color:currentColor;border-radius:50%;animation:bsp .8s linear infinite;margin-right:7px;vertical-align:-2px}@keyframes bsp{to{transform:rotate(1turn)}}
   .nx.bill{background:#E3A11B;color:#2A1C00;display:inline-flex;align-items:center;justify-content:center;gap:6px} .nx.bill svg{width:15px;height:15px;flex:none} .oc-next{flex-wrap:wrap} .oc-next .nx.bill{flex:1 1 100%}
   .order-alert [hidden]{display:none} .order-alert .oa-2{background:none;color:#fff;border:1px solid rgba(255,255,255,.45)}
+  .od-contact{flex-wrap:wrap}.od-contact [data-wabill]{flex:1 1 100%;order:-1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border:0;border-radius:10px;background:#1E8E4E;color:#fff;font-size:14px;font-weight:700;cursor:pointer}.od-contact [data-wabill]:disabled{opacity:.6}
   .oc-next{display:flex;gap:8px;margin-top:12px} .oc-next .nx{flex:1;padding:12px 10px;font-size:14px;text-align:center}
   .otabs{display:flex;align-items:center;gap:8px;margin-bottom:16px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
   .otabs::-webkit-scrollbar{display:none}
@@ -1287,8 +1288,9 @@ function setLowStockThreshold(n){ store.set("low_stock_threshold", Math.max(1,Ma
 function toast(m,bad){const e=$("#toast");e.classList.toggle("bad",!!bad);e.textContent=m;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),1600);}
 
 /* ============================================================ CONFIRM DIALOG */
-function confirmDialog(title,msg){
+function confirmDialog(title,msg,yes){   // yes: text of a harmless main button
   return new Promise(resolve=>{
+    $("#confirmOk").textContent=yes||"Yes, continue"; $("#confirmOk").style.background=yes?"":"var(--kumkum)";
     $("#confirmTitle").textContent=title;
     $("#confirmMsg").textContent=msg;
     $("#confirmOverlay").classList.add("show");
@@ -1964,6 +1966,7 @@ function orderCardHTML(o){
     <select class="st-sel" data-status="${st}" data-onum="${o.num}" data-prev="${st}">${STATUSES.map(s=>`<option value="${s}" ${st===s?"selected":""}>${SLABEL[s]}</option>`).join("")}</select>
     <div class="od-contact" style="margin-top:10px">
       <button data-view-order-drawer="${o.num}">${window.icon('receipt')}View</button>
+      ${st!=="cancelled"?`<button data-wabill="${o.num}">${window.icon('chat')}Send bill on WhatsApp</button>`:""}
       ${wa?`<a href="${wa}" target="_blank" rel="noopener">${window.icon('chat')}WhatsApp</a>`:""}
       ${o.mobile?`<a href="tel:${o.mobile}">${window.icon('phone')}Call</a>`:""}
     </div>
@@ -2126,6 +2129,7 @@ function openOrderActionsMenu(btn,num){
     <button class="profile-menu-item" data-menu-view="${o.num}">${window.icon('receipt')}View order</button>
     <div class="dd-cap">Update status</div>
     <div style="padding:0 16px 10px"><select class="st-sel" data-status="${st}" data-onum="${o.num}" data-prev="${st}" style="width:100%">${STATUSES.map(s=>`<option value="${s}" ${st===s?"selected":""}>${SLABEL[s]}</option>`).join("")}</select></div>
+    ${st!=="cancelled"?`<button class="profile-menu-item" data-wabill="${o.num}">${window.icon('chat')}Send bill on WhatsApp</button>`:""}
     ${wa?`<a class="profile-menu-item" href="${wa}" target="_blank" rel="noopener">${window.icon('chat')}Contact via WhatsApp</a>`:""}
     ${o.mobile?`<a class="profile-menu-item" href="tel:${o.mobile}">${window.icon('phone')}Call customer</a>`:""}
     ${canCancel?`<button class="profile-menu-item danger" data-menu-cancel="${o.num}">${window.icon('close')}Cancel order</button>`:""}
@@ -2182,6 +2186,7 @@ function openOrderDrawer(num){
       <div class="od-row"><span>Delivery address</span><span>${o.address||"—"}</span></div>
       ${o.notes?`<div class="od-row"><span>Notes</span><span>${o.notes}</span></div>`:""}
       <div class="od-contact">
+        ${st!=="cancelled"?`<button data-wabill="${o.num}">${window.icon('chat')}Send bill on WhatsApp</button>`:""}
         ${wa?`<a href="${wa}" target="_blank" rel="noopener">${window.icon('chat')}WhatsApp</a>`:""}
         ${o.mobile?`<a href="tel:${o.mobile}">${window.icon('phone')}Call</a>`:""}
       </div>
@@ -3498,6 +3503,7 @@ $("#custPrevBtn").addEventListener("click",()=>{custPage--; customersPage();});
 $("#custNextBtn").addEventListener("click",()=>{custPage++; customersPage();});
 </script>
 <script src="assets/js/admin-plus.js"></script>
+<script src="assets/js/bill-view.js"></script>
 <script src="assets/js/admin-bill.js"></script>
 <script src="assets/js/admin-staff.js"></script>
 <div class="ph-cam" id="phCam" hidden></div>

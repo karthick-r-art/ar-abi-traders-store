@@ -1,7 +1,7 @@
 /* ============================================================ ADMIN: always the latest version
    A tab left open for days keeps running old code. This looks for a newer version every 3 minutes, when the
    tab is opened again and just before a bill is printed, and loads it when nobody is in the middle of something. */
-const UPD_FILES=["/admin.html","/assets/js/admin-bill.js","/assets/js/admin-plus.js","/assets/js/admin-staff.js","/assets/js/admin-update.js","/assets/js/admin-photo.js","/assets/js/photos.js","/assets/js/data.js"];
+const UPD_FILES=["/admin.html","/assets/js/admin-bill.js","/assets/js/bill-view.js","/assets/js/admin-plus.js","/assets/js/admin-staff.js","/assets/js/admin-update.js","/assets/js/admin-photo.js","/assets/js/photos.js","/assets/js/data.js"];
 const updTag=u=>{ const c=new AbortController(), t=setTimeout(()=>c.abort(),2500);
   return fetch(u,{method:"HEAD",cache:"no-store",signal:c.signal}).then(r=>r.ok?(r.headers.get("etag")||r.headers.get("last-modified")||"").replace(/^W\//,""):"").catch(()=>"").finally(()=>clearTimeout(t)); };
 const updStart=Promise.all(UPD_FILES.map(updTag));
