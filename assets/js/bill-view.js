@@ -2,7 +2,7 @@
    One design in one place, so a printed bill and a WhatsApp bill always look the same. */
 const BILL_SIZES={roll:{w:72,n:"Bill printer, 80 mm paper"},roll58:{w:48,n:"Bill printer, 58 mm paper"},a4:{w:0,n:"Normal printer, A4 paper"}};
 const BILL_CH={visit:"Shop visit",phone:"Phone",whatsapp:"WhatsApp",counter:"Counter"};
-const billFmtQ=q=>Number.isInteger(+q)?String(+q):(+q).toFixed(2).replace(/\.?0+$/,"");
+const billFmtQ=q=>String(Math.round(q*1000)/1000);
 const billClean=v=>String(v??"").replace(/</g,"\u2039").replace(/>/g,"\u203A").replace(/"/g,"\u201D").replace(/`/g,"\u2019").replace(/'/g,"\u2019").slice(0,600), billNum=v=>Number.isFinite(+v)?+v:0;
 /* an order as it was typed -> safe to put in the page (admin cleans its orders itself) */
 const billOrder=o=>({...o,...Object.fromEntries(["num","name","mobile","address","notes","byName","by"].map(k=>[k,billClean(o[k])])),by:billClean(o.by||o.byName),at:billNum(o.at),subtotal:billNum(o.subtotal),delivery:billNum(o.delivery),total:billNum(o.total),

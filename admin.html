@@ -2229,7 +2229,7 @@ $("#odBody").addEventListener("change", e=>{
   const sel=e.target.closest("[data-onum]");
   if(sel) handleStatusSelectChange(sel);
 });
-const fmtQtyAdm=q=>Number.isInteger(q)?String(q):q.toFixed(2).replace(/\.?0+$/,"");
+const fmtQtyAdm=q=>String(Math.round(q*1000)/1000);
 
 $("#oStatus").addEventListener("change",orders);
 $("#oPay").addEventListener("change",orders);
@@ -2374,7 +2374,7 @@ function aggregateItems(all){
   const byName={};
   all.filter(o=>o.status!=="cancelled").forEach(o=>{ (o.items||[]).forEach(it=>{
     byName[it.name]=byName[it.name]||{name:it.name,ta:it.ta,qty:0,revenue:0};
-    byName[it.name].qty+=it.q; byName[it.name].revenue+=it.line;
+    byName[it.name].qty=Math.round((byName[it.name].qty+it.q)*1000)/1000; byName[it.name].revenue+=it.line;
   }); });
   return Object.values(byName);
 }

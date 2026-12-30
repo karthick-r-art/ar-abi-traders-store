@@ -93,7 +93,7 @@ let qT; $("#q").oninput=()=>{ clearTimeout(qT); qT=setTimeout(()=>{ shown=STEP; 
 $("#q").onkeydown=e=>{ if(e.key==="Enter") e.target.blur(); };
 $("#more").onclick=()=>{ shown+=STEP; drawList(); };
 if("IntersectionObserver" in window) new IntersectionObserver(es=>{ if(es[0].isIntersecting && !$("#more").hidden) $("#more").click(); },{rootMargin:"500px"}).observe($("#more"));
-function setQty(id,q){ const p=PM().get(String(id)); if(!p) return; q=r2(q);
+function setQty(id,q){ const p=PM().get(String(id)); if(!p) return; q=r3(q);
   if(q>0 && !(rateOf(p)>0)){ const v=num(prompt(`${titleOf(p)}\n${T("rateQ")}`)||0); if(!v) return; D.items[id]={q,r:v,lp:0}; }
   else if(q>0) D.items[id]={...(D.items[id]||{}),q}; else delete D.items[id];
   save(); const r=$(`#list [data-row="${id}"]`); if(r) r.outerHTML=row(p); drawCats(); drawBar(); }
@@ -103,15 +103,25 @@ const finePointer=matchMedia("(hover:hover) and (pointer:fine)");
 function nextSearch(id){ id=String(id); recent=[id,...recent.filter(x=>x!==id)]; toast(`✓ ${titleOf(PM().get(id))}`); if(!$("#q").value) return;
   clearTimeout(qT); $("#q").value=""; shown=STEP; drawList(); window.scrollTo(0,0); const e=$(`#list [data-row="${id}"]`); if(e) e.classList.add("new"); if(finePointer.matches) $("#q").focus(); }
 $("#qx").onclick=()=>{ clearTimeout(qT); $("#q").value=""; shown=STEP; drawList(); $("#q").focus(); };
-$("#list").addEventListener("focusin",e=>{ if(e.target.dataset.q) e.target.select(); });
-$("#list").addEventListener("change",e=>{ const id=e.target.dataset.q; if(id){ const p=PM().get(id); let q=num(e.target.value); if(!isWeighable(p)) q=Math.round(q); setQty(id,q); } });
-$("#list").addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target.dataset.q) e.target.blur(); });
 function lines(){ const o=[]; Object.entries(D.items).forEach(([id,it])=>{ const p=PM().get(id); if(!p) return; const r=rateOf(p); o.push({id:p.id,name:p.name,ta:p.ta||"",q:it.q,price:r,line:r2(r*it.q),...(r!==p.price?{lp:p.price}:{})}); });
   D.extra.forEach((x,k)=>o.push({id:"x"+(k+1),name:x.n,ta:"",q:x.q,price:x.r,line:r2(x.r*x.q),other:true})); return o; }
 const subT=()=>r2(lines().reduce((s,i)=>s+i.line,0));
 const feeT=()=>D.fee!=null?D.fee:(D.ch==="counter"||subT()>=FREE_OVER?0:DELIVERY);
 function drawBar(){ const l=lines(), b=$("#bar"); b.hidden=!(view==="vNew"&&l.length); b.innerHTML=`<span>${nItems(l.length)} · ${money(subT())}</span><span>${T("next")} →</span>`; }
 $("#bar").onclick=()=>open_("vBill");
+
+/* ---------- typed quantity: any item can be 0.5, 0.100 or 12.25 (three decimals = grams) ----------
+   It is saved while typing. An empty or wrong entry puts the earlier quantity back: only the − button removes an item. */
+const r3=n=>Math.round(n*1000)/1000;
+function readQty(v){ v=String(v).trim(); if(!v.includes(".")&&/^(0?,\d+|\d+,(\d{1,2}|\d{4,}))$/.test(v)) v=v.replace(",","."); const n=parseFloat(v.replace(/,/g,"")); return Number.isFinite(n)&&n>0&&n<100000?r3(n):0; }   // 0,5 is 0.5; 1,000 is 1000
+const idOf=e=>e.dataset.q||e.dataset.bq;
+function typeQty(id,q){ if(id[0]==="x"){ const x=D.extra[+id.slice(1)-1]; if(x) x.q=q; } else if(D.items[id]) D.items[id].q=q; save(); drawBar(); }
+function showBill(e){ const i=lineOf(e.dataset.bq); if(!i) return; const a=$(".amt",e.closest(".ln")); if(a) a.textContent=money(i.line); if(D.fee==null) $("#fF").value=feeT(); $("#feeV").textContent=money(feeT()); $("#tot").textContent=money(r2(subT()+feeT())); }
+for(const w of ["#list","#vBill"]){ const W=$(w);
+  W.addEventListener("focusin",e=>{ if(idOf(e.target)){ e.target.dataset.old=e.target.value; e.target.select(); } });
+  W.addEventListener("input",e=>{ const id=idOf(e.target), q=id&&readQty(e.target.value); if(q){ typeQty(id,q); if(e.target.dataset.bq) showBill(e.target); } });
+  W.addEventListener("change",e=>{ const id=idOf(e.target); if(!id) return; const q=readQty(e.target.value)||readQty(e.target.dataset.old); if(!q) return; typeQty(id,q); e.target.value=e.target.dataset.old=fmtQty(q); if(e.target.dataset.bq) showBill(e.target); });
+  W.addEventListener("keydown",e=>{ if(e.key==="Enter"&&idOf(e.target)) e.target.blur(); }); }
 
 /* ---------- step 3: check and send ---------- */
 function drawBill(){ const l=lines(); $("#vBill").innerHTML=`<h2>${esc(D.c.name||T("counter"))}</h2><div class="card">${l.map(i=>`<div class="ln"><div><b>${esc(i.other?i.name:titleOf(PM().get(String(i.id))))}</b><br><button class="rate" data-rate="${i.id}">${money(i.price)} ${T("each")} ✎</button>${i.lp?`<div class="chg">${T("was")} ${money(i.lp)}</div>`:""}</div>
@@ -122,17 +132,15 @@ function drawBill(){ const l=lines(); $("#vBill").innerHTML=`<h2>${esc(D.c.name|
   <div class="card"><div class="sum"><span>${T("fee")}</span><span id="feeV">${money(feeT())}</span></div><div class="sum t"><span>${T("total")}</span><span id="tot">${money(r2(subT()+feeT()))}</span></div></div>
   <p class="err" id="bErr" role="alert"></p><button class="big" data-send>${T("submit")}</button>`; }
 const B=$("#vBill"), keepScroll=f=>{ const y=scrollY; f(); scrollTo(0,y); }, lineOf=id=>lines().find(i=>String(i.id)===id);
-function billQty(id,q){ keep(); if(id[0]==="x"){ const k=+id.slice(1)-1; q=r2(q); if(q>0) D.extra[k].q=q; else D.extra.splice(k,1); save(); } else setQty(id,q); if(!lines().length) open_("vNew"); else keepScroll(drawBill); }
+function billQty(id,q){ keep(); if(id[0]==="x"){ const k=+id.slice(1)-1; q=r3(q); if(q>0) D.extra[k].q=q; else D.extra.splice(k,1); save(); } else setQty(id,q); if(!lines().length) open_("vNew"); else keepScroll(drawBill); }
 B.addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; const d=b.dataset;
   if("back" in d) open_("vNew");
   else if(d.bi||d.bd){ const id=d.bi||d.bd, st=id[0]==="x"?1:qtyStep(PM().get(id)); billQty(id,lineOf(id).q+(d.bi?st:-st)); }
   else if(d.rate){ const id=d.rate, i=lineOf(id), v=num(prompt(`${i.name}\n${T("rateQ")}`,i.price)||0); if(!v) return; keep(); if(id[0]==="x") D.extra[+id.slice(1)-1].r=v; else if(v===PM().get(id).price) delete D.items[id].r; else D.items[id].r=v; save(); keepScroll(drawBill); }
-  else if("other" in d){ const n=(prompt(T("otherN"))||"").trim().slice(0,80); if(!n) return; const r=num(prompt(`${n}\n${T("otherP")}`)||0); if(!r) return; const q=num(prompt(`${n}\n${T("otherQ")}`,"1")||0); if(!q) return; keep(); D.extra.push({n,r,q}); save(); keepScroll(drawBill); }
+  else if("other" in d){ const n=(prompt(T("otherN"))||"").trim().slice(0,80); if(!n) return; const r=num(prompt(`${n}\n${T("otherP")}`)||0); if(!r) return; const q=readQty(prompt(`${n}\n${T("otherQ")}`,"1")||0); if(!q) return; keep(); D.extra.push({n,r,q}); save(); keepScroll(drawBill); }
   else if(d.pay){ D.pay=d.pay; save(); $$("[data-pay]",B).forEach(x=>x.classList.toggle("on",x===b)); }
   else if("loc" in d){ if(!navigator.geolocation){ toast(T("locNo")); return; } b.disabled=true; navigator.geolocation.getCurrentPosition(g=>{ D.loc={lat:+g.coords.latitude.toFixed(6),lng:+g.coords.longitude.toFixed(6)}; save(); b.disabled=false; b.classList.add("ok"); b.textContent=T("locOk"); },()=>{ b.disabled=false; toast(T("locNo")); },{enableHighAccuracy:true,timeout:15000}); }
   else if("send" in d) submit(b); });
-B.addEventListener("focusin",e=>{ if(e.target.dataset.bq) e.target.select(); });
-B.addEventListener("change",e=>{ const id=e.target.dataset.bq; if(id){ let q=num(e.target.value); if(id[0]!=="x"&&!isWeighable(PM().get(id))) q=Math.round(q); billQty(id,q); } });
 B.addEventListener("input",e=>{ if(e.target.id==="fF"){ D.fee=e.target.value.trim()===""?null:num(e.target.value); save(); $("#feeV").textContent=money(feeT()); $("#tot").textContent=money(r2(subT()+feeT())); } });
 
 /* ---------- sending: every order is kept on the phone until the server confirms it ---------- */

@@ -8,7 +8,7 @@ const LOOSE_RE = /(^|[^\d])KG\b/i, PACKSIZE_KG_RE = /\d\s*KG\b/i;
 const isWeighable = p => LOOSE_RE.test(p.name||"") && !PACKSIZE_KG_RE.test(p.name||"");
 const qtyStep = p => isWeighable(p) ? 0.5 : 1;
 const round2 = n => Math.round(n*100)/100;
-const fmtQty = q => String(round2(q));
+const fmtQty = q => String(Math.round(q*1000)/1000);
 const hash = id => { let h=0,s=""+id; for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0; return h; };
 const inStock = p => p.stock>0 && p.price>0;
 /* whole cases / bags / bundles that shopkeepers buy, as opposed to a single pack for the home */

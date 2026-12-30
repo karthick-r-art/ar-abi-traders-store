@@ -47,7 +47,7 @@ const LOOSE_RE = /(^|[^\d])KG\b/i, PACKSIZE_KG_RE = /\d\s*KG\b/i;
 const isWeighable = p => LOOSE_RE.test(p.name||"") && !PACKSIZE_KG_RE.test(p.name||"");
 const qtyStep = p => isWeighable(p) ? 0.5 : 1;
 const round2 = n => Math.round(n*100)/100;
-const fmtQty = q => String(round2(q));
+const fmtQty = q => String(Math.round(q*1000)/1000);
 
 function desc(p){
   if(S.lang==="ta"){
