@@ -1,0 +1,124 @@
+@echo off
+title A.R. Abi Traders - bill printer
+set "D=%LOCALAPPDATA%\ARAbiBill"
+if not exist "%D%" mkdir "%D%"
+more +7 "%~f0" > "%D%\bill.ps1"
+powershell -NoProfile -ExecutionPolicy Bypass -File "%D%\bill.ps1" -Setup
+exit /b
+# A.R. Abi Traders - bill printer helper
+# Prints the bill from arabitraders.in/admin straight on the bill printer, as one piece.
+# It listens only on this computer, takes only a black and white picture from arabitraders.in, and changes nothing else.
+param([switch]$Setup)
+$ErrorActionPreference = 'Stop'
+$Dir  = Split-Path -Parent $MyInvocation.MyCommand.Path
+$Conf = Join-Path $Dir 'printer.txt'
+$PidF = Join-Path $Dir 'running.txt'
+$Port = 17231
+$Site = @('https://arabitraders.in', 'https://www.arabitraders.in')
+$Wide = 72    # bytes in one line: 576 dots = 72 mm
+
+function Send-Raw([string]$Printer, [byte[]]$Data) {
+  if (-not ('AbiRaw' -as [type])) {
+    Add-Type -TypeDefinition @'
+using System; using System.ComponentModel; using System.Runtime.InteropServices;
+public static class AbiRaw {
+  [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] class DOC { public string Name; public string Output; public string Type; }
+  [DllImport("winspool.drv", CharSet = CharSet.Unicode, SetLastError = true)] static extern bool OpenPrinterW(string n, out IntPtr h, IntPtr d);
+  [DllImport("winspool.drv", CharSet = CharSet.Unicode, SetLastError = true)] static extern int StartDocPrinterW(IntPtr h, int level, [In] DOC d);
+  [DllImport("winspool.drv", SetLastError = true)] static extern bool StartPagePrinter(IntPtr h);
+  [DllImport("winspool.drv", SetLastError = true)] static extern bool WritePrinter(IntPtr h, byte[] b, int n, out int w);
+  [DllImport("winspool.drv", SetLastError = true)] static extern bool EndPagePrinter(IntPtr h);
+  [DllImport("winspool.drv", SetLastError = true)] static extern bool EndDocPrinter(IntPtr h);
+  [DllImport("winspool.drv", SetLastError = true)] static extern bool ClosePrinter(IntPtr h);
+  public static void Send(string printer, string type, byte[] data) {
+    IntPtr h; if (!OpenPrinterW(printer, out h, IntPtr.Zero)) throw new Win32Exception(Marshal.GetLastWin32Error());
+    try {
+      DOC d = new DOC(); d.Name = "A.R. Abi bill"; d.Type = type;
+      if (StartDocPrinterW(h, 1, d) == 0) throw new Win32Exception(Marshal.GetLastWin32Error());
+      try {
+        StartPagePrinter(h); int w;
+        if (!WritePrinter(h, data, data.Length, out w) || w != data.Length) throw new Win32Exception(Marshal.GetLastWin32Error());
+        EndPagePrinter(h);
+      } finally { EndDocPrinter(h); }
+    } finally { ClosePrinter(h); }
+  }
+}
+'@
+  }
+  $type = 'RAW'
+  try { $drv = (Get-Printer -Name $Printer).DriverName; if ((Get-PrinterDriver -Name $drv | Select-Object -First 1).MajorVersion -eq 4) { $type = 'XPS_PASS' } } catch { }
+  [AbiRaw]::Send($Printer, $type, $Data)
+}
+
+# picture lines -> printer commands: reset, picture in strips, feed to the cutter, cut
+function New-Job([byte[]]$Bits) {
+  $ms = New-Object System.IO.MemoryStream
+  $start = [byte[]](0x1B, 0x40, 0x1B, 0x61, 0x00); $ms.Write($start, 0, $start.Length)
+  $rows = [int]($Bits.Length / $Wide)
+  for ($y = 0; $y -lt $rows; $y += 240) {
+    $n = [Math]::Min(240, $rows - $y)
+    $head = [byte[]](0x1D, 0x76, 0x30, 0x00, $Wide, 0x00, $n, 0x00); $ms.Write($head, 0, $head.Length)
+    $ms.Write($Bits, $y * $Wide, $n * $Wide)
+  }
+  $end = [byte[]](0x1D, 0x56, 0x42, 0x00); $ms.Write($end, 0, $end.Length)
+  return ,$ms.ToArray()
+}
+
+function Start-Listening {
+  $printer = (Get-Content -LiteralPath $Conf -Encoding UTF8 | Select-Object -First 1).Trim()
+  $l = New-Object System.Net.HttpListener
+  $l.Prefixes.Add("http://localhost:$Port/"); $l.Start()
+  Set-Content -LiteralPath $PidF -Value $PID
+  while ($l.IsListening) {
+    $c = $l.GetContext(); $q = $c.Request; $a = $c.Response; $msg = 'ok'
+    try {
+      $from = $q.Headers['Origin']
+      if ($Site -cnotcontains $from) { $a.StatusCode = 403; $msg = 'not allowed' }
+      else {
+        $a.Headers['Access-Control-Allow-Origin'] = $from; $a.Headers['Vary'] = 'Origin'
+        if ($q.HttpMethod -eq 'OPTIONS') {
+          $a.Headers['Access-Control-Allow-Methods'] = 'GET, POST'; $a.Headers['Access-Control-Allow-Headers'] = 'Content-Type'
+          $a.Headers['Access-Control-Allow-Private-Network'] = 'true'; $a.StatusCode = 204; $msg = ''
+        }
+        elseif ($q.HttpMethod -eq 'GET' -and $q.Url.AbsolutePath -eq '/ping') { $msg = $printer }
+        elseif ($q.HttpMethod -eq 'POST' -and $q.Url.AbsolutePath -eq '/print') {
+          $len = $q.ContentLength64
+          if ($len -lt $Wide -or $len -gt 2000000 -or $len % $Wide) { $a.StatusCode = 400; $msg = 'wrong size' }
+          else {
+            $buf = New-Object byte[] $len; $got = 0
+            while ($got -lt $len) { $r = $q.InputStream.Read($buf, $got, $len - $got); if ($r -le 0) { break }; $got += $r }
+            if ($got -ne $len) { $a.StatusCode = 400; $msg = 'cut off' } else { Send-Raw $printer (New-Job $buf) }
+          }
+        }
+        else { $a.StatusCode = 404; $msg = 'nothing here' }
+      }
+    } catch { $msg = "$($_.Exception.Message)"; try { $a.StatusCode = 500 } catch { } }
+    try { $o = [Text.Encoding]::UTF8.GetBytes($msg); $a.ContentType = 'text/plain; charset=utf-8'; if ($o.Length) { $a.OutputStream.Write($o, 0, $o.Length) }; $a.Close() } catch { }
+  }
+}
+
+if (-not $Setup) { Start-Listening; return }
+
+try {
+  Write-Host ''; Write-Host '  A.R. ABI TRADERS - bill printer setup' -ForegroundColor Green; Write-Host ''
+  $all = @(Get-Printer | Select-Object -ExpandProperty Name)
+  if (-not $all.Count) { throw 'No printer found on this computer.' }
+  $m = @($all | Where-Object { $_ -match 'RP\s?-?3\d\d\d|TVS' }); $guess = if ($m.Count -eq 1) { $m[0] } else { '' }
+  for ($i = 0; $i -lt $all.Count; $i++) { Write-Host ("   {0}. {1}{2}" -f ($i + 1), $all[$i], $(if ($all[$i] -eq $guess) { '   <-- bill printer' } else { '' })) }
+  Write-Host ''; $name = ''
+  while (-not $name) {
+    $k = Read-Host $(if ($guess) { "  Press Enter for '$guess', or type another number" } else { '  Type the number of the bill printer and press Enter' })
+    if (-not $k -and $guess) { $name = $guess } elseif ($k -match '^\d+$' -and [int]$k -ge 1 -and [int]$k -le $all.Count) { $name = $all[[int]$k - 1] }
+  }
+  Set-Content -LiteralPath $Conf -Value $name -Encoding UTF8
+  if (Test-Path -LiteralPath $PidF) { $old = Get-Process -Id ([int](Get-Content -LiteralPath $PidF)) -ErrorAction SilentlyContinue; if ($old -and $old.ProcessName -eq 'powershell') { $old | Stop-Process -Force; Start-Sleep 1 } }
+  $me = Join-Path $Dir 'bill.ps1'; $arg = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$me`""
+  $s = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath('Startup')) 'AR Abi bill printer.lnk'))
+  $s.TargetPath = "$PSHOME\powershell.exe"; $s.Arguments = $arg; $s.WindowStyle = 7; $s.Save()
+  Start-Process "$PSHOME\powershell.exe" -ArgumentList $arg -WindowStyle Hidden
+  $t = [Text.Encoding]::ASCII.GetBytes("A.R. ABI TRADERS`nDirect bill printing is ready`n")
+  Send-Raw $name ([byte[]](0x1B, 0x40) + $t + [byte[]](0x1D, 0x56, 0x42, 0x00))
+  Write-Host ''; Write-Host '  DONE. A small test slip should come out of the printer now.' -ForegroundColor Green
+  Write-Host '  Next: open arabitraders.in/admin, Settings, and press "Connect direct printing".'
+} catch { Write-Host ''; Write-Host "  NOT DONE: $($_.Exception.Message)" -ForegroundColor Red; Write-Host '  Please send a photo of this window.' }
+Write-Host ''; Read-Host '  Press Enter to close' | Out-Null

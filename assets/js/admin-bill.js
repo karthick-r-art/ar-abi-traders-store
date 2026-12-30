@@ -32,7 +32,7 @@ function billHTML(o,size){
   .t{background:#000;color:#fff;text-align:center;font-size:1.12em;letter-spacing:1px;padding:.6mm 0;margin:1mm 0}
   .m{display:grid;grid-template-columns:auto 1fr;gap:0 1.5mm;align-items:baseline}.m b{font-weight:900;overflow-wrap:anywhere;padding-left:2mm;text-indent:-2mm}.m .ad{text-indent:0}.m .c{font-size:1.2em}
   table{width:100%;border-collapse:collapse;margin-top:1mm}th{border:solid #000;border-width:.45mm 0;padding:.4mm 0;text-align:left;font-weight:900}td{padding:.7mm 0;vertical-align:top;border-bottom:.25mm dashed #000}tr{break-inside:avoid}
-  .x{width:${small?"4.5mm":"6mm"}}.x i{display:block;width:${small?"3mm":"3.8mm"};height:${small?"3mm":"3.8mm"};border:.45mm solid #000;margin-top:.3mm}.nm{overflow-wrap:anywhere;padding-right:.6mm}.nm span{display:block;line-height:1.25}
+  .x{width:${small?"4.5mm":"6mm"}}.x i{display:block;width:${small?"3mm":"3.8mm"};height:${small?"3mm":"3.8mm"};border:.45mm solid #000;margin-top:.3mm}.nm{${a4||small?"overflow-wrap:anywhere":"width:100%;overflow-wrap:break-word"};padding-right:.6mm}${a4||small?"":"td.x{padding-right:1.4mm}"}.nm span{display:block;line-height:1.25}
   .q,.u,.r{white-space:nowrap;text-align:right;width:1%}.q,.u{font-size:1.06em}.q{padding-left:1mm;font-weight:900}.u{text-align:left;padding-left:${small?".6mm":"1mm"}}.r{padding-left:${small?"1.5mm":a4?"8mm":"2mm"}}th.q,th.u{font-size:1em}th.u{padding-left:${small?"2mm":"3.4mm"}}
   .l{display:flex;justify-content:space-between;padding-top:.5mm}.g{border:solid #000;border-width:.6mm 0;margin-top:.8mm;padding:.7mm 0;font-size:1.6em;font-weight:900;line-height:1.1}
   .nt{border:.4mm solid #000;padding:.8mm 1.4mm;margin-top:1.4mm}.f{display:flex;justify-content:space-between;gap:4mm;margin-top:${a4?"14mm":"7mm"}}.f span{flex:1;border-top:.35mm solid #000;text-align:center;padding-top:.5mm}.y{text-align:center;margin:.8mm 0 0}
@@ -45,7 +45,7 @@ function billHTML(o,size){
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bill ${o.num}</title><style>${css}</style><style>@page{margin:${a4?"12mm":"0"}}</style></head><body><div class="s">
   ${a4?`<div class="p">${pics}${head}${van}</div>`:`<div class="p">${pics}${van}</div>${head}`}
   <div class="t">ORDER BILL</div>
-  <div class="m"><span>Bill No</span><b>: ${o.num}</b><span>Date</span><b>: ${when}</b><span>Taken by</span><b>: ${by}</b><span>Payment</span><b>: ${pay}</b><span>Customer</span><b class="c">: ${o.name}</b>${o.address||o.mobile?`<span></span><b class="ad">${[o.address,o.mobile&&"Ph "+o.mobile].filter(Boolean).join(", ")}</b>`:""}</div>
+  <div class="m"><span>Bill No</span><b>: ${o.num}</b><span>Date</span><b>: ${when}</b><span>Taken by</span><b>: ${by}</b><span>Payment</span><b>: ${pay}</b><span>Customer</span><b class="c">: ${o.name}</b>${o.address||o.mobile?`<span></span><b class="ad">${[o.address,o.mobile&&"Ph\u00A0"+o.mobile].filter(Boolean).join(", ")}</b>`:""}</div>
   ${o.notes?`<div class="nt">Note: ${o.notes}</div>`:""}
   <table><tr><th></th><th>Item</th><th class="q">Qty</th><th class="u">Rate</th><th class="r">Amount</th></tr>
   ${o.items.map(i=>`<tr><td class="x"><i></i></td><td class="nm">${i.name}${(t=>t?`<span>${t.replace(/ (?=₹)/g,"\u00A0")}</span>`:"")(billTa(i))}</td><td class="q">${fmtQtyAdm(i.q)}</td><td class="u">x ${n(i.price)}</td><td class="r">${n(i.line)}</td></tr>`).join("")}</table>
@@ -60,7 +60,7 @@ function billHTML(o,size){
    most 16% smaller, on the fewest pages. The items of each page
    are then spread to its end, because unused length also comes out blank. 210 and 297 are the two paper
    lengths the printer offers. */
-const PACK=["td{padding-top:.3mm;padding-bottom:.3mm;line-height:1.1}",".nm span{line-height:1.1}",".x{width:5.4mm}",".nm{padding-right:.5mm}"];
+const PACK=["td{padding-top:.3mm;padding-bottom:.3mm;line-height:1.1}",".nm span{line-height:1.1}",".nm{padding-right:.5mm}"];
 function fitBill(doc,size){
   const w=BILL_SIZES[size].w, el=doc.querySelector(".s"); if(!w||!el) return;
   const mm=96/25.4, st=doc.createElement("style"); doc.head.appendChild(st);
@@ -86,6 +86,23 @@ function fitBill(doc,size){
   }
   st.textContent=css;
 }
+/* DIRECT PRINTING: the Windows driver of the shop printer adds about 5 cm of blank paper before every page and allows
+   21 or 30 cm pages only, so nothing on this page can remove that gap. With the helper program on the shop computer
+   (http://localhost:17231, tools/bill-printer) the bill is drawn here as one black and white picture, 576 dots wide,
+   and goes to the printer without pages. Off until "Connect direct printing" is pressed in Settings on that computer. */
+const DIRECT="http://localhost:17231", DOTS=576;
+const directOn=()=>store.get("bill_direct",false)===true&&billSize()==="roll";
+async function directCall(path,body,ms){ const c=new AbortController(), t=setTimeout(()=>c.abort(),ms); try{ const r=await fetch(DIRECT+path,{method:body?"POST":"GET",body,headers:body?{"Content-Type":"application/octet-stream"}:{},signal:c.signal,cache:"no-store"}), x=await r.text(); if(!r.ok) throw new Error(x||r.status); return x; } finally{ clearTimeout(t); } }
+async function billBits(doc){   // the bill as printer dots: 1 bit a dot, 72 bytes a line
+  if(doc.querySelectorAll("tr").length>9){ const t=doc.createElement("style"); t.textContent=PACK.map(r=>".s "+r.replace(/^td/,"tr td")).join(""); doc.head.appendChild(t); }   // tighter lines on a longer bill
+  const el=doc.querySelector(".s"), px=96/25.4, w=72*px, h=Math.ceil(el.getBoundingClientRect().height)+12, css=[...doc.querySelectorAll("style")].map(x=>x.textContent).join("\n");
+  const box=doc.createElement("div"); box.setAttribute("xmlns","http://www.w3.org/1999/xhtml"); const st=doc.createElement("style"); st.textContent=css; box.append(st,el.cloneNode(true));
+  const H=Math.round(h*DOTS/w), svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${DOTS}" height="${H}" viewBox="0 0 ${w} ${h}"><foreignObject width="${w}" height="${h}">${new XMLSerializer().serializeToString(box)}</foreignObject></svg>`;
+  const im=new Image(); im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg); await im.decode();
+  const c=document.createElement("canvas"); c.width=DOTS; c.height=H; const x=c.getContext("2d",{willReadFrequently:true}); x.fillStyle="#fff"; x.fillRect(0,0,DOTS,H); x.drawImage(im,0,0);
+  const d=x.getImageData(0,0,DOTS,H).data, out=new Uint8Array(H*DOTS/8); let last=0;
+  for(let i=0,n=DOTS*H;i<n;i++) if(d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11<150){ out[i>>3]|=128>>(i&7); last=i; }
+  if(!last) throw new Error("empty bill"); return out.slice(0,(Math.floor(last/DOTS)+1)*DOTS/8); }
 let billBusy=false;
 async function printBill(num,btn){
   if(billBusy) return; const o=currentOrders().find(x=>x.num===num); if(!o) return;
@@ -101,6 +118,8 @@ async function printBill(num,btn){
     if(touch){ const b=win.document.createElement("div"); b.className="bar"; b.innerHTML="<button>Print</button><button>Close</button>"; b.children[0].onclick=()=>win.print(); b.children[1].onclick=()=>win.close(); win.document.body.prepend(b); }
     if((o.status||"received")==="received") await Promise.race([handleStatusSelectChange({dataset:{onum:num,prev:"received"},value:"confirmed"}),new Promise(r=>setTimeout(r,4000))]);
     await Promise.race([Promise.all([...win.document.images].map(im=>im.decode?im.decode().catch(()=>{}):0)),new Promise(r=>setTimeout(r,3000))]);
+    if(!touch&&directOn()){ let up=false; try{ await directCall("/ping",null,4000); up=true; }catch(e){ console.warn("[admin] direct print",e); toast("Direct printing did not answer, so the normal print window opens",true); }
+      if(up){ const bits=await billBits(win.document); try{ await directCall("/print",bits,25000); markPrinted(num); toast("Bill sent to the printer"); }catch(e){ console.warn("[admin] direct print",e); toast("The printer did not confirm. Check the paper, then press Print again",true); } return; } }   // never print twice by itself
     fitBill(win.document,size); markPrinted(num); win.focus(); win.print();
   }catch(e){ console.warn("[admin] bill",e); toast("Couldn't open the bill. Please try again.",true); }
   finally{ billBusy=false; if(btn&&btn.isConnected){ btn.disabled=false; btn.innerHTML=old; } orders(); renderTodo(); if($("#orderDrawer").classList.contains("show")&&$("#orderDrawer").dataset.openNum===num) openOrderDrawer(num); }
@@ -110,3 +129,11 @@ $("#orderAlertPrint").addEventListener("click",async e=>{ const n=e.currentTarge
 /* settings */
 $("#setBill").innerHTML=Object.entries(BILL_SIZES).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join(""); $("#setBill").value=billSize();
 $("#setBill").addEventListener("change",e=>{ store.set("bill_printer",e.target.value); toast("Bill printer saved"); });
+function drawDirect(msg){ const on=store.get("bill_direct",false)===true; $("#setDirect").textContent=on?"Turn off direct printing":"Connect direct printing"; $("#setDirectMsg").textContent=msg||(on?"On: the bill goes straight to the printer in one piece, with no print window.":"Needs the small bill printer program on this computer. Removes the blank gaps in long bills."); }
+$("#setDirect").addEventListener("click",async()=>{ if(store.get("bill_direct",false)===true){ store.set("bill_direct",false); drawDirect(); return; }
+  $("#setDirect").disabled=true; drawDirect("Connecting… If Chrome asks for permission, press Allow.");
+  try{ const p=await directCall("/ping",null,60000); store.set("bill_direct",true); store.set("bill_printer","roll"); $("#setBill").value="roll"; drawDirect("Connected to: "+p); toast("Direct printing is on"); }
+  catch(e){ console.warn("[admin] direct print",e); let no=false; for(const name of ["loopback-network","local-network-access"]) try{ no=no||(await navigator.permissions.query({name})).state==="denied"; }catch{}
+    drawDirect(no?"Chrome is blocking the printer. Click the icon at the left of the address bar, open Site settings, allow “Apps on device” (or “Local network access”), then try again.":"Not connected. Run the bill printer program on this computer, then try again. If Chrome asks, press Allow."); }
+  $("#setDirect").disabled=false; });
+drawDirect();
