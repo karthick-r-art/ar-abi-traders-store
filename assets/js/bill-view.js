@@ -5,7 +5,7 @@ const BILL_CH={visit:"Shop visit",phone:"Phone",whatsapp:"WhatsApp",counter:"Cou
 const billFmtQ=q=>String(Math.round(q*1000)/1000);
 const billClean=v=>String(v??"").replace(/</g,"\u2039").replace(/>/g,"\u203A").replace(/"/g,"\u201D").replace(/`/g,"\u2019").replace(/'/g,"\u2019").slice(0,600), billNum=v=>Number.isFinite(+v)?+v:0;
 /* an order as it was typed -> safe to put in the page (admin cleans its orders itself) */
-const billOrder=o=>({...o,...Object.fromEntries(["num","name","mobile","address","notes","byName","by"].map(k=>[k,billClean(o[k])])),by:billClean(o.by||o.byName),at:billNum(o.at),subtotal:billNum(o.subtotal),delivery:billNum(o.delivery),total:billNum(o.total),
+const billOrder=o=>({...o,...Object.fromEntries(["num","name","mobile","address","notes","byName","by"].map(k=>[k,billClean(o[k])])),by:billClean(o.by||o.byName),at:billNum(o.at),subtotal:billNum(o.subtotal),delivery:billNum(o.delivery),total:billNum(o.total),paid:billNum(o.paid),oldBal:billNum(o.oldBal),
   items:(o.items||[]).map(i=>({...i,name:billClean(i.name),ta:billClean(i.ta),q:billNum(i.q),price:billNum(i.price),line:billNum(i.line)}))});
 /* logo and vehicle are kept inside the page, so a bill never waits for them */
 /* "203" pictures are drawn dot for dot for the 80 mm printer (8 dots = 1 mm): print them only at that exact size, or thin lines drop out */
@@ -16,7 +16,7 @@ const billIsTamil=t=>/[\u0B80-\u0BFF]/.test(t||"");   // a product without a Tam
 const billTa=i=>{ if(billIsTamil(i.ta)) return i.ta; const L=typeof P==="undefined"?window.PRODUCTS||[]:P, p=L.find(x=>x.name===i.name)||L.find(x=>x.id==i.id&&(typeof val==="function"?val(x,"name"):x.name)===i.name); return p&&billIsTamil(p.ta)?billClean(p.ta):""; };
 function billHTML(o,size,sharp){   // sharp: for a screen or PDF, with the full pictures instead of the printer-dot ones
   const w=BILL_SIZES[size].w, a4=!w, small=size==="roll58", n=v=>Number(v).toLocaleString("en-IN",{minimumFractionDigits:Number.isInteger(+v)?0:2,maximumFractionDigits:2});
-  const pay={upi:"UPI",credit:"CREDIT (not paid)"}[o.pay]||"Cash", cnt=o.items.length, d=new Date(o.at);
+  const pay={upi:"UPI",credit:"CREDIT"}[o.pay]||"Cash", due=o.pay==="credit"?Math.max(0,Math.round((o.total-(+o.paid||0))*100)/100):0, old=o.pay==="credit"?+o.oldBal||0:0, cnt=o.items.length, d=new Date(o.at);
   const when=d.toLocaleDateString("en-GB",{day:"2-digit",month:"2-digit",year:"numeric"})+"  "+d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
   const by=o.by?`${o.byName||o.by} (${BILL_CH[o.ch]||"Staff"})`:"Website";
   const css=`*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}html,body{margin:0;background:#fff;-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -29,6 +29,7 @@ function billHTML(o,size,sharp){   // sharp: for a screen or PDF, with the full 
   .x{width:${small?"4.5mm":"6mm"}}.x i{display:block;width:${small?"3mm":"3.8mm"};height:${small?"3mm":"3.8mm"};border:.45mm solid #000;margin-top:.3mm}.nm{${a4||small?"overflow-wrap:anywhere":"width:100%;overflow-wrap:break-word"};padding-right:.6mm}${a4||small?"":"td.x{padding-right:1.4mm}"}.nm span{display:block;line-height:1.25}
   .q,.u,.r{white-space:nowrap;text-align:right;width:1%}.q,.u{font-size:1.06em}.q{padding-left:1mm;font-weight:900}.u{text-align:left;padding-left:${small?".6mm":"1mm"}}.r{padding-left:${small?"1.5mm":a4?"8mm":"2mm"}}th.q,th.u{font-size:1em}th.u{padding-left:${small?"2mm":"3.4mm"}}
   .l{display:flex;justify-content:space-between;padding-top:.5mm}.g{border:solid #000;border-width:.6mm 0;margin-top:.8mm;padding:.7mm 0;font-size:1.6em;font-weight:900;line-height:1.1}
+  .cd{border:.6mm solid #000;padding:.4mm 1.4mm .8mm;margin-top:1.2mm;break-inside:avoid}.cb{font-size:1.25em;font-weight:900}
   .nt{border:.4mm solid #000;padding:.8mm 1.4mm;margin-top:1.4mm}.f{display:flex;justify-content:space-between;gap:4mm;margin-top:${a4?"14mm":"7mm"}}.f span{flex:1;border-top:.35mm solid #000;text-align:center;padding-top:.5mm}.y{text-align:center;margin:.8mm 0 0}
   .qr{display:none;text-align:center;margin:0 auto;flex-direction:column;align-items:center;justify-content:center}.qr img,.k img{display:block;image-rendering:pixelated}.qr b{font-weight:900;font-size:1.12em}
   .k{display:flex;gap:2mm;margin-top:1.2mm;align-items:stretch}.k .c{text-align:center;font-size:.86em;line-height:1.1;flex:none}.k img{width:var(--q,20.6mm);height:var(--q,20.6mm);margin:0 auto}.k .w{flex:1;display:flex;flex-direction:column;justify-content:space-between}.k .w span{border-top:.35mm solid #000;text-align:center;padding-top:.5mm;margin-top:6.5mm}
@@ -45,6 +46,7 @@ function billHTML(o,size,sharp){   // sharp: for a screen or PDF, with the full 
   ${o.items.map(i=>`<tr><td class="x"><i></i></td><td class="nm">${i.name}${(t=>t?`<span>${t.replace(/ (?=₹)/g,"\u00A0")}</span>`:"")(billTa(i))}</td><td class="q">${billFmtQ(i.q)}</td><td class="u">x ${n(i.price)}</td><td class="r">${n(i.line)}</td></tr>`).join("")}</table>
   <div class="l"><span>Items: ${cnt}</span><span>${o.delivery?`Subtotal ${n(o.subtotal)}`:"Delivery Free"}</span></div>${o.delivery?`<div class="l" style="padding:0"><span></span><span>Delivery ${n(o.delivery)}</span></div>`:""}
   <div class="l g"><span>TOTAL</span><span>₹${n(o.total)}</span></div>
+  ${o.pay==="credit"?`<div class="cd"><div class="l"><span>${due?"CREDIT BILL":"CREDIT BILL: PAID"}</span><span>${+o.paid?`Paid ₹${n(o.paid)}`:""}</span></div>${due?`<div class="l cb"><span>${old?"This bill balance":"BALANCE TO PAY"}</span><span>₹${n(due)}</span></div>`:""}${old?`<div class="l"><span>Older balance</span><span>₹${n(old)}</span></div><div class="l cb"><span>TOTAL BALANCE</span><span>₹${n(Math.round((due+old)*100)/100)}</span></div>`:""}</div>`:""}
   ${a4?"":`<div class="qr"><b>Scan &amp; order from home</b><img src="${billPic.qr}" alt=""><span>arabitraders.in</span><span>Free delivery above ₹500</span></div>`}
   <div class="k"><div class="c"><img src="${billPic.qr}" alt=""><b>Scan &amp; order</b></div><div class="w"><span>Packed by</span><span>Received by</span></div></div>
   <div class="f" style="display:none"><span>Packed by</span><span>Received by</span></div><p class="y">Thank you! Please visit again.</p></div></body></html>`;
@@ -96,5 +98,5 @@ async function billPDF(raw){
 }
 /* message with a link to the same bill, straight to the customer's number */
 function billWa(o){ const d=String(o.mobile||"").replace(/\D/g,"").slice(-10); if(d.length<10) return ""; const t=billNum(o.total);
-  return `https://wa.me/91${d}?text=${encodeURIComponent(`*A.R. Abi Traders*\n${o.name}, உங்க ஆர்டர் bill தயார்.\n\nBill No: ${o.num}\n${(o.items||[]).length} பொருட்கள்\n*Total: ₹${t.toLocaleString("en-IN",{minimumFractionDigits:t%1?2:0,maximumFractionDigits:2})}* (${{upi:"UPI",credit:"Credit"}[o.pay]||"Cash"})\n\nBill பார்க்க இதை தொடுங்க:\n${billLink(o)}\n\nPhone: 95665 61558`)}`; }
+  return `https://wa.me/91${d}?text=${encodeURIComponent(`*A.R. Abi Traders*\n${o.name}, உங்க ஆர்டர் bill தயார்.\n\nBill No: ${o.num}\n${(o.items||[]).length} பொருட்கள்\n*Total: ₹${t.toLocaleString("en-IN",{minimumFractionDigits:t%1?2:0,maximumFractionDigits:2})}* (${{upi:"UPI",credit:"Credit"}[o.pay]||"Cash"})${o.pay==="credit"&&t>billNum(o.paid)?`\n*பாக்கி (Balance): ₹${(Math.round((t-billNum(o.paid))*100)/100).toLocaleString("en-IN")}*`:""}\n\nBill பார்க்க இதை தொடுங்க:\n${billLink(o)}\n\nPhone: 95665 61558`)}`; }
 function billSave(f){ const a=document.createElement("a"); a.href=URL.createObjectURL(f); a.download=f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60000); }

@@ -4,10 +4,13 @@ let sfRange="today";
 function fillWho(){ const el=$("#oWho"), cur=el.value, m=new Map(); currentOrders().forEach(o=>{ if(o.by&&!m.has(o.by)) m.set(o.by,o.byName||o.by); });
   el.innerHTML=`<option value="">Taken by: all</option><option value="web">Website (customer)</option><option value="staff">All staff</option>`+Object.entries(CHL).map(([k,l])=>`<option value="ch:${k}">${l}</option>`).join("")+[...m].map(([k,n])=>`<option value="${k}">${n}</option>`).join("");
   el.value=cur; if(el.selectedIndex<0) el.value=""; }
-const sfFrom=()=>{ const d=new Date(); d.setHours(0,0,0,0); return sfRange==="today"?+d:sfRange==="week"?+d-6*864e5:sfRange==="month"?+d-29*864e5:0; };
+const sfDay=()=>/^d:/.test(sfRange)?sfRange.slice(2).split("_"):null;   // chosen days: d:2026-12-30_2026-12-31
+const sfTo=()=>{ const r=sfDay(); if(!r) return Infinity; const d=new Date(r[1]+"T00:00:00"); d.setDate(d.getDate()+1); return +d; };
+const sfLabel=()=>{ const f=x=>new Date(x+"T00:00:00").toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}), r=sfDay(), t=isoDate(new Date()); return r?(r[0]===r[1]?f(r[0]):f(r[0])+" to "+f(r[1])):sfRange==="today"?"Today, "+f(t):sfRange==="all"?"All orders until "+f(t):f(isoDate(new Date(sfFrom())))+" to "+f(t); };
+const sfFrom=()=>{ const r=sfDay(); if(r) return +new Date(r[0]+"T00:00:00"); const d=new Date(); d.setHours(0,0,0,0); return sfRange==="today"?+d:sfRange==="week"?+d-6*864e5:sfRange==="month"?+d-29*864e5:0; };
 const sfTime=t=>new Date(t).toLocaleString("en-IN",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});
 function staffPage(){
-  const from=sfFrom(), os=currentOrders().filter(o=>o.at>=from), by=new Map();
+  const from=sfFrom(), to=sfTo(), os=currentOrders().filter(o=>o.at>=from&&o.at<to), by=new Map();
   const g=(k,n)=>{ if(!by.has(k)) by.set(k,{k,n,o:[]}); return by.get(k); };
   currentOrders().forEach(o=>{ if(o.by) g(o.by,o.byName||o.by); });
   os.forEach(o=>{ if(o.by) g(o.by).o.push(o); });
@@ -15,15 +18,18 @@ function staffPage(){
   const ok=l=>l.filter(o=>o.status!=="cancelled");
   if(!$("#sfStats")){ $("#staffRoot").innerHTML='<div id="sfAcc"></div><div id="sfStats"></div>'; sfSync(); }
   $("#sfStats").innerHTML=`<div class="otabs" style="margin-bottom:16px">${[["today","Today"],["week","7 days"],["month","30 days"],["all","All"]].map(([k,l])=>`<button class="otab${sfRange===k?" on":""}" data-sf="${k}" style="--c:#0E7A54">${l}</button>`).join("")}<span class="otabs-sum">Staff <b>${money(sumRevenue(st))}</b> · Website <b>${money(sumRevenue(web))}</b></span></div>
+  <div class="rep-d"><span>Or choose days:</span><label>From <input type="date" id="sfD1" max="${isoDate(new Date())}" value="${(sfDay()||[""])[0]}"></label><label>To <input type="date" id="sfD2" max="${isoDate(new Date())}" value="${(sfDay()||["",""])[1]}"></label></div>
+  ${ordersLoaded?repPanel(os,from,to,sfLabel()):""}
   <div class="panel"><div class="ph"><div><h3>Orders taken by each employee</h3><div class="sub">Updates live when an order comes in</div></div></div>
   ${list.length?`<div class="sf-cards">${list.map(e=>{ const l=ok(e.o), shops=new Set(l.filter(o=>o.ch==="visit").map(o=>o.name.toLowerCase())), last=Math.max(0,...e.o.map(o=>o.at)), cx=e.o.length-l.length, cr=l.filter(o=>o.pay==="credit"), ch=Object.keys(CHL).map(c=>[c,l.filter(o=>o.ch===c).length]).filter(x=>x[1]), low=l.filter(o=>o.items.some(i=>i.lp&&i.price<i.lp)).length;
     return `<div class="sf-card"><h4>${e.n}</h4><small>${last?"Last activity "+sfTime(last):"No activity in this time"}</small><div class="sf-nums"><div><b>${l.length}</b>orders</div><div><b>${money(sumRevenue(e.o))}</b>value</div><div><b>${shops.size}</b>shops visited</div></div>
     <div class="sf-ch">${ch.map(([c,n])=>`<span class="taken st-${c}">${CHL[c]} ${n}</span>`).join("")}${cx?`<span class="taken" style="color:var(--adm-red)">Cancelled ${cx}</span>`:""}${cr.length?`<span class="taken st-counter">Credit ${money(sumRevenue(cr))}</span>`:""}${low?`<span class="taken" style="color:var(--adm-amber)">Lower price given ${low}</span>`:""}</div>
     <button class="btn btn-ghost" data-sfo="${e.k}" style="padding:8px 14px;font-size:13px">See orders</button></div>`; }).join("")}</div>`:`<div class="no-orders">No staff orders yet. They appear here when an employee sends the first order from arabitraders.in/staff.</div>`}</div>`;
 }
-$("#staffRoot").addEventListener("click",e=>{ const a=e.target.closest("[data-sf]"), b=e.target.closest("[data-sfo]");
+$("#staffRoot").addEventListener("change",e=>{ if(e.target.id!=="sfD1"&&e.target.id!=="sfD2") return; let a=$("#sfD1").value, b=$("#sfD2").value; if(!e.target.value) return; if(!a||(e.target.id==="sfD2"&&a>b)) a=b; if(!b||(e.target.id==="sfD1"&&a>b)) b=a; sfRange=`d:${a}_${b}`; staffPage(); });
+$("#staffRoot").addEventListener("click",e=>{ const x=e.target.closest("[data-rep]"); if(x){ const f=sfFrom(), t=sfTo(); repOut(x.dataset.rep,currentOrders().filter(o=>o.at>=f&&o.at<t),f,t,sfLabel()); return; } const a=e.target.closest("[data-sf]"), b=e.target.closest("[data-sfo]");
   if(a){ sfRange=a.dataset.sf; staffPage(); }
-  else if(b){ showPage("orders"); resetOrderFilters(); fillWho(); $("#oWho").value=b.dataset.sfo; const f=sfFrom(); if(f){ $("#oDateFrom").value=isoDate(new Date(f)); $("#oDateTo").value=isoDate(new Date()); } orders(); } });
+  else if(b){ showPage("orders"); resetOrderFilters(); fillWho(); $("#oWho").value=b.dataset.sfo; const f=sfFrom(); if(f){ $("#oDateFrom").value=isoDate(new Date(f)); $("#oDateTo").value=isoDate(new Date(Math.min(sfTo()-1,Date.now()))); } orders(); } });
 /* ============================================================ WHO CAN USE THE STAFF PAGE
    The owner adds an employee, sends the link, and switches each one Allowed / Stopped.
    Public document productOverrides/_staff = {mode, since, list:{id:{on,n}}}: no names or codes can be read from it.

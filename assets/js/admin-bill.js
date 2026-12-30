@@ -72,7 +72,7 @@ async function printBill(num,btn){
     if(!touch&&typeof updReady==="function"&&await updReady()&&updSS.set("arabi_print",num)&&updGo()) return;   // newer version on the site: load it, then print
     if(touch){ win=window.open("","_blank"); if(!win){ toast("Please allow pop-ups to print the bill",true); return; } }   // phones print a page, not a hidden frame
     else{ $("#billFrame")&&$("#billFrame").remove(); frame=document.createElement("iframe"); frame.id="billFrame"; frame.setAttribute("aria-hidden","true"); frame.style.cssText="position:fixed;left:-9999px;top:0;width:800px;height:1000px;border:0"; document.body.appendChild(frame); win=frame.contentWindow; }
-    win.document.open(); win.document.write(billHTML(o,size)); win.document.close();
+    win.document.open(); win.document.write(billHTML(billOf(o),size)); win.document.close();
     if(touch){ const b=win.document.createElement("div"); b.className="bar"; b.innerHTML="<button>Print</button><button>Close</button>"; b.children[0].onclick=()=>win.print(); b.children[1].onclick=()=>win.close(); win.document.body.prepend(b); }
     if((o.status||"received")==="received") await Promise.race([handleStatusSelectChange({dataset:{onum:num,prev:"received"},value:"confirmed"}),new Promise(r=>setTimeout(r,4000))]);
     await Promise.race([Promise.all([...win.document.images].map(im=>im.decode?im.decode().catch(()=>{}):0)),new Promise(r=>setTimeout(r,3000))]);
@@ -86,7 +86,7 @@ async function printBill(num,btn){
 $("#orderAlertPrint").addEventListener("click",async e=>{ const n=e.currentTarget.dataset.num; if(!n) return; await printBill(n,e.currentTarget); clearOrderAlert(); });
 /* SEND THE BILL ON WHATSAPP. Phone: the photo goes to the share list. Computer: a website cannot attach a file in WhatsApp,
    so the picture is copied and the customer's chat opens; Ctrl+V puts it in. The message already has a link to the same bill. */
-async function sendBill(num,btn){ const o=currentOrders().find(x=>x.num===num); if(!o||btn.disabled) return; btn.disabled=true;
+async function sendBill(num,btn){ const o0=currentOrders().find(x=>x.num===num); if(!o0||btn.disabled) return; const o=billOf(o0); btn.disabled=true;
   try{
     if(matchMedia("(pointer:coarse)").matches&&navigator.canShare){ const f=await billPhotos(o); if(navigator.canShare({files:f})){ try{ await navigator.share({files:f}); }catch(e){ if(e.name==="NotAllowedError") toast("Bill is ready. Tap again"); else if(e.name!=="AbortError") throw e; } return; } }
     const pic=await billSheet(o), wa=billWa(o); let copied=false; try{ await navigator.clipboard.write([new ClipboardItem({"image/png":pic})]); copied=true; }catch(e){ console.warn("[admin] copy bill",e); billSave(new File([pic],billName(o,".png"),{type:"image/png"})); }

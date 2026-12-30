@@ -162,6 +162,14 @@
   .sf-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 22px;border-top:1px solid var(--adm-border)}.sf-row .nm{flex:1 1 170px;min-width:0}.sf-row .nm b{display:block;font-size:15.5px}.sf-row .nm small{color:var(--muted)}.sf-row .btn{padding:9px 14px;font-size:13px}.sf-row.off .nm b{opacity:.6}
   .sf-sw{display:inline-flex;align-items:center;gap:9px;font-weight:700;font-size:13.5px;min-height:44px;min-width:112px;color:var(--ink);background:none;border:0;cursor:pointer}.sf-sw:disabled{opacity:.5}.sf-sw .mini-toggle{width:46px;height:26px}.sf-sw .mini-toggle::after{width:22px;height:22px}.sf-sw .mini-toggle.on::after{transform:translateX(20px)}
   .sf-sug{padding:0 22px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--muted)}.sf-sug button{border:1px dashed var(--adm-border);border-radius:99px;padding:8px 13px;font-weight:700;color:var(--ink);background:none;cursor:pointer}
+  .cr-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}.cr-cards div{background:var(--adm-card);border:1px solid var(--adm-border);border-radius:14px;padding:14px 16px;color:var(--ink)}.cr-cards span{display:block;color:var(--muted);font-size:13px}.cr-cards b{font-size:22px}
+  .cr-find{display:flex;gap:10px;padding:14px 22px;flex-wrap:wrap}.cr-find input,.cr-find select,.cr-f input,.rep-d input{min-height:44px;border:1.5px solid var(--adm-border);border-radius:10px;padding:0 12px;background:var(--adm-card);color:var(--ink);font-family:inherit;font-size:15px;min-width:0}.cr-find input{flex:1 1 200px}
+  .cr-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 22px;border-top:1px solid var(--adm-border);color:var(--ink)}.cr-row .nm{flex:1 1 200px;min-width:0}.cr-row small,.cr-rec small,.cr-mini small{display:block;color:var(--muted);font-size:13px;overflow-wrap:anywhere}.cr-row .late{color:var(--adm-red);font-weight:700}.cr-row .nm b{font-size:16px;overflow-wrap:anywhere}.cr-row>strong{font-size:19px}.cr-row .act{display:flex;gap:8px;flex-wrap:wrap}.cr-row .btn{padding:10px 14px;font-size:13px;text-decoration:none}
+  .cr-bills{flex:1 1 100%}.cr-bills button{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;width:100%;text-align:left;border:0;border-top:1px dashed var(--adm-border);background:none;color:var(--ink);padding:11px 4px;font-size:14px;cursor:pointer}.cr-bills button:hover{background:var(--adm-bg)}
+  .cr-rec{display:flex;align-items:center;gap:12px;padding:12px 22px;border-top:1px solid var(--adm-border);color:var(--ink)}.cr-rec div{flex:1;min-width:0}.cr-rec.x{opacity:.6}.cr-rec.x strong{text-decoration:line-through}.cr-rec .btn{padding:8px 12px;font-size:12.5px}.cr-mini{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 22px;border-top:1px solid var(--adm-border);color:var(--ink)}
+  .cr-opt{display:flex;gap:12px;align-items:flex-start;padding:16px 22px;cursor:pointer;color:var(--ink)}.cr-opt input{width:22px;height:22px;flex:none;accent-color:#0E7A54}.cr-opt small{display:block;color:var(--muted);margin-top:3px}.cr-f{display:block;font-weight:700}.cr-f input{display:block;width:100%;margin-top:6px;font-size:20px;font-weight:700}.cr-m{display:flex;gap:10px}.cr-m label{flex:1;display:flex;align-items:center;gap:9px;min-height:46px;padding:0 14px;border:1.5px solid var(--adm-border);border-radius:10px;font-weight:700;cursor:pointer}
+  .rep-w{overflow-x:auto;padding:0 22px 6px}.rep{width:100%;border-collapse:collapse;color:var(--ink);font-size:14.5px}.rep th,.rep td{padding:11px 8px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--adm-border)}.rep th{color:var(--muted);font-size:12.5px}.rep th:first-child,.rep td:first-child{text-align:left;padding-left:0;font-weight:700}.rep tfoot td{font-weight:800;border-bottom:0}.rep-b{display:flex;gap:8px;margin-left:auto}.day-grid .ph>.btn{margin-left:auto;white-space:nowrap}.day-grid .rep :is(th,td):last-child{display:none}.day-grid .rep :is(th,td){padding-left:6px;padding-right:6px}.rep-b .btn{padding:9px 16px;font-size:13px}.rep-g{margin:0;padding:6px 22px 18px;color:var(--muted);font-size:13.5px}.rep-g b{color:var(--ink)}
+  .rep-d{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px;color:var(--ink);font-size:14px;font-weight:600}.rep-d label{display:flex;align-items:center;gap:8px}.day-grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;margin-bottom:16px;align-items:start}@media(max-width:980px){.day-grid{grid-template-columns:minmax(0,1fr)}}@media(max-width:560px){.rep-w{padding:0 16px 6px}.rep th,.rep td{padding:10px 7px;font-size:13.5px}}
   .sf-give{display:flex;flex-wrap:wrap;gap:10px;padding:6px 22px 22px}.sf-give input{flex:1 1 220px;border:1px solid var(--adm-border);border-radius:10px;padding:11px 14px;font:inherit;background:var(--adm-card);color:var(--ink)}
   .page-section{display:none}
   .page-section.active{display:block}
@@ -613,6 +621,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 19c0-3.5 2.7-6 6-6s6 2.5 6 6"/><path d="M16 8.5a2.5 2.5 0 1 1 1-4.8"/><path d="M15 13.2c2.5.4 4 2.3 4 5.8"/></svg>
         Customers
       </button>
+      <button class="side-link" data-section="credit"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8.5 8h6M8.5 11h6M12 11c0 2.2-1.5 3-3.5 3l4 4"/></svg>Credit</button>
       <button class="side-link" data-section="staff"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="2.6"/><path d="M8 17c.6-2 2.1-3 4-3s3.4 1 4 3"/></svg>Staff</button>
       <button class="side-link" data-section="photos"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.5h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg>Photos</button>
       <button class="side-link" data-section="reports">
@@ -710,6 +719,7 @@
       <!-- Dashboard -->
       <section class="page-section active" data-page="dash">
         <div id="todo"></div>
+        <div class="day-grid" id="dayPanel"></div>
         <div class="kpis" id="kpis">
           <div class="kpi skeleton" style="min-height:96px"></div><div class="kpi skeleton" style="min-height:96px"></div>
           <div class="kpi skeleton" style="min-height:96px"></div><div class="kpi skeleton" style="min-height:96px"></div>
@@ -1104,6 +1114,7 @@
       </section>
 
       <!-- Staff -->
+      <section class="page-section" data-page="credit" id="creditRoot"></section>
       <section class="page-section" data-page="staff" id="staffRoot"></section>
       <section class="page-section" data-page="photos" id="photoRoot"></section>
 
@@ -1263,6 +1274,7 @@ function cleanOrder(o){
   c.mobile=c.mobile?c.mobile.replace(/[^0-9+ ]/g,""):"";
   ["at","subtotal","delivery","total"].forEach(k=>c[k]=cleanNum(c[k]));
   c.items=(Array.isArray(o.items)?o.items:[]).slice(0,300).map(i=>({...i,name:cleanText(i&&i.name),ta:cleanText(i&&i.ta),q:cleanNum(i&&i.q),price:cleanNum(i&&i.price),lp:cleanNum(i&&i.lp),line:cleanNum(i&&i.line)}));
+  c.pays=(Array.isArray(o.pays)?o.pays:[]).slice(0,200).map(p=>({g:String(p&&p.g).replace(/[^a-z0-9]/gi,""),a:cleanNum(p&&p.a),m:p&&p.m==="upi"?"upi":"cash",t:cleanNum(p&&p.t),...(p&&p.x?{x:cleanNum(p.x)}:{})})); c.paid=Math.round(c.pays.reduce((s,p)=>s+(p.x?0:p.a),0)*100)/100;   // money received on a credit bill (admin-credit.js)
   if(!c.by&&c.src==="staff"&&c.byName) c.by="s:"+c.byName.toLowerCase();   // staff page has no login, only a name
   c.loc=o.loc&&cleanNum(o.loc.lat)?{lat:cleanNum(o.loc.lat),lng:cleanNum(o.loc.lng)}:null;
   return c;
@@ -1500,6 +1512,7 @@ const PAGE_META={
   inventory:{title:"Inventory",sub:"Monitor stock levels and prevent stock-outs"},
   customers:{title:"Customers",sub:"Everyone who has ordered from your store"},
   photos:{title:"Photos",sub:"Take real photos of the products in your shop"},
+  credit:{title:"Credit",sub:"Who has to pay, how much, and money received"},
   staff:{title:"Staff",sub:"Who took which orders, and which shops they visited"},
   reports:{title:"Reports & Analytics",sub:"Understand your sales, products and business performance"},
   settings:{title:"Settings",sub:"Preferences for this dashboard"},
@@ -1511,6 +1524,7 @@ const PAGE_INIT={
   products:()=>{ products(); },
   inventory:()=>{ invPage=1; inventoryPage(); },
   customers:()=>{ custPage=1; customersPage(); },
+  credit:()=>{ creditPage(); },
   staff:()=>{ staffPage(); },
   photos:()=>{ photoPage(); },
   reports:()=>{ renderReportsPage(); },
@@ -1796,6 +1810,7 @@ function subscribeOrders(){
     const active=$(".page-section.active").dataset.page;
     if(active==="customers") customersPage();
     if(active==="staff") staffPage();
+    if(active==="credit") creditPage();
     if(active==="reports") renderReportsPage();
   }, err=>{ console.warn("[A.R. Abi] admin orders listener error:",err); ordersLoaded=true; setLive(false,"Offline"); orders(); charts(); });
 }
@@ -1935,7 +1950,7 @@ function kpis(){
       <div><div class="k">${k}</div><div class="v">${v}</div></div>
       ${trendRow?`<div class="kpi-trend-row">${trendRow}</div>`:""}
     </div>`).join("");
-  $$(".kpi[data-kpi]").forEach(el=>el.onclick=()=>routeKpi(el.dataset.kpi));
+  $$(".kpi[data-kpi]").forEach(el=>el.onclick=()=>routeKpi(el.dataset.kpi)); if(typeof dayDash==="function") dayDash();
   const pendingN=ordersLoaded?orders.filter(o=>!o.status||o.status==="received").length:0;
   const navCnt=$("#navOrdersCnt");
   if(ordersLoaded && pendingN>0){ navCnt.style.display="inline-block"; navCnt.textContent=pendingN; }
@@ -2219,7 +2234,7 @@ function openOrderDrawer(num){
       <div class="od-row"><span>Subtotal</span><span>${money(o.subtotal)}</span></div>
       <div class="od-row"><span>Delivery charge</span><span>${o.delivery?money(o.delivery):"FREE"}</span></div>
       <div class="od-row final"><span>Total</span><span>${money(o.total)}</span></div>
-      <div class="od-row"><span>Payment method</span><span>${({upi:"UPI",credit:"Credit (not paid yet)"})[o.pay]||"Cash on Delivery"}</span></div>
+      <div class="od-row"><span>Payment method</span><span>${({upi:"UPI",credit:o.paid>=o.total?"Credit (paid)":"Credit (not paid yet)"})[o.pay]||"Cash on Delivery"}</span></div>${o.pay==="credit"&&st!=="cancelled"?`${o.paid?`<div class="od-row"><span>Received</span><span>${crMoney(o.paid)}</span></div>`:""}<div class="od-row"><span>Balance to pay</span><span style="color:var(--adm-amber);font-size:15px">${crMoney(crBal(o))}</span></div>`:""}
     </div>
     <div class="od-section">
       ${st!=="cancelled"?`<div class="oc-next">${billBtn(o)}${nextStepHTML(o)}</div>`:""}
@@ -3517,6 +3532,7 @@ $("#custNextBtn").addEventListener("click",()=>{custPage++; customersPage();});
 <script src="assets/js/bill-view.js"></script>
 <script src="assets/js/admin-bill.js"></script>
 <script src="assets/js/admin-edit.js"></script>
+<script src="assets/js/admin-credit.js"></script>
 <script src="assets/js/admin-staff.js"></script>
 <div class="ph-cam" id="phCam" hidden></div>
 <script src="assets/js/admin-photo.js"></script>
