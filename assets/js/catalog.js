@@ -120,10 +120,14 @@ const lev1 = (a,b) => { // true when a and b differ by at most one letter
   let i=0; while(i<a.length && a[i]===b[i]) i++;
   if(a.length===b.length) return a.slice(i+1)===b.slice(i+1) || (a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2));
   return a.length>b.length ? a.slice(i+1)===b.slice(i) : a.slice(i)===b.slice(i+1); };
+/* Tamil by sound: speech and typing spell the same word in different ways (சர்ப் எக்செல் / சர்ஃப் எக்ஸல்) */
+const TA_SAME={"ஸ":"ச","ஷ":"ச","ஜ":"ச","ஹ":"க","ண":"ன","ந":"ன","ற":"ர","ள":"ல","ழ":"ல","ீ":"ி","ூ":"ு","ே":"ெ","ோ":"ொ","ஏ":"எ","ஓ":"ஒ","ஈ":"இ","ஊ":"உ"};
+const taKey = x => String(x||"").replace(/ஃ/g,"").replace(/[ஸஷஜஹணநறளழீூேோஏஓஈஊ]/g,c=>TA_SAME[c]).replace(/([க-ஹ])்\1/g,"$1").replace(/்/g,"");
 const HAY = new Map();
 function hayOf(p){ let h=HAY.get(p.id); if(!h){ const nm=" "+norm(p.name)+" ", pn=" "+norm(prettyName(p.name))+" ";
   h={nm, pn, ta:p.ta||"", cat:" "+norm(p.cat)+" "+((CATMETA[p.cat]||{}).ta||"")+" ", words:(nm+pn).split(" ").filter(w=>w.length>3)}; HAY.set(p.id,h); } return h; }
-function searchProducts(qRaw, list){
+let searchWeak=false;   // true when the last search found only near spellings
+function searchProducts(qRaw, list){ searchWeak=false;
   const q=norm(qRaw); if(!q) return list;
   const toks=q.split(" ");
   const alts=[]; SYN.forEach(g=>{ if(g.some(x=>{ const n=norm(x); return n===q || (q.length>3 && n.startsWith(q)); })) alts.push(...g.map(norm)); });
@@ -137,6 +141,9 @@ function searchProducts(qRaw, list){
     else if(q.length>2 && h.cat.includes(" "+q)) s=30;
     return s; };
   let hits=list.map(p=>[p,score(p)]).filter(x=>x[1]);
+  if(!hits.length && /[\u0B80-\u0BFF]/.test(q)){ const ks=toks.map(taKey).filter(k=>k.length>1), tk=p=>{ const h=hayOf(p); return h.tk||(h.tk=taKey(norm(p.ta))+" "+taKey((CATMETA[p.cat]||{}).ta||"")); };
+    if(ks.length){ hits=list.filter(p=>ks.every(k=>tk(p).includes(k))).map(p=>[p,65]); if(!hits.length&&(searchWeak=true)) hits=list.filter(p=>{ const w=tk(p).split(" "); return ks.every(k=>k.length>2&&w.some(x=>lev1(k,x)||lev1(k,x.slice(0,k.length)))); }).map(p=>[p,20]); } }
+  if(!hits.length) searchWeak=true;
   if(!hits.length) hits=list.map(p=>{ const h=hayOf(p); return [p, toks.every(k=>k.length<4 ? (h.nm+h.pn).includes(" "+k) : h.words.some(w=>lev1(k,w)||lev1(k,w.slice(0,k.length))))?20:0]; }).filter(x=>x[1]);
   return hits.sort((a,b)=>b[1]-a[1] || popSort(a[0],b[0])).map(x=>x[0]);
 }

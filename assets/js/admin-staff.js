@@ -43,9 +43,10 @@ const sfList=()=>{ const l=sfDoc().list; return [...new Map((sfPeople||[]).map(p
 async function sfTake(recs){ const out=[];   // anyone can create an order, so a record counts only if its secret matches its id
   for(const d of recs){ if(d&&/^[0-9a-f]{32}$/.test(d.id)&&/^[0-9a-f]{64}$/.test(d.m)&&/^[A-Z0-9]{8}$/.test(d.code)&&(await sfSha(d.m+"|id")).slice(0,32)===d.id) out.push({id:d.id,m:d.m,code:d.code,name:sfName(d.name),ts:cleanNum(d.ts)}); }
   sfPeople=out; sfSync(); }
+
 function sfAccess(){ const box=$("#sfAcc"); if(!box) return; const d=sfDoc(), lock=d.mode==="approved", l=sfList(), ready=!!sfPeople&&!!lastRemote, typed=$("#sfName")?$("#sfName").value:"", foc=document.activeElement&&document.activeElement.id==="sfName";
   const have=new Set(l.map(p=>p.name.toLowerCase())), sug=ready?[...new Map(currentOrders().filter(o=>o.src==="staff"&&o.byName).map(o=>[sfName(o.byName).toLowerCase(),sfName(o.byName)])).entries()].filter(([k])=>!have.has(k)).slice(0,8):[];
-  box.innerHTML=`<div class="panel"><div class="ph"><div><h3>Who can use the staff page</h3><div class="sub">You decide. Add an employee, send the link, switch anyone off at any time.</div></div></div>
+  box.innerHTML=`<div class="panel"><div class="ph"><div><h3>Who can use the staff page</h3><div class="sub">You decide. Allowed employees can take orders and see your customer list (name, phone, area).</div></div></div>
   <div class="sf-lock${lock?" on":""}"><div><b>${lock?"Locked: only employees marked Allowed can use it":"Open: anyone with the staff page address can use it"}</b><small>${lock?"Everyone else sees “The owner’s permission is needed”.":"Send the links below first. Then switch this on."}</small></div><button class="sf-sw" id="sfLock" role="switch" aria-checked="${lock}" aria-label="Only allowed employees"${ready&&!sfBusy?"":" disabled"}><span class="mini-toggle${lock?" on":""}"></span>${lock?"On":"Off"}</button></div>
   <form class="sf-give" id="sfGive" style="padding-bottom:14px"><input id="sfName" placeholder="Employee name, e.g. Ravi" maxlength="30" autocomplete="off" aria-label="Employee name"><button class="btn btn-primary"${ready&&!sfBusy?"":" disabled"}>${sfBusy?"Saving…":"+ Add employee"}</button></form>
   ${sug.length?`<div class="sf-sug">Already taking orders, not in your list: ${sug.map(([,n])=>`<button data-sfadd="${n}"${sfBusy?" disabled":""}>+ ${n}</button>`).join("")}</div>`:""}
@@ -81,7 +82,24 @@ $("#staffRoot").addEventListener("click",async e=>{ const b=e.target.closest("#s
 /* Orders sent after locking carry a mark made with the employee's code. No correct mark = shown as "Check: not approved". */
 var sfMark=new Map();
 function sfBad(o){ return sfMark.get(o.num)===false; }
-function sfSync(){ if(!sfBusy) sfAccess(); sfCheck(); }   // new orders or a change made on another phone
+/* CUSTOMER LIST FOR EMPLOYEES: every shop that ordered before (name, phone, area, last order), so a new employee finds the shops the
+   owner served. The staff page has no login, so the list is locked: one record in "orders" (STAFFSHOPS, no "at", so it is never in the
+   order list), encrypted with a new key each time, and that key is locked with the code of every employee who is Allowed.
+   It is written while an admin page is open, only when something changed. */
+let sfShopT=null, sfShopBusy=false;
+function sfShopList(){ const m=new Map(), byName=new Map(); currentOrders().slice().sort((a,b)=>b.at-a.at).forEach(o=>{ const n=(o.name||"").trim(); if(!n||n==="Counter customer"||o.status==="cancelled") return;
+    const mob=String(o.mobile||"").replace(/\D/g,"").slice(-10), low=n.toLowerCase(), k=mob.length===10?mob+"|"+low:byName.get(low)||low; let e=m.get(k); if(!e&&mob.length===10&&m.has(low)){ e=m.get(low); m.delete(low); m.set(k,e); e.m=mob; }
+    if(!e){ e={n:n.slice(0,80),m:mob.length===10?mob:"",a:"",t:o.at,c:0}; m.set(k,e); } if(mob.length===10&&!byName.has(low)) byName.set(low,k); if(!e.a&&o.address&&o.address!=="Shop counter") e.a=o.address.slice(0,120); e.c++; });
+  return [...m.values()].slice(0,4000); }
+async function sfShops(){ if(sfShopBusy||!ordersLoaded||ordersCache===null||!sfPeople||!lastRemote||!(window.ARFire&&window.ARFire.ready)) return; const who=sfList().filter(p=>p.on), text=JSON.stringify(sfShopList()), mark=await sfSha(text+who.map(p=>p.id).join()), last=store.get("shoplist_mark","");
+  if(mark===last||(!who.length&&!last)) return; sfShopBusy=true;
+  try{ const {db,doc,setDoc}=window.ARFire, zip=typeof CompressionStream==="function"; let raw=sfEnc(text); if(zip) raw=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream("deflate"))).arrayBuffer());
+    const K=crypto.getRandomValues(new Uint8Array(32)), iv=crypto.getRandomValues(new Uint8Array(12)), rev=sfHex(crypto.getRandomValues(new Uint8Array(8))), key=await crypto.subtle.importKey("raw",K,"AES-GCM",false,["encrypt"]), box=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},key,raw)), keys={};
+    for(const p of who){ const pad=await sfSha(`${p.m}|shops|${rev}`); keys[p.id]=sfHex(K.map((x,i)=>x^parseInt(pad.substr(i*2,2),16))); }
+    let data=""; for(let i=0;i<box.length;i+=8190) data+=btoa(String.fromCharCode(...box.subarray(i,i+8190))); if(data.length>900000) throw new Error("customer list too long");
+    await setDoc(doc(db,"orders","STAFFSHOPS"),{num:"STAFFSHOPS",kind:"staff",status:"received",rev,iv:sfHex(iv),zip,keys,data}); store.set("shoplist_mark",mark);
+  }catch(e){ console.warn("[A.R. Abi] customer list:",e); } finally{ sfShopBusy=false; } }
+function sfSync(){ if(!sfBusy) sfAccess(); sfCheck(); clearTimeout(sfShopT); sfShopT=setTimeout(sfShops,2500); }   // new orders or a change made on another phone
 async function sfCheck(){ const d=sfDoc(); if(d.mode!=="approved"||!sfPeople){ if(sfMark.size){ sfMark.clear(); } return; } let bad=false;
   for(const o of currentOrders()){ if(o.src!=="staff"||o.at<d.since||sfMark.has(o.num)) continue; let ok=false;
     for(const p of sfPeople) if(o.sig&&p.name.toLowerCase()===String(o.byName).toLowerCase()&&(await sfSha(`${p.m}|s|${o.num}`)).slice(0,16)===o.sig){ ok=true; break; }

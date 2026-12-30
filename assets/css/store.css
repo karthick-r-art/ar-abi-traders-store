@@ -732,3 +732,14 @@ html[lang="ta"] .vanb h2{font-size:clamp(25px,2.900vw,38px);line-height:1.3}
 .sgst-t small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sgst strong{flex:none;white-space:nowrap}
 @media(min-width:701px){.suggest{right:auto!important;width:max(100%,400px)}}
+
+/* search list: add here, change quantity here */
+#suggest{max-height:min(66vh,520px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:manipulation}
+.sgst-c{flex:none;display:flex;justify-content:flex-end;min-width:44px}.sgst-t small{font-weight:700;color:var(--ink);font-size:13.5px}.sgst-no{font-size:12px;color:var(--muted);max-width:70px;text-align:right}
+.sgst-q{display:flex;align-items:center;border-radius:10px;background:var(--green);color:#fff;overflow:hidden}.sgst-q button{width:38px;height:44px;font-size:21px;font-weight:700;color:#fff}.sgst-q b{min-width:26px;text-align:center;font-size:15px}
+.sgst-f{display:flex;gap:8px;position:sticky;bottom:-6px;background:var(--card);padding:8px 2px 8px;margin-bottom:-6px}.sgst-f:empty{display:none}.sgst-f button{flex:1;min-height:44px;border-radius:10px;border:1.5px solid var(--green);color:var(--green);font-weight:700;font-size:14px}.sgst-f .ct{background:var(--green);color:#fff}
+.sgst-0{padding:16px 12px;margin:0;color:var(--ink);font-size:14.5px}
+.vc{text-align:center;padding:18px 12px 14px;color:var(--ink)}.vc b{display:block;font-size:16px}.vc p{margin:6px 0 0;color:var(--muted);min-height:22px;font-size:15px}.search .vc svg{position:static!important;transform:none!important;width:22px;height:22px;display:inline-block;vertical-align:-5px;color:currentColor;stroke:currentColor}.search .vc-dot svg{width:28px;height:28px;color:#fff}
+.vc-dot{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 10px;border-radius:50%;background:var(--kumkum);color:#fff;animation:micPulse 1.2s ease-in-out infinite}.vc-again{margin-top:12px;min-height:46px;padding:0 20px;border-radius:99px;background:var(--green);color:#fff;font-weight:700}
+.vc-l{display:flex;justify-content:center;gap:8px;margin-top:14px}.vc-l button{min-height:40px;padding:0 18px;border-radius:99px;border:1.5px solid var(--line);color:var(--ink);font-weight:600}.vc-l .on{border-color:var(--green);color:var(--green);font-weight:700}
+@media(prefers-reduced-motion:reduce){.vc-dot{animation:none}}

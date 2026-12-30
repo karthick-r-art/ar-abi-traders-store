@@ -21,7 +21,7 @@ const TX={ta:{
  back:"← இன்னும் பொருள் சேர்க்க",other:"+ பட்டியலில் இல்லாத பொருள்",pay:"பணம் எப்படி?",cod:"Cash",upi:"UPI",credit:"கடன்",opts:"குறிப்பு, delivery, இடம்",note:"குறிப்பு",fee:"Delivery",total:"மொத்தம்",submit:"ஆர்டரை அனுப்பு ✓",each:"ஒன்று",rateQ:"புது விலை (₹)",was:"பட்டியல் விலை",otherN:"பொருளின் பெயர்",otherP:"ஒன்றின் விலை (₹)",otherQ:"எத்தனை?",loc:"📍 கடையின் இடத்தை சேர்",locOk:"✓ இடம் சேர்க்கப்பட்டது",locNo:"இடம் கிடைக்கவில்லை. Phone-ல் Location on பண்ணுங்க.",
  sent:"ஆர்டர் போயிடுச்சு!",sentSub:"முதலாளி இப்போதே பார்க்கலாம்.",waitT:"Phone-ல் பத்திரமா இருக்கு",waitSub:"Internet வந்ததும் தானாக போகும். இந்த page-ஐ மூடாதீங்க.",billImg:"WhatsApp-ல் bill photo அனுப்பு",billPdf:"PDF ஆக அனுப்பு",billHint:"WhatsApp-ஐ தொட்டு, கடை பெயரை தேர்ந்தெடுங்க",billTo:"-க்கு link",billMake:"Bill தயாராகிறது…",billReady:"Bill தயார். திரும்ப தொடுங்க",billSaved:"Bill phone-ல் save ஆனது. WhatsApp-ல் attach பண்ணுங்க",billBad:"Bill செய்ய முடியவில்லை. Internet பார்த்து திரும்ப முயற்சி பண்ணுங்க",newO:"அடுத்த கடை →",sending:"அனுப்புகிறது…",fail:"Save ஆகவில்லை. திரும்ப முயற்சி பண்ணுங்க.",
  gTitle:"முதலாளி அனுமதி வேண்டும்",gSub:"முதலாளி அனுப்பிய link-ஐ open பண்ணுங்க, அல்லது 8 எழுத்து code-ஐ இங்கே போடுங்க.",gCode:"உங்க code",gGo:"திற",gAsk:"முதலாளியிடம் code கேள்",gWrong:"இந்த code சரியில்லை அல்லது பழையது. முதலாளியிடம் புது code கேளுங்க.",gWait:"Code-ஐ சரிபார்க்கிறது… Internet தேவை.",gOff:"உங்க அனுமதி நிறுத்தப்பட்டுள்ளது",gOffSub:"Staff page திறக்க முதலாளியிடம் பேசுங்க. அனுமதி கொடுத்ததும் இது தானாக திறக்கும்.",gKept:"அனுப்பாத ஆர்டர் phone-ல் பத்திரமா இருக்கு:",nameFix:"பெயரை முதலாளி வைத்திருக்கிறார்",sel:"✓ எடுத்தது",fav:"★ அடிக்கடி",month:"30 நாள்",mSearch:"தேடுங்க: கடை, phone, பொருள்",seeItems:"பொருட்களை பார்",
- edited:"முதலாளி திருத்தினார். இது புது bill.",navNew:"புது ஆர்டர்",navMine:"என் ஆர்டர்கள்",today:"இன்று",week:"7 நாள்",allT:"எல்லாம்",orders:"ஆர்டர்",value:"மதிப்பு",shops:"கடைகள்",empty:"இங்கே ஆர்டர் எதுவும் இல்லை.",change:"மாற்றவோ cancel பண்ணவோ முதலாளிக்கு சொல்லுங்க.",waiting:"ஆர்டர் இன்னும் போகவில்லை. Internet-ஐ பாருங்க.",denied:"ஆர்டரை server ஏற்கவில்லை. முதலாளிக்கு call பண்ணுங்க.",online:"Online",offline:"Internet இல்லை",notSent:"போகவில்லை",
+ navCust:"கடைகள்",cTitle:"எல்லா கடைகளும்",cSearch:"கடை பெயர் அல்லது phone",cRecent:"சமீபம்",cAz:"A – Z",cNone:"இந்த பெயரில் கடை இல்லை",cEmpty:"இன்னும் கடைகள் இல்லை. ஆர்டர் எடுத்ததும் இங்கே வரும்.",cHint:"இப்போது இந்த phone-ல் எடுத்த கடைகள் மட்டும் தெரியும். எல்லா கடைகளும் தெரிய, முதலாளி அனுப்பிய உங்க link-ஐ open பண்ணுங்க.",cOrder:"ஆர்டர் எடு",cLast:"கடைசி ஆர்டர்",cMore:"இன்னும் காட்டு",cNew:"+ புது கடை",cSwap:"{n} கடைக்கு எடுத்த பொருட்கள் இன்னும் அனுப்பவில்லை. அதை நீக்கிவிட்டு இந்த கடைக்கு புது ஆர்டர் தொடங்கவா?",shopCnt:"கடைகள்",anyDay:"தேதி",edited:"முதலாளி திருத்தினார். இது புது bill.",navNew:"புது ஆர்டர்",navMine:"என் ஆர்டர்கள்",today:"இன்று",week:"7 நாள்",allT:"எல்லாம்",orders:"ஆர்டர்",value:"மதிப்பு",shops:"கடைகள்",empty:"இங்கே ஆர்டர் எதுவும் இல்லை.",change:"மாற்றவோ cancel பண்ணவோ முதலாளிக்கு சொல்லுங்க.",waiting:"ஆர்டர் இன்னும் போகவில்லை. Internet-ஐ பாருங்க.",denied:"ஆர்டரை server ஏற்கவில்லை. முதலாளிக்கு call பண்ணுங்க.",online:"Online",offline:"Internet இல்லை",notSent:"போகவில்லை",
  install:"App ஆக phone-ல் வைக்க",instSub:"அடுத்த முறை link தேட வேண்டாம்",instA:"Chrome-ல் மேலே உள்ள ⋮ அழுத்தி, “Add to Home screen” அல்லது “Install app” தேர்வு பண்ணுங்க.",instI:"Safari-ல் கீழே உள்ள Share பட்டனை அழுத்தி, “Add to Home Screen” தேர்வு பண்ணுங்க.",installed:"App phone-ல் சேர்ந்தாச்சு",clear:"அழி",prices:"புது விலைகளை எடுக்கிறது…",checking:"நிலையை பார்க்கிறது…",item:"பொருள்",st:{received:"புதுசு",confirmed:"ஏற்கப்பட்டது",preparing:"Packing",out:"Delivery-ல்",delivered:"கொடுத்தாச்சு",cancelled:"Cancel"}},
 en:{hello:"Take orders shop by shop",yourName:"What is your name?",start:"Start",nameQ:"Your name",s1:"Shop",s2:"Items",s3:"Send",
  shopQ:"Which shop?",shopN:"Shop name",shopPh:"e.g. Murugan Stores",mobile:"Phone number",area:"Area / address",opt:"(if you know)",needName:"Enter the shop name",badMob:"Enter a correct 10-digit number, or leave it empty",recent:"Shops you took orders from",repeat:"Repeat the last order",how:"How did this order come?",visit:"Shop visit",phone:"Phone call",whatsapp:"WhatsApp",counter:"At our shop",toItems:"Choose items →",
@@ -29,7 +29,7 @@ en:{hello:"Take orders shop by shop",yourName:"What is your name?",start:"Start"
  back:"← Add more items",other:"+ Item not in the list",pay:"How will they pay?",cod:"Cash",upi:"UPI",credit:"Credit",opts:"Note, delivery, location",note:"Note",fee:"Delivery",total:"Total",submit:"Send order ✓",each:"each",rateQ:"New price (₹)",was:"List price",otherN:"Item name",otherP:"Price for one (₹)",otherQ:"How many?",loc:"📍 Add this shop's location",locOk:"✓ Location added",locNo:"Couldn't get the location. Turn on Location on the phone.",
  sent:"Order sent!",sentSub:"The owner can see it now.",waitT:"Saved on this phone",waitSub:"It will go by itself when internet is back. Keep this page open.",billImg:"Send bill photo on WhatsApp",billPdf:"Send as PDF",billHint:"Tap WhatsApp, then choose the shop",billTo:": send link",billMake:"Making the bill…",billReady:"Bill is ready. Tap again",billSaved:"Bill saved. Attach it in WhatsApp",billBad:"Couldn't make the bill. Check the internet and try again",newO:"Next shop →",sending:"Sending…",fail:"Not saved. Please try again.",
  gTitle:"The owner's permission is needed",gSub:"Open the link the owner sent you, or type your 8-letter code here.",gCode:"Your code",gGo:"Open",gAsk:"Ask the owner for a code",gWrong:"This code is wrong or old. Ask the owner for a new one.",gWait:"Checking the code… Internet is needed.",gOff:"Your access is stopped",gOffSub:"Please talk to the owner. This page opens by itself when access is given again.",gKept:"Orders not sent yet, safe on this phone:",nameFix:"The owner has set this name",sel:"✓ Chosen",fav:"★ Often",month:"30 days",mSearch:"Search: shop, phone, item",seeItems:"See items",
- edited:"Corrected by the owner. This is the new bill.",navNew:"New order",navMine:"My orders",today:"Today",week:"7 days",allT:"All",orders:"Orders",value:"Value",shops:"Shops",empty:"No orders here.",change:"To change or cancel an order, tell the owner.",waiting:"order not sent yet. Check your internet.",denied:"The server did not accept an order. Please call the owner.",online:"Online",offline:"No internet",notSent:"Not sent",
+ navCust:"Customers",cTitle:"All customers",cSearch:"Shop name or phone",cRecent:"Recent",cAz:"A – Z",cNone:"No shop with this name",cEmpty:"No shops yet. They appear here after an order.",cHint:"Only shops from this phone are shown now. To see all shops, open your own link from the owner.",cOrder:"Take order",cLast:"Last order",cMore:"Show more",cNew:"+ New shop",cSwap:"Items for {n} are not sent yet. Delete them and start a new order for this shop?",shopCnt:"shops",anyDay:"Date",edited:"Corrected by the owner. This is the new bill.",navNew:"New order",navMine:"My orders",today:"Today",week:"7 days",allT:"All",orders:"Orders",value:"Value",shops:"Shops",empty:"No orders here.",change:"To change or cancel an order, tell the owner.",waiting:"order not sent yet. Check your internet.",denied:"The server did not accept an order. Please call the owner.",online:"Online",offline:"No internet",notSent:"Not sent",
  install:"Keep this as an app on the phone",instSub:"No need to look for the link next time",instA:"In Chrome, press ⋮ at the top, then “Add to Home screen” or “Install app”.",instI:"In Safari, press the Share button, then “Add to Home Screen”.",installed:"The app is on your phone",clear:"Clear",prices:"Getting the latest prices…",checking:"Checking status…",item:"item",st:{received:"New",confirmed:"Accepted",preparing:"Packing",out:"Out for delivery",delivered:"Delivered",cancelled:"Cancelled"}}};
 const T=k=>TX[S.lang][k]??TX.en[k]??k;
 let toastT; const toast=m=>{ const e=$("#toast"); e.textContent=m; e.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>e.classList.remove("show"),2600); };
@@ -44,19 +44,28 @@ function setLang(l){ S.lang=l; try{ localStorage.setItem("arabi_staff_lang",l); 
 $$("[data-lang]").forEach(b=>b.onclick=()=>{ keep(); setLang(S.lang==="ta"?"en":"ta"); });
 function redraw(){ net(); drawCats(); drawList(); drawBar(); if(view==="vShop") drawShop(); if(view==="vBill") drawBill(); if(view==="vMine") drawMine(); }
 const STEPS=["vShop","vNew","vBill"];
-function go(v){ view=v; ["vShop","vNew","vBill","vDone","vMine"].forEach(x=>$("#"+x).hidden=x!==v); const n=STEPS.indexOf(v); $("#steps").hidden=n<0; $("#instBox").hidden=v!=="vShop";
+function go(v){ view=v; ["vShop","vNew","vBill","vDone","vCust","vMine"].forEach(x=>$("#"+x).hidden=x!==v); const n=STEPS.indexOf(v); $("#steps").hidden=n<0; $("#instBox").hidden=v!=="vShop";
   $$("#steps button").forEach((b,k)=>{ b.className=k===n?"on":k<n?"ok":""; }); $("#shopNow").textContent=v==="vNew"?D.c.name||T(D.ch):"";
-  $$("#nav button").forEach(b=>b.classList.toggle("on",(b.dataset.v==="vMine")===(v==="vMine"))); drawBar(); window.scrollTo(0,0); }
-function open_(v){ keep(); if(v!=="vShop"&&v!=="vMine"&&!shopOk()) v="vShop"; if(v==="vBill"&&!lines().length) v="vNew"; ({vShop:drawShop,vNew:drawList,vBill:drawBill,vMine:drawMine})[v](); go(v); if(v==="vMine") refresh(); }
+  $$("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===(v==="vMine"||v==="vCust"?v:"vShop"))); drawBar(); window.scrollTo(0,0); }
+function open_(v){ keep(); if(v!=="vShop"&&v!=="vMine"&&v!=="vCust"&&!shopOk()) v="vShop"; if(v==="vBill"&&!lines().length) v="vNew"; ({vShop:drawShop,vNew:drawList,vBill:drawBill,vCust:drawCust,vMine:drawMine})[v](); go(v); if(v==="vMine") refresh(); }
 $$("#steps button").forEach((b,k)=>b.onclick=()=>open_(STEPS[k]));
-$$("#nav button").forEach(b=>b.onclick=()=>open_(b.dataset.v==="vMine"?"vMine":lines().length?"vNew":"vShop"));
+$$("#nav button").forEach(b=>b.onclick=()=>open_(b.dataset.v!=="vShop"?b.dataset.v:lines().length?"vNew":"vShop"));
 const cleanMob=v=>v.replace(/\D/g,"").replace(/^(91|0)(?=\d{10}$)/,"");
 function keep(){ if(view==="vShop"&&$("#fN")){ D.c.name=$("#fN").value.trim(); D.c.mobile=cleanMob($("#fM").value); D.c.address=$("#fA").value.trim(); } if(view==="vBill"&&$("#fO")) D.c.notes=$("#fO").value.trim(); save(); }
 const mobOk=m=>/^[6-9]\d{9}$/.test(m), shopOk=()=>(!!D.c.name||D.ch==="counter")&&(!D.c.mobile||mobOk(D.c.mobile));
 
 /* ---------- step 1: which shop ---------- */
 const sentList=()=>get("sent",[]);
-function people(){ const m=new Map(); sentList().slice().sort((a,b)=>b.at-a.at).forEach(o=>{ const k=o.name.toLowerCase(); if(o.name&&o.name!=="Counter customer"&&!m.has(k)) m.set(k,o); }); return [...m.values()]; }
+/* shops for the suggestions and the Customers tab: the ones from this phone, and the shop's full list (see SHOPS below) */
+let shops=[get("shops",[])].flat().filter(x=>x&&x.n), pplKey="", ppl=[];
+const mob10=v=>{ const d=String(v||"").replace(/\D/g,"").slice(-10); return d.length===10?d:""; };
+function people(){ const k=(localStorage.getItem(key("sent"))||"")+"|"+shops.length+"|"+(shops[0]?shops[0].t+shops[0].n:""); if(k===pplKey) return ppl; pplKey=k; const m=new Map(), at=new Map();
+  const add=o=>{ const n=(o.name||"").trim(); if(!n||n==="Counter customer") return; const mob=mob10(o.mobile), low=n.toLowerCase(), was=m.get(mob+"|"+low)||(!mob&&at.get(low))||m.get("|"+low); if(was){ if(!was.mobile&&mob) was.mobile=mob; if(!was.address&&o.address) was.address=o.address; if(o.items&&!was.items){ was.items=o.items; was.subtotal=o.subtotal; } was.at=Math.max(was.at,o.at||0); if(!at.has(low)) at.set(low,was); return; }
+    const e={k:mob+"|"+low,name:n,mobile:mob||o.mobile||"",address:o.address||"",at:o.at||0,items:o.items,subtotal:o.subtotal}; m.set(e.k,e); at.set(low,at.get(low)||e); };
+  sentList().slice().sort((a,b)=>b.at-a.at).forEach(o=>{ if(o.status!=="cancelled") add({...o,address:o.address==="Shop counter"?"":o.address}); }); shops.forEach(x=>add({name:x.n,mobile:x.m,address:x.a,at:x.t}));
+  return ppl=[...m.values()].sort((a,b)=>b.at-a.at); }
+function findPeople(v){ v=v.toLowerCase().trim(); const l=people(); if(!v) return l; const d=v.replace(/\D/g,""), rank=o=>{ const n=o.name.toLowerCase(); return n.startsWith(v)?0:n.split(/\s+/).some(w=>w.startsWith(v))?1:v.length>1&&n.includes(v)?2:d.length>2&&d.length===v.replace(/[\s+-]/g,"").length&&String(o.mobile).includes(d)?1:v.length>2&&o.address.toLowerCase().includes(v)?3:9; };
+  return l.map(o=>[o,rank(o)]).filter(x=>x[1]<9).sort((a,b)=>a[1]-b[1]||b[0].at-a[0].at).map(x=>x[0]); }
 let pick=null;
 function drawShop(){ const c=D.c; $("#vShop").innerHTML=`<h2>${T("shopQ")}</h2><div class="card">
   <label for="fN" style="margin-top:0">${T("shopN")}</label><input id="fN" class="xl" autocomplete="off" placeholder="${T("shopPh")}" value="${esc(c.name)}"><div id="sug"></div>
@@ -64,15 +73,39 @@ function drawShop(){ const c=D.c; $("#vShop").innerHTML=`<h2>${T("shopQ")}</h2><
   <label for="fA">${T("area")} <i>${T("opt")}</i></label><input id="fA" autocomplete="off" value="${esc(c.address)}">
   <p class="err" id="sErr" role="alert"></p><button class="big" data-items>${T("toItems")}</button></div>
   <p class="cap">${T("how")}</p><div class="chs">${["visit","phone","whatsapp","counter"].map(k=>`<button data-ch="${k}" class="${D.ch===k?"on":""}" aria-pressed="${D.ch===k}"><svg viewBox="0 0 24 24">${ICO[k]}</svg>${T(k)}</button>`).join("")}</div>`; sug(); }
-function sug(){ const v=$("#fN").value.trim().toLowerCase(), l=people().map((o,k)=>[o,k]); const m=(v?l.filter(([o])=>o.name.toLowerCase().includes(v)&&o.name.toLowerCase()!==v):l).slice(0,v?4:5);
-  $("#sug").innerHTML=(pick&&pick.name.toLowerCase()===v&&(pick.items||[]).length?`<button class="link" data-rep>${T("repeat")} (${money(pick.subtotal)})</button>`:"")+(m.length?`<small class="rc">${T("recent")}</small>`+m.map(([o,k])=>`<button class="old" data-use="${k}"><b>${esc(o.name)}</b><small>${esc([o.address,o.mobile].filter(Boolean).join(" · "))}</small></button>`).join(""):""); }
+function sug(){ const v=$("#fN").value.trim(), low=v.toLowerCase(), m=pick&&pick.name.toLowerCase()===low?[]:findPeople(v).slice(0,v?7:5);
+  $("#sug").innerHTML=(pick&&pick.name.toLowerCase()===low&&(pick.items||[]).length?`<button class="link" data-rep>${T("repeat")} (${money(pick.subtotal)})</button>`:"")+(m.length?`<small class="rc">${v?T("shopCnt"):T("recent")}</small>`+m.map(o=>`<button class="old" data-use="${esc(o.k)}"><b>${esc(o.name)}</b><small>${esc([o.mobile,o.address].filter(Boolean).join(" · "))}</small></button>`).join(""):""); }
+function usePerson(k){ pick=people().find(o=>o.k===k); if(!pick) return; $("#fN").value=pick.name; $("#fM").value=pick.mobile||""; $("#fA").value=pick.address||""; keep(); sug(); }
 $("#vShop").addEventListener("input",e=>{ e.target.classList.remove("bad"); $("#sErr").textContent=""; if(e.target.id==="fN") sug(); });
 $("#vShop").addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target.tagName==="INPUT") $("[data-items]").click(); });
 $("#vShop").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; const d=b.dataset;
   if(d.ch){ keep(); D.ch=d.ch; save(); drawShop(); }
-  else if(d.use!=null){ pick=people()[+d.use]; $("#fN").value=pick.name; $("#fM").value=pick.mobile||""; $("#fA").value=pick.address||""; keep(); sug(); }
+  else if(d.use!=null) usePerson(d.use);
   else if("rep" in d){ keep(); (pick.items||[]).forEach(i=>{ if(PM().has(String(i.id))) D.items[i.id]={q:i.q}; }); save(); open_("vBill"); }
   else if("items" in d){ keep(); if(shopOk()){ open_("vNew"); return; } const bad=!D.c.name&&D.ch!=="counter"; const f=$(bad?"#fN":"#fM"); f.classList.add("bad"); f.focus(); $("#sErr").textContent=T(bad?"needName":"badMob"); } });
+
+/* ---------- Customers tab: every shop, newest first; one tap starts its order ---------- */
+(()=>{ const m=document.createElement("main"); m.id="vCust"; m.hidden=true; $("#vMine").before(m); const b=document.createElement("button"); b.dataset.v="vCust"; b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 10v10h16V10"/><path d="M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M10 20v-5h4v5"/></svg><span data-t="navCust"></span>'; $('#nav [data-v="vMine"]').before(b); b.onclick=()=>open_("vCust"); })();
+let cq="", cSort="new", cShown=50, cT;
+const dayText=t=>t?new Date(t).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:new Date(t).getFullYear()===new Date().getFullYear()?undefined:"numeric"}):"";
+function drawCust(){ if(!$("#cL")){ $("#vCust").innerHTML=`<h2 id="cH"></h2><div class="qw"><input id="cQ" type="search" enterkeyhint="search" autocomplete="off"></div><div class="seg" id="cS" style="margin:10px 0"></div><div id="cL"></div>`; $("#cQ").value=cq; }
+  $("#cQ").placeholder=T("cSearch"); $("#cQ").setAttribute("aria-label",T("cSearch")); $("#cS").innerHTML=[["new","cRecent"],["az","cAz"]].map(([k,n])=>`<button data-cs="${k}" class="${cSort===k?"on":""}">${T(n)}</button>`).join("");
+  const all=people(); let l=findPeople(cq); if(cSort==="az"&&!cq.trim()) l=l.slice().sort((a,b)=>a.name.localeCompare(b.name)); $("#cH").textContent=`${T("cTitle")} (${all.length})`;
+  $("#cL").innerHTML=(shops.length?"":`<p class="note">${T("cHint")}</p>`)+(l.slice(0,cShown).map(o=>`<div class="card cu"><div class="cu-t"><b>${esc(o.name)}</b>${o.mobile?`<span>${esc(o.mobile)}</span>`:""}${o.address?`<small>${esc(o.address)}</small>`:""}${o.at?`<small>${T("cLast")}: ${dayText(o.at)}</small>`:""}</div><div class="acts"><button class="pri" data-co="${esc(o.k)}">${T("cOrder")}</button>${mob10(o.mobile)?`<a href="tel:${esc(o.mobile)}">Call</a>`:""}</div></div>`).join("")||`<p class="empty">${T(cq.trim()?"cNone":"cEmpty")}</p>`)+(l.length>cShown?`<button class="big alt" data-cm>${T("cMore")}</button>`:"")+(cq.trim()?`<button class="big alt" data-cn>${T("cNew")}</button>`:""); }
+function custOrder(o){ if(lines().length&&D.c.name&&D.c.name.toLowerCase()!==o.name.toLowerCase()&&!confirm(T("cSwap").replace("{n}",D.c.name))) return; if(D.c.name.toLowerCase()!==o.name.toLowerCase()){ const ch=D.ch; D=blank(); D.ch=ch; } D.c={...D.c,name:o.name,mobile:o.mobile||"",address:o.address||""}; pick=o.k?o:null; save(); drawShop(); go("vShop"); drawCats(); }
+$("#vCust").addEventListener("input",e=>{ if(e.target.id==="cQ"){ cq=e.target.value; cShown=50; clearTimeout(cT); cT=setTimeout(drawCust,90); } });
+$("#vCust").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; const d=b.dataset; if(d.cs){ cSort=d.cs; cShown=50; drawCust(); } else if("cm" in d){ cShown+=100; drawCust(); } else if("cn" in d) custOrder(/^[\d\s+-]{6,}$/.test(cq.trim())?{name:"",mobile:mob10(cq)}:{name:cq.trim()}); else if(d.co){ const o=people().find(x=>x.k===d.co); if(o) custOrder(o); } });
+
+/* ---------- SHOPS: the full customer list from admin, locked for approved employees (admin-staff.js, sfShops) ---------- */
+let shopDoc=null;
+async function openShops(){ const d=shopDoc, k=get("key",null), drop=()=>{ if(shops.length){ shops=[]; localStorage.removeItem(key("shops")); shopsNew(); } };
+  if(accLive&&(!entry()||access()!=="ok")) return drop(); if(!d||!k) return; if(!d.keys||!d.keys[k.id]) return drop();
+  try{ const un=h=>Uint8Array.from(h.match(/../g),x=>parseInt(x,16)), pad=un(await sha(`${k.m}|shops|${d.rev}`)), K=un(d.keys[k.id]).map((x,i)=>x^pad[i]);
+    let raw=await crypto.subtle.decrypt({name:"AES-GCM",iv:un(d.iv)},await crypto.subtle.importKey("raw",K,"AES-GCM",false,["decrypt"]),Uint8Array.from(d.data.match(/.{1,10920}/g).map(atob).join(""),c=>c.charCodeAt(0)));
+    if(d.zip) raw=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer();
+    const l=JSON.parse(new TextDecoder().decode(raw)); if(shopDoc!==d||!Array.isArray(l)) return; shops=l.filter(x=>x&&typeof x.n==="string").map(x=>({n:x.n,m:String(x.m||""),a:String(x.a||""),t:+x.t||0})); put("shops",shops); shopsNew();
+  }catch(e){ console.warn("[staff] customer list",e); } }
+function shopsNew(){ if(!ME) return; if(view==="vCust") drawCust(); else if(view==="vShop"&&$("#fN")) sug(); }
 
 /* ---------- step 2: items ---------- */
 const selN=()=>Object.keys(D.items).filter(id=>PM().has(id)).length;
@@ -189,16 +222,18 @@ async function sendPdf(b){ if(b.disabled) return; const old=b.innerHTML; b.disab
 document.addEventListener("click",e=>{ const b=e.target.closest("[data-pdf],[data-img]"); if(b) sendPdf(b); });
 
 /* ---------- my orders: kept on this phone, status read from the shop ---------- */
+const dayOf=()=>range.startsWith("d:")?+new Date(range.slice(2)+"T00:00:00"):0, inTimeOf=o=>{ const d=dayOf(); if(!d) return o.at>=since(); const e=new Date(d); e.setDate(e.getDate()+1); return o.at>=d&&o.at<+e; };
 const since=()=>{ const d=new Date(); d.setHours(0,0,0,0); return range==="today"?+d:range==="week"?+d-6*864e5:range==="month"?+d-29*864e5:0; };
 let mf="", mq="";   // my orders: chosen status, search words
 async function refresh(){ if(!(window.ARFire&&window.ARFire.ready)) return; const {db,doc,getDoc}=window.ARFire, w=box(), st={}; $("#load").textContent=T("checking"); $("#load").hidden=false;
   await Promise.all(sentList().filter(o=>!w[o.num]&&!["delivered","cancelled"].includes(o.status)).slice(0,40).map(async o=>{ try{ const s=await getDoc(doc(db,"orders",o.num)); if(s.exists()){ const v=s.data(); st[o.num]={status:v.status,why:String(v.cancelReason||"").slice(0,200)};
     if(v.editedAt&&v.editedAt!==o.editedAt&&Array.isArray(v.items)){ ["items","subtotal","delivery","total","name","mobile","address","notes","pay","editedAt"].forEach(k=>{ if(v[k]!==undefined) st[o.num][k]=v[k]; }); bills.clear(); } } }catch(x){ console.warn("[staff] status",x); } }));
   put("sent",sentList().map(o=>st[o.num]?{...o,...st[o.num]}:o)); if(view==="vMine") drawMine(); $("#load").hidden=true; }
-function drawMine(){ if(!$("#mL")){ $("#vMine").innerHTML=`<div class="seg" id="mR"></div><div class="qw" style="margin:10px 0"><input id="mQ" type="search" enterkeyhint="search" autocomplete="off"></div><div class="cats" id="mF"></div><div id="mL"></div>`; $("#mQ").value=mq; }
+function drawMine(){ if(!$("#mL")){ $("#vMine").innerHTML=`<div class="seg" id="mR"></div><label class="dt" id="mDl"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="mDt"></span><input type="date" id="mD"></label><div class="qw" style="margin:10px 0"><input id="mQ" type="search" enterkeyhint="search" autocomplete="off"></div><div class="cats" id="mF"></div><div id="mL"></div>`; $("#mQ").value=mq; }
   $("#mQ").placeholder=T("mSearch"); $("#mQ").setAttribute("aria-label",T("mSearch"));
   $("#mR").innerHTML=[["today","today"],["week","week"],["month","month"],["all","allT"]].map(([k,n])=>`<button data-r="${k}" class="${range===k?"on":""}">${T(n)}</button>`).join("");
-  const w=box(), stOf=o=>w[o.num]?"wait1":o.status, inTime=sentList().filter(o=>o.at>=since()), q=mq.trim().toLowerCase();
+  { const d=dayOf(), n=new Date(), i=$("#mD"); i.max=[n.getFullYear(),String(n.getMonth()+1).padStart(2,"0"),String(n.getDate()).padStart(2,"0")].join("-"); if(!d) i.value=""; $("#mDt").textContent=d?new Date(d).toLocaleDateString("en-IN",{weekday:"short",day:"2-digit",month:"short",year:"numeric"}):T("anyDay"); $("#mDl").classList.toggle("on",!!d); }
+  const w=box(), stOf=o=>w[o.num]?"wait1":o.status, inTime=sentList().filter(inTimeOf), q=mq.trim().toLowerCase();
   const has=o=>!q||[o.name,o.mobile,o.address,o.num,...(o.items||[]).flatMap(i=>[i.name,i.ta])].join(" ").toLowerCase().includes(q);
   const all=inTime.filter(has), tabs=[["",T("allT"),all.length],...["wait1","received","confirmed","preparing","out","delivered","cancelled"].map(k=>[k,k==="wait1"?T("notSent"):T("st")[k],all.filter(o=>stOf(o)===k).length]),["credit",T("credit"),all.filter(o=>o.pay==="credit"&&o.status!=="cancelled").length]].filter(t=>!t[0]||t[2]);
   if(!tabs.some(t=>t[0]===mf)) mf="";
@@ -209,6 +244,8 @@ function drawMine(){ if(!$("#mL")){ $("#vMine").innerHTML=`<div class="seg" id="
    <details><summary><span>${nItems(o.items.length)} · ${T(o.pay)} <u>${T("seeItems")}</u></span><b>${money(o.total)}</b></summary>${o.items.map(i=>`<div class="sum"><span>${esc(i.other?i.name:PM().has(String(i.id))?titleOf(PM().get(String(i.id))):i.name)} × ${fmtQty(i.q)}</span><span>${money(i.line)}</span></div>`).join("")}</details><div class="acts">${o.status==="cancelled"?"":`<button class="pic" data-img="${esc(o.num)}">Bill photo</button><button data-pdf="${esc(o.num)}">PDF</button>${o.mobile&&st!=="wait1"?`<a target="_blank" rel="noopener" href="${waBill(o)}">Link</a>`:""}`}${o.mobile?`<a href="tel:${esc(o.mobile)}">Call</a>`:""}</div></div>`; }).join("")||`<p class="empty">${T("empty")}</p>`}<p class="count" style="text-align:center">${T("change")}</p>`; }
 $("#vMine").addEventListener("click",e=>{ const b=e.target.closest("[data-r],[data-f]"); if(!b) return; if(b.dataset.r) range=b.dataset.r; else mf=b.dataset.f; drawMine(); });
 let mT; $("#vMine").addEventListener("input",e=>{ if(e.target.id==="mQ"){ mq=e.target.value; clearTimeout(mT); mT=setTimeout(drawMine,150); } });
+$("#vMine").addEventListener("change",e=>{ if(e.target.id==="mD"){ range=e.target.value?"d:"+e.target.value:"today"; drawMine(); } });
+$("#vMine").addEventListener("click",e=>{ if(e.target.id==="mD"&&e.target.showPicker) try{ e.target.showPicker(); }catch{} });
 
 /* ---------- who may use this page: the owner decides in admin → Staff ----------
    Admin keeps one public document (productOverrides/_staff): {mode:"open"|"approved", list:{id:{on,n}}}.
@@ -245,7 +282,7 @@ async function applyAccess(){ const e=entry(), k=get("key",null); if(e&&e.n){ tr
   if(ME){ $("#app").hidden=false; if(back) redraw(); pushAll(); } else if(n) start(n); else $("#login").hidden=false; }
 async function newAccess(d){ accLive=true; put("acc",d&&d.list?{mode:d.mode==="approved"?"approved":"open",list:d.list}:{mode:"open",list:{}});
   const l=get("acc",{list:{}}).list; if(pend){ if(l[pend.id]) put("key",pend); pend=null; }
-  const k=get("key",null); if(k&&!l[k.id]) accErr="gWrong"; await applyAccess(); }
+  const k=get("key",null); if(k&&!l[k.id]) accErr="gWrong"; await applyAccess(); openShops(); }
 
 /* ---------- start: a name, typed once (or in the link: /staff?n=Ravi) ---------- */
 const tidy=n=>n.trim().replace(/\s+/g," ").slice(0,30).replace(/(^| )[a-z]/g,x=>x.toUpperCase());
@@ -255,7 +292,7 @@ $("#login").onsubmit=e=>{ e.preventDefault(); const n=tidy($("#lgName").value); 
 let on=false; function live(){ if(on||!(window.ARFire&&window.ARFire.ready)) return; on=true; const {db,collection,onSnapshot}=window.ARFire; $("#load").textContent=T("prices"); $("#load").hidden=false; const lt=setTimeout(()=>$("#load").hidden=true,8000);
   onSnapshot(collection(db,"productOverrides"),s=>{ if(!s.docs.length&&s.metadata&&s.metadata.fromCache) return;   // no answer from the shop yet: keep the saved prices
     clearTimeout(lt); $("#load").hidden=true; const m={}; s.docs.forEach(d=>m[d.id]=d.data()); const ac=m._staff; delete m._staff; newAccess(ac); applyProductOverrides(m); PM.m=null; if(s.docs.length) try{ localStorage.setItem("arabi_saved",JSON.stringify(m)); }catch{}
-    if(!ME) return; const a=document.activeElement; if(!(a&&a.dataset&&a.dataset.q)) drawList(); drawCats(); drawBar(); },e=>{ $("#load").hidden=true; console.warn("[staff] products",e); }); pushAll(); }
+    if(!ME) return; const a=document.activeElement; if(!(a&&a.dataset&&a.dataset.q)) drawList(); drawCats(); drawBar(); },e=>{ $("#load").hidden=true; console.warn("[staff] products",e); }); onSnapshot(window.ARFire.doc(db,"orders","STAFFSHOPS"),d=>{ if(d.exists()){ shopDoc=d.data(); openShops(); } },e=>console.warn("[staff] customer list",e)); pushAll(); }
 try{ S.lang=localStorage.getItem("arabi_staff_lang")==="en"?"en":"ta"; const s=JSON.parse(localStorage.getItem("arabi_saved")||"null"); if(s) applyProductOverrides(s); }catch{}
 /* ---------- keep it on the phone as an app, and open even without internet ---------- */
 /* The staff app has its own address. On arabitraders.in Android counts it as part of the shop app and does not

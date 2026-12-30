@@ -281,10 +281,14 @@ const lev1 = (a,b) => { // true when a and b differ by at most one letter
   let i=0; while(i<a.length && a[i]===b[i]) i++;
   if(a.length===b.length) return a.slice(i+1)===b.slice(i+1) || (a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2));
   return a.length>b.length ? a.slice(i+1)===b.slice(i) : a.slice(i)===b.slice(i+1); };
+/* Tamil by sound: speech and typing spell the same word in different ways (சர்ப் எக்செல் / சர்ஃப் எக்ஸல்) */
+const TA_SAME={"ஸ":"ச","ஷ":"ச","ஜ":"ச","ஹ":"க","ண":"ன","ந":"ன","ற":"ர","ள":"ல","ழ":"ல","ீ":"ி","ூ":"ு","ே":"ெ","ோ":"ொ","ஏ":"எ","ஓ":"ஒ","ஈ":"இ","ஊ":"உ"};
+const taKey = x => String(x||"").replace(/ஃ/g,"").replace(/[ஸஷஜஹணநறளழீூேோஏஓஈஊ]/g,c=>TA_SAME[c]).replace(/([க-ஹ])்\1/g,"$1").replace(/்/g,"");
 const HAY = new Map();
 function hayOf(p){ let h=HAY.get(p.id); if(!h){ const nm=" "+norm(p.name)+" ", pn=" "+norm(prettyName(p.name))+" ";
   h={nm, pn, ta:p.ta||"", cat:" "+norm(p.cat)+" "+((CATMETA[p.cat]||{}).ta||"")+" ", words:(nm+pn).split(" ").filter(w=>w.length>3)}; HAY.set(p.id,h); } return h; }
-function searchProducts(qRaw, list){
+let searchWeak=false;   // true when the last search found only near spellings
+function searchProducts(qRaw, list){ searchWeak=false;
   const q=norm(qRaw); if(!q) return list;
   const toks=q.split(" ");
   const alts=[]; SYN.forEach(g=>{ if(g.some(x=>{ const n=norm(x); return n===q || (q.length>3 && n.startsWith(q)); })) alts.push(...g.map(norm)); });
@@ -298,6 +302,9 @@ function searchProducts(qRaw, list){
     else if(q.length>2 && h.cat.includes(" "+q)) s=30;
     return s; };
   let hits=list.map(p=>[p,score(p)]).filter(x=>x[1]);
+  if(!hits.length && /[\u0B80-\u0BFF]/.test(q)){ const ks=toks.map(taKey).filter(k=>k.length>1), tk=p=>{ const h=hayOf(p); return h.tk||(h.tk=taKey(norm(p.ta))+" "+taKey((CATMETA[p.cat]||{}).ta||"")); };
+    if(ks.length){ hits=list.filter(p=>ks.every(k=>tk(p).includes(k))).map(p=>[p,65]); if(!hits.length&&(searchWeak=true)) hits=list.filter(p=>{ const w=tk(p).split(" "); return ks.every(k=>k.length>2&&w.some(x=>lev1(k,x)||lev1(k,x.slice(0,k.length)))); }).map(p=>[p,20]); } }
+  if(!hits.length) searchWeak=true;
   if(!hits.length) hits=list.map(p=>{ const h=hayOf(p); return [p, toks.every(k=>k.length<4 ? (h.nm+h.pn).includes(" "+k) : h.words.some(w=>lev1(k,w)||lev1(k,w.slice(0,k.length))))?20:0]; }).filter(x=>x[1]);
   return hits.sort((a,b)=>b[1]-a[1] || popSort(a[0],b[0])).map(x=>x[0]);
 }
@@ -768,39 +775,36 @@ function refreshTrackDot(){ const on=recentOrders().some(isActiveOrder); $$('[da
 function openTrack(prefill){ show("track"); renderTrack(typeof prefill==="string"?prefill:""); }
 
 
-/* ============================================================ VOICE SEARCH (mic) */
-let voiceRec=null;
+/* ============================================================ VOICE SEARCH (mic)
+   Speech is a sentence ("எனக்கு ஒரு கிலோ சர்க்கரை வேண்டும்", "I want surf excel"), so the filler words are taken out and every
+   guess of the phone is tried; the one that finds products wins. Results open in the search list, ready to add. */
+const VOICE_FILL=new Set(("எனக்கு ஒரு வேண்டும் வேணும் வேண்டுமா வேனும் கொடுங்க கொடுங்கள் குடுங்க கொடு தாங்க தாருங்கள் போடுங்க தேடு தேடுங்க காட்டு காட்டுங்க இருக்கா இருக்கிறதா கிலோ கிராம் லிட்டர் பாக்கெட் பேக்கெட் பாக்கெட்டு பீஸ் அரை கால் இரண்டு ரெண்டு மூன்று நான்கு ஐந்து பத்து "
+  +"i want need please give me show search for find add buy get some the a an to cart is there do you have one two three four five half kilo kilos kg kgs gram grams litre liter litres packet packets pack piece pieces of and enakku oru venum vendum venam kudunga kodunga thaanga irukka podunga").split(" "));
+function voicePick(alts){ const words=a=>a.toLowerCase().replace(/[.,?!]/g," ").split(/\s+/).filter(x=>x&&!VOICE_FILL.has(x)&&!/^\d+$/.test(x)), W=alts.map(words), tries=[...alts,...W.map(w=>w.join(" "))];
+  W.forEach(w=>{ if(w.length>2) w.forEach((x,i)=>w.slice(i+1).forEach(y=>tries.push(x+" "+y))); }); W.forEach(w=>w.filter(x=>x.length>2).forEach(x=>tries.push(x)));   // whole sentence, then pairs, then single words
+  let weak=null; for(const q of [...new Set(tries)].slice(0,60)){ if(!norm(q)) continue; const n=searchProducts(q,P).length; if(n&&!searchWeak) return q; if(n&&!weak) weak=q; } return weak; }
+let voiceRec=null, voiceLang="";
+function voiceBox(html){ const b=$("#suggest"); b.dataset.q=""; b.innerHTML=html; b.hidden=false; }
+const voiceLangs=()=>`<div class="vc-l">${[["ta-IN","தமிழ்"],["en-IN","English"]].map(([k,n])=>`<button type="button" data-vlang="${k}" class="${voiceLang===k?"on":""}">${n}</button>`).join("")}</div>`;
+function voiceStop(){ const r=voiceRec; voiceRec=null; $("#micBtn").classList.remove("listening"); if(r){ r.onresult=r.onerror=r.onend=null; try{ r.abort(); }catch{} } }
+function voiceStart(lang){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition; voiceStop(); voiceLang=lang||voiceLang||(S.lang==="ta"?"ta-IN":"en-IN"); $("#searchInput").blur();
+  const r=voiceRec=new SR(), mic=$("#micBtn"); r.lang=voiceLang; r.continuous=false; r.interimResults=true; r.maxAlternatives=5; let heard=[], done=false;
+  const again=m=>voiceBox(`<div class="vc"><b>${esc(m)}</b><button type="button" class="vc-again" data-vagain>${window.icon("mic")} ${t("micAgain")}</button>${voiceLangs()}</div>`);
+  const finish=()=>{ if(done||voiceRec!==r) return; done=true; clearTimeout(tm); voiceStop(); if(!heard.length){ again(t("micNoSpeech")); return; }
+    const q=voicePick(heard); if(!q){ $("#searchInput").value=""; again(tpl("micNone",{x:heard[0]})); return; } $("#searchInput").value=q; renderSuggest(true); };
+  const tm=setTimeout(()=>{ try{ r.stop(); }catch{} setTimeout(finish,700); },12000);
+  r.onresult=e=>{ if(voiceRec!==r) return; const x=e.results[e.results.length-1], live=Array.from(e.results).map(z=>z[0].transcript).join(" ").trim(); heard=[...new Set([live,...Array.from(x).map(a=>a.transcript.trim())])].filter(Boolean); const h=$("#vcT"); if(h) h.textContent=live; if(x.isFinal) finish(); };
+  r.onerror=e=>{ if(voiceRec!==r||done) return; if(e.error==="no-speech"||e.error==="aborted"){ finish(); return; } done=true; clearTimeout(tm); voiceStop(); again(t(e.error==="not-allowed"||e.error==="service-not-allowed"?"micDenied":e.error==="network"?"micNet":"micFail")); };
+  r.onend=finish;
+  mic.classList.add("listening"); voiceBox(`<div class="vc"><span class="vc-dot">${window.icon("mic")}</span><b>${t("micSay")}</b><p id="vcT" aria-live="polite">${t("micEg")}</p>${voiceLangs()}</div>`);
+  try{ r.start(); }catch(x){ console.warn("[voice]",x); clearTimeout(tm); voiceStop(); again(t("micFail")); } }
 function initVoiceSearch(){
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const micBtn = $("#micBtn");
-  if(!SR || !micBtn) return; // unsupported browser — button stays hidden (no .has-mic class added)
+  const mic=$("#micBtn"); if(!(window.SpeechRecognition||window.webkitSpeechRecognition)||!mic) return;   // unsupported browser: the button stays hidden
   $(".search").classList.add("has-mic");
-  voiceRec = new SR();
-  voiceRec.continuous = false;
-  voiceRec.interimResults = false;
-  voiceRec.maxAlternatives = 1;
-  let listening = false;
-  micBtn.onclick = () => {
-    if(listening){ voiceRec.stop(); return; }
-    voiceRec.lang = S.lang==="ta" ? "ta-IN" : "en-IN";
-    try{ voiceRec.start(); }catch{ /* already starting */ }
-  };
-  voiceRec.onstart = () => { listening=true; micBtn.classList.add("listening"); };
-  voiceRec.onend = () => { listening=false; micBtn.classList.remove("listening"); };
-  voiceRec.onerror = e => {
-    listening=false; micBtn.classList.remove("listening");
-    if(e.error==="no-speech") toast(t('micNoSpeech'),window.icon('mic'));
-    else if(e.error==="not-allowed" || e.error==="service-not-allowed") toast(t('micDenied'),window.icon('mic'));
-  };
-  voiceRec.onresult = e => {
-    const text = e.results[0][0].transcript.trim();
-    if(!text) return;
-    $("#searchInput").value = text;
-    S.q = text; S.cat = ""; S.shown = PAGE_SIZE;
-    renderRail(); renderAll();
-    $("#allSection").scrollIntoView({behavior:"smooth"});
-    toast(`${t('micHeard')} "${text}"`,window.icon('mic'));
-  };
+  mic.onclick=()=>{ if(voiceRec){ voiceStop(); $("#suggest").hidden=true; } else voiceStart(); };
+  $("#suggest").addEventListener("click",e=>{ const l=e.target.closest("[data-vlang]"); if(l) voiceStart(l.dataset.vlang); else if(e.target.closest("[data-vagain]")) voiceStart(); });
+  $("#searchInput").addEventListener("input",()=>{ if(voiceRec) voiceStop(); });
 }
 
 /* ============================================================ TOAST */
@@ -982,14 +986,21 @@ function flyToCart(id){
   const dx=b.left+b.width/2-a.left-a.width/2, dy=b.top+b.height/2-a.top-a.height/2;
   g.animate([{transform:"none",opacity:1},{transform:`translate(${dx*.45}px,${dy*.45-70}px) scale(.6) rotate(-8deg)`,opacity:1,offset:.5},{transform:`translate(${dx}px,${dy}px) scale(.12)`,opacity:.3}],{duration:620,easing:"cubic-bezier(.4,0,.3,1)"}).onfinish=()=>g.remove();
 }
-function renderSuggest(){
-  const box=$("#suggest"), q=$("#searchInput").value.trim(); if(!box) return;
-  if(q.length<2){ box.hidden=true; return; }
-  const list=searchProducts(q,P).slice(0,6);
-  box.hidden=!list.length;
-  box.innerHTML=list.map(p=>`<div class="sgst-r"><button type="button" class="sgst" data-open="${p.id}"><span class="sgst-im">${productImg(p)}</span><span class="sgst-t"><b>${esc(titleOf(p))}</b><small>${esc(catName(p.cat))}</small></span><strong>${money(p.price)}</strong></button>${inStock(p)?`<button type="button" class="sgst-add" data-add="${p.id}" aria-label="${t('addCart')}: ${esc(titleOf(p))}">+</button>`:""}</div>`).join("");
-  wireDynamic();
+/* the list under the search box: add and change the quantity right here; it stays open so the customer sees it worked */
+const sgCtl=p=>{ const q=S.cart[p.id]||0; return !inStock(p)?`<span class="sgst-no">${t("outStock")}</span>`:q?`<span class="sgst-q"><button type="button" data-sg="-1" aria-label="−">−</button><b>${fmtQty(q)}</b><button type="button" data-sg="1" aria-label="+">+</button></span>`:`<button type="button" class="sgst-add" data-sg="1" aria-label="${t('addCart')}: ${esc(titleOf(p))}">+</button>`; };
+function sgFoot(n){ const k=Object.keys(S.cart).length; return `<div class="sgst-f">${n>8?`<button type="button" data-sgall>${tpl("seeAllN",{n})}</button>`:""}${k?`<button type="button" class="ct" data-sgcart>${t("cart")} (${k}) →</button>`:""}</div>`; }
+function renderSuggest(force){
+  const box=$("#suggest"), q=$("#searchInput").value.trim(); if(!box||(voiceRec&&force!==true)) return;
+  if(q.length<2){ box.hidden=true; box.dataset.q=""; return; }
+  if(force!==true&&box.dataset.q===q&&box.firstChild){ box.hidden=false; return; }   // same words: keep the buttons, so a tap is never lost
+  const all=searchProducts(q,P), list=all.slice().sort((a,b)=>inStock(b)-inStock(a)).slice(0,8); box.dataset.q=q; box.dataset.n=all.length; box.hidden=false;
+  box.innerHTML=list.length?`<div class="sgst-l">${list.map(p=>`<div class="sgst-r" data-sgp="${p.id}"><button type="button" class="sgst" data-sgopen="${p.id}"><span class="sgst-im">${productImg(p)}</span><span class="sgst-t"><b>${esc(titleOf(p))}</b><small>${money(p.price)}</small></span></button><span class="sgst-c">${sgCtl(p)}</span></div>`).join("")}</div>${sgFoot(all.length)}`:`<p class="sgst-0">${tpl("micNone",{x:esc(q)})}</p>`;
+  box.scrollTop=0;
 }
+function sgChange(b){ const row=b.closest("[data-sgp]"), id=row.dataset.sgp, p=P.find(x=>x.id==id), up=+b.dataset.sg>0; if(!p) return; const was=S.cart[id]||0;
+  if(up){ incCart(id); if((S.cart[id]||0)===was) toast(t("maxStock")); } else decCart(id);
+  $(".sgst-c",row).innerHTML=sgCtl(p); bumpCart(); const f=$("#suggest .sgst-f"); if(f) f.outerHTML=sgFoot(+$("#suggest").dataset.n);
+  const i=$("#searchInput"); if(document.activeElement===i) i.select(); }   // the next letter typed starts a new search
 let installEvt=null;
 function initInstall(){
   const b=$("#installBtn"); if(!b) return;
@@ -1083,12 +1094,13 @@ function init(){
   const runSearch=(scroll)=>{ S.q=$("#searchInput").value.trim(); S.cat=""; S.shown=PAGE_SIZE; renderAll(); show("shop",true);
     if(scroll && S.q) $("#allSection").scrollIntoView({behavior:"smooth"}); };
   const inp=$("#searchInput"), sug=$("#suggest"); let dq;
-  inp.addEventListener("input",()=>{ clearTimeout(dq); dq=setTimeout(()=>{ if(sug) renderSuggest(); if(!inp.value.trim() && S.q) runSearch(false); },140); });
+  inp.addEventListener("input",()=>{ clearTimeout(dq); dq=setTimeout(()=>{ if(sug) renderSuggest(); if(!inp.value.trim() && S.q) runSearch(false); },70); });
   inp.addEventListener("focus",renderSuggest);
-  document.addEventListener("click",e=>{ if(sug && !e.target.closest("#searchForm")) sug.hidden=true; });
-  if(sug){ sug.addEventListener("click",()=>{ sug.hidden=true; });
-    sug.addEventListener("mousedown",e=>{ if(e.target.closest("[data-add]")) e.preventDefault(); }); }   // keep the keyboard open for the next product
-  $("#searchForm").addEventListener("submit",e=>{ e.preventDefault(); clearTimeout(dq); if(sug) sug.hidden=true; runSearch(true); inp.blur(); });
+  document.addEventListener("click",e=>{ if(sug&&!sug.hidden&&!e.composedPath().includes($("#searchForm"))){ if(voiceRec) voiceStop(); sug.hidden=true; } });   // composedPath: the tapped + may already be replaced
+  if(sug){ sug.addEventListener("click",e=>{ const c=e.target.closest("[data-sg]"), o=e.target.closest("[data-sgopen]"); if(c) sgChange(c);
+      else if(o){ sug.hidden=true; inp.blur(); openProduct(o.dataset.sgopen); } else if(e.target.closest("[data-sgall]")){ sug.hidden=true; inp.blur(); runSearch(true); } else if(e.target.closest("[data-sgcart]")){ sug.hidden=true; inp.blur(); $("#cartBtn").click(); } });
+    sug.addEventListener("mousedown",e=>{ if(e.target.closest("[data-sg]")) e.preventDefault(); }); }   // keep the keyboard open for the next product
+  $("#searchForm").addEventListener("submit",e=>{ e.preventDefault(); clearTimeout(dq); if(voiceRec) voiceStop(); if(sug) sug.hidden=true; runSearch(true); inp.blur(); });
   $("#sortSel").addEventListener("change",e=>{ S.sort=e.target.value; S.shown=PAGE_SIZE; renderAll(); });
   $("#fInStock").addEventListener("change",e=>{ S.inStockOnly=e.target.checked; S.shown=PAGE_SIZE; renderAll(); });
   $("#fOffer").addEventListener("change",e=>{ S.onOffer=e.target.checked; S.shown=PAGE_SIZE; renderAll(); });
