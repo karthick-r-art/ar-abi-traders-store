@@ -17,6 +17,7 @@ function applyRemoteProducts(map){
     Object.assign(p,base);
     if(o){
       TEXT_F.forEach(k=>{ if(o[k]!=null && o[k]!=="") p[k]=k==="wprice"?cleanNum(o[k]):cleanText(o[k]); });
+      if(o.loose!=null) p.loose=o.loose===true;
       const e={}; LIVE_F.forEach(k=>{ if(o[k]!=null) e[k]=k==="photo"?String(o[k]).replace(/["'<>\s]/g,""):k==="avail"?o[k]!==false:cleanNum(o[k]); });
       edits[id]=e;
     }
@@ -140,6 +141,7 @@ function editProduct(id){
     <label class="t">Stock<input id="fpStock" type="number" inputmode="numeric" min="0" value="${p?val(p,"stock"):""}"></label>
     <label>Description <em>(optional)</em><textarea id="fpAbout" rows="2" maxlength="300">${p&&p.about||""}</textarea></label>
     <label style="display:flex;align-items:center;gap:9px"><input type="checkbox" id="fpShow" ${!p||avail(p)?"checked":""} style="width:18px;height:18px"> Show in the shop</label>
+    <label style="display:flex;align-items:center;gap:9px"><input type="checkbox" id="fpLoose" ${p&&p.loose?"checked":""} style="width:18px;height:18px;flex:none"> Loose item: customers can order 0.5 or 0.20</label>
   </div>${formBtns(p?"Save changes":"Add product")}`);
   $("#formCard").dataset.keep="1"; $("#formCard").scrollTop=0;
   let file=null; const unit0=`${u.n}|${u.u}`;
@@ -152,7 +154,7 @@ function editProduct(id){
     if(err.textContent) return;
     ok.disabled=true; ok.textContent=file?"Uploading photo…":"Saving…";
     const nid=p?String(p.id):String(Math.floor(Date.now()/1000)), now=Date.now();
-    const f={name,ta:cleanText($("#fpTa").value.trim()),cat,price,mrp,wprice:num("#fpW"),stock,avail:$("#fpShow").checked,about:cleanText($("#fpAbout").value.trim()),updatedAt:now};
+    const f={name,ta:cleanText($("#fpTa").value.trim()),cat,price,mrp,wprice:num("#fpW"),stock,avail:$("#fpShow").checked,loose:$("#fpLoose").checked,about:cleanText($("#fpAbout").value.trim()),updatedAt:now};
     const un=$("#fpUn").value||"1", uu=$("#fpUu").value;
     if(!p || `${un}|${uu}`!==unit0) f.unit=`${un} ${uu}`;
     if(!p) Object.assign(f,{custom:true,deleted:false,type:CAT_TYPE[cat]||"generic"});

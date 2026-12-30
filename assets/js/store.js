@@ -68,7 +68,7 @@ let productsUnsub=null;
    edits, hidden/deleted products, and brand-new products (custom:true). Rebuilt from scratch on
    every change so undoing something in admin undoes it here too. */
 const BASE_P=P.map(p=>({...p})), OBJ_P=new Map(P.map(p=>[String(p.id),p]));
-const OVR=["name","ta","cat","unit","price","mrp","wprice","stock","photo","about"];
+const OVR=["name","ta","cat","unit","price","mrp","wprice","stock","photo","about","loose"];
 function applyProductOverrides(map){
   const next=[];
   const put=(id,base,o)=>{
@@ -184,8 +184,11 @@ function tile(p){
       ${!inStock(p)?`<span class="oos">${t('outStock')}</span>`:""}
     </div>`;
 }
+/* loose items (rice, dal, sugar, spices): 0.5, 0.20 or any amount. Packets and bottles stay whole. + and − move by half */
+const isLoose=p=>p.loose===true, custStep=p=>isLoose(p)?0.5:1, round3=n=>Math.round(n*1000)/1000;
+function readAmt(v){ v=String(v).trim(); if(!v.includes(".")&&/^(0?,\d+|\d+,(\d{1,2}|\d{4,}))$/.test(v)) v=v.replace(",","."); const n=parseFloat(v.replace(/,/g,"")); return Number.isFinite(n)&&n>0?round3(n):0; }   // 0,5 is 0.5
 function qtySpan(p,q,extraAttrs=""){
-  return isWeighable(p)
+  return isLoose(p)
     ? `<span class="qty-val" data-qty-edit="${p.id}" title="${t('tapToEdit')}" ${extraAttrs}>${fmtQty(q)}<i>${window.icon('pencil')}</i></span>`
     : `<span ${extraAttrs}>${fmtQty(q)}</span>`;
 }
@@ -410,14 +413,14 @@ function refreshCount(){
 }
 
 function addToCart(id){ const p=P.find(x=>x.id==id); if(!p||!inStock(p)) return;
-  S.cart[id]=Math.min(round2((S.cart[id]||0)+qtyStep(p)), p.stock); saveCart(); syncControls(id); renderCart();
+  S.cart[id]=Math.min(round3((S.cart[id]||0)+(S.cart[id]?custStep(p):1)), p.stock); saveCart(); syncControls(id); renderCart();
   bumpCart(); toast(t('added'),window.icon('cart')); clearSearchBox(); }
 /* after adding, the box is empty for the next product; the results stay on the page */
 function clearSearchBox(){ const i=$("#searchInput"), b=$("#suggest"); if(i) i.value=""; if(b) b.hidden=true; }
 function incCart(id){ const p=P.find(x=>x.id==id); if(!p) return;
-  S.cart[id]=Math.min(round2((S.cart[id]||0)+qtyStep(p)),p.stock); saveCart(); syncControls(id); renderCart(); }
+  S.cart[id]=Math.min(round3((S.cart[id]||0)+(S.cart[id]?custStep(p):1)),p.stock); saveCart(); syncControls(id); renderCart(); }
 function decCart(id){ const p=P.find(x=>x.id==id); if(!p) return;
-  S.cart[id]=round2((S.cart[id]||0)-qtyStep(p)); if(S.cart[id]<=0) delete S.cart[id]; saveCart(); syncControls(id); renderCart(); }
+  S.cart[id]=round3((S.cart[id]||0)-custStep(p)); if(S.cart[id]<=0) delete S.cart[id]; saveCart(); syncControls(id); renderCart(); }
 function removeCart(id){ delete S.cart[id]; saveCart(); syncControls(id); renderCart(); }
 function clearCart(){
   const ids=Object.keys(S.cart);
@@ -429,7 +432,7 @@ function clearCart(){
 /* direct decimal entry — tap the qty number (weighable products only) */
 function setCartQty(id, qty){
   const p=P.find(x=>x.id==id); if(!p) return;
-  qty=round2(qty);
+  qty=round3(isLoose(p)?qty:Math.ceil(qty));
   if(!(qty>0)){ removeCart(id); return; }
   S.cart[id]=Math.min(qty,p.stock); saveCart(); syncControls(id); renderCart();
 }
@@ -437,6 +440,7 @@ function setCartQty(id, qty){
 
 /* update just the affected controls (cheap) without a full re-render */
 function syncControls(id){
+  $$(`#suggest [data-sgp="${id}"] .sgst-c`).forEach(e=>{ const p=P.find(x=>x.id==id); if(p) e.innerHTML=sgCtl(p); });
   ["#offers","#popular","#all"].forEach(sel=>{
     const grid=$(sel); if(!grid) return;
     $$(".card",grid).forEach(card=>{
@@ -505,7 +509,7 @@ function renderModalCtrl(p){
       ${qtySpan(p,q,'style="min-width:40px;font-size:16px"')}<button data-inc="${p.id}" aria-label="increase">+</button></div>
       <button class="btn btn-ghost" data-go-cart>${t('cart')} →</button></div>`;
   } else {
-    const step=qtyStep(p); if(!(S.pdq>0)) S.pdq=step;
+    if(!(S.pdq>0)) S.pdq=1;
     box.innerHTML=`<div class="pd-q"><button data-pdq="-1" aria-label="decrease">−</button><span>${fmtQty(S.pdq)}</span><button data-pdq="1" aria-label="increase">+</button></div>
       <button class="btn btn-gold pd-add" data-pd-add="${p.id}">${CART_SVG}${t('addCart')}</button>`;
   }
@@ -878,7 +882,7 @@ function setTheme(th){ S.theme=th; store.set("theme",th); document.documentEleme
 function startQtyEdit(el){
   const id=el.dataset.qtyEdit; const cur=S.cart[id]||0;
   const input=document.createElement("input");
-  input.type="number"; input.inputMode="decimal"; input.step="0.25"; input.min="0.25";
+  input.type="text"; input.inputMode="decimal"; input.maxLength=7; input.setAttribute("aria-label",t("qty"));
   input.value=cur; input.className="qty-input";
   if(el.getAttribute("style")) input.setAttribute("style",el.getAttribute("style"));
   el.replaceWith(input); input.focus(); input.select();
@@ -889,9 +893,7 @@ function startQtyEdit(el){
     else if(e.key==="Escape"){ cancelled=true; input.blur(); }
   });
   input.addEventListener("blur",()=>{
-    if(cancelled){ syncControls(id); renderCart(); return; }
-    const v=parseFloat(input.value);
-    setCartQty(id, isNaN(v)?cur:v);
+    const v=cancelled?0:readAmt(input.value), p=P.find(x=>x.id==id); setCartQty(id, v||cur); if(p&&v>p.stock) toast(t("maxStock"));   // empty or wrong: the earlier amount stays
   });
 }
 
@@ -987,7 +989,7 @@ function flyToCart(id){
   g.animate([{transform:"none",opacity:1},{transform:`translate(${dx*.45}px,${dy*.45-70}px) scale(.6) rotate(-8deg)`,opacity:1,offset:.5},{transform:`translate(${dx}px,${dy}px) scale(.12)`,opacity:.3}],{duration:620,easing:"cubic-bezier(.4,0,.3,1)"}).onfinish=()=>g.remove();
 }
 /* the list under the search box: add and change the quantity right here; it stays open so the customer sees it worked */
-const sgCtl=p=>{ const q=S.cart[p.id]||0; return !inStock(p)?`<span class="sgst-no">${t("outStock")}</span>`:q?`<span class="sgst-q"><button type="button" data-sg="-1" aria-label="−">−</button><b>${fmtQty(q)}</b><button type="button" data-sg="1" aria-label="+">+</button></span>`:`<button type="button" class="sgst-add" data-sg="1" aria-label="${t('addCart')}: ${esc(titleOf(p))}">+</button>`; };
+const sgCtl=p=>{ const q=S.cart[p.id]||0; return !inStock(p)?`<span class="sgst-no">${t("outStock")}</span>`:q?`<span class="sgst-q"><button type="button" data-sg="-1" aria-label="−">−</button>${isLoose(p)?`<b class="qe" data-qty-edit="${p.id}" role="button" tabindex="0" title="${t('tapToEdit')}">${fmtQty(q)}<i>${window.icon('pencil')}</i></b>`:`<b>${fmtQty(q)}</b>`}<button type="button" data-sg="1" aria-label="+">+</button></span>`:`<button type="button" class="sgst-add" data-sg="1" aria-label="${t('addCart')}: ${esc(titleOf(p))}">+</button>`; };
 function sgFoot(n){ const k=Object.keys(S.cart).length; return `<div class="sgst-f">${n>8?`<button type="button" data-sgall>${tpl("seeAllN",{n})}</button>`:""}${k?`<button type="button" class="ct" data-sgcart>${t("cart")} (${k}) →</button>`:""}</div>`; }
 function renderSuggest(force){
   const box=$("#suggest"), q=$("#searchInput").value.trim(); if(!box||(voiceRec&&force!==true)) return;
@@ -1035,12 +1037,12 @@ function wireDynamic(){
   $$("[data-copy-num]").forEach(b=>b.onclick=async()=>{ try{ await navigator.clipboard.writeText(b.dataset.copyNum); toast(t('copied'),"✓"); }catch{ toast("#"+b.dataset.copyNum,"✓"); } });
   $$("[data-pdq]").forEach(b=>b.onclick=()=>{
     const p=P.find(x=>x.id==$("#modalCtrl").dataset.pid); if(!p) return;
-    const step=qtyStep(p); S.pdq=round2(Math.min(p.stock,Math.max(step,(S.pdq||step)+step*Number(b.dataset.pdq))));
+    const step=custStep(p); S.pdq=round3(Math.min(p.stock,Math.max(step,(S.pdq||1)+step*Number(b.dataset.pdq))));
     renderModalCtrl(p);
   });
   $$("[data-pd-add]").forEach(b=>b.onclick=()=>{
     const id=b.dataset.pdAdd; const p=P.find(x=>x.id==id); if(!p||!inStock(p)) return;
-    S.cart[id]=Math.min(round2((S.cart[id]||0)+(S.pdq||qtyStep(p))),p.stock); saveCart(); syncControls(id); renderCart();
+    S.cart[id]=Math.min(round3((S.cart[id]||0)+(S.pdq||1)),p.stock); saveCart(); syncControls(id); renderCart();
     bumpCart(); toast(t('added'),window.icon('cart'));
   });
   const loadMoreBtn=$("#btnLoadMore");
@@ -1063,7 +1065,7 @@ function init(){
   Object.keys(S.cart).forEach(id=>{
     const p=P.find(x=>String(x.id)===String(id));
     if(!p || !(S.cart[id]>0)){ delete S.cart[id]; return; }
-    if(!isWeighable(p) && S.cart[id]%1) S.cart[id]=Math.ceil(S.cart[id]);  // half packs left over from the old rule
+    if(!isLoose(p) && S.cart[id]%1) S.cart[id]=Math.ceil(S.cart[id]);  // half packs left over from the old rule
   });
   store.set("cart",S.cart);
   document.documentElement.setAttribute("data-theme",S.theme);
@@ -1097,7 +1099,7 @@ function init(){
   inp.addEventListener("input",()=>{ clearTimeout(dq); dq=setTimeout(()=>{ if(sug) renderSuggest(); if(!inp.value.trim() && S.q) runSearch(false); },70); });
   inp.addEventListener("focus",renderSuggest);
   document.addEventListener("click",e=>{ if(sug&&!sug.hidden&&!e.composedPath().includes($("#searchForm"))){ if(voiceRec) voiceStop(); sug.hidden=true; } });   // composedPath: the tapped + may already be replaced
-  if(sug){ sug.addEventListener("click",e=>{ const c=e.target.closest("[data-sg]"), o=e.target.closest("[data-sgopen]"); if(c) sgChange(c);
+  if(sug){ sug.addEventListener("click",e=>{ const qe=e.target.closest("[data-qty-edit]"); if(qe){ startQtyEdit(qe); return; } const c=e.target.closest("[data-sg]"), o=e.target.closest("[data-sgopen]"); if(c) sgChange(c);
       else if(o){ sug.hidden=true; inp.blur(); openProduct(o.dataset.sgopen); } else if(e.target.closest("[data-sgall]")){ sug.hidden=true; inp.blur(); runSearch(true); } else if(e.target.closest("[data-sgcart]")){ sug.hidden=true; inp.blur(); $("#cartBtn").click(); } });
     sug.addEventListener("mousedown",e=>{ if(e.target.closest("[data-sg]")) e.preventDefault(); }); }   // keep the keyboard open for the next product
   $("#searchForm").addEventListener("submit",e=>{ e.preventDefault(); clearTimeout(dq); if(voiceRec) voiceStop(); if(sug) sug.hidden=true; runSearch(true); inp.blur(); });

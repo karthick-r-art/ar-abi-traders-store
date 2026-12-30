@@ -14,7 +14,7 @@ const inStock = p => p.stock>0 && p.price>0;
 /* whole cases / bags / bundles that shopkeepers buy, as opposed to a single pack for the home */
 const isBulk = p => /\b(CASE?|CAS|KATTU|KATU|KAATU|SARAM|SAR|BAG|BOX|BUNDLE|\d*LBOX)\b|\[\s*\d{2,}|\((?:\d{2,})\)|\b(2[5-9]|30|50)KG/i.test(p.name||"") && !/GIFT BOX|SOAP BOX|TEA BAG/i.test(p.name||"");
 const BASE_P=P.map(p=>({...p})), OBJ_P=new Map(P.map(p=>[String(p.id),p]));
-const OVR=["name","ta","cat","unit","price","mrp","wprice","stock","photo","about"];
+const OVR=["name","ta","cat","unit","price","mrp","wprice","stock","photo","about","loose"];
 function applyProductOverrides(map){
   const next=[];
   const put=(id,base,o)=>{
