@@ -961,9 +961,9 @@ function autoBar(host,key){
 }
 /* redraw the tracker only when something the customer can see has changed, so the auto never restarts mid-drive */
 function paintTracker(body,o){
-  if(!body) return; const key=[o.status,o.cancelReason,S.lang,!!(window.ARFire&&window.ARFire.ready)].join("|");
+  if(!body) return; const key=[o.status,o.cancelReason,o.editedAt||0,S.lang,!!(window.ARFire&&window.ARFire.ready)].join("|");
   if(body.dataset.key===key && body.firstChild) return; body.dataset.key=key; body.innerHTML=trackerHTML(o);
-  const list=store.get("orders",[]), i=list.findIndex(x=>x&&x.num===o.num); if(i>=0 && o.status && list[i].status!==o.status){ list[i].status=o.status; store.set("orders",list); refreshTrackDot(); }
+  const list=store.get("orders",[]), i=list.findIndex(x=>x&&x.num===o.num); if(i>=0 && o.status && (list[i].status!==o.status||(o.editedAt||0)!==(list[i].editedAt||0))){ list[i].status=o.status; if(o.editedAt) ["items","subtotal","delivery","total","editedAt"].forEach(k=>{ if(o[k]!==undefined) list[i][k]=o[k]; });   /* corrected by the shop */ store.set("orders",list); refreshTrackDot(); }
 }
 
 function renderMiniCart(n){

@@ -402,6 +402,14 @@
     border:1.5px solid var(--adm-border);font-size:12.5px;font-weight:700;color:var(--ink)}
   .od-contact a svg{width:15px;height:15px}
   .od-contact a:hover{background:var(--adm-bg)}
+  .ed-open{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin-bottom:8px;border:1.5px solid var(--green);border-radius:11px;background:none;color:var(--green);font-size:14px;font-weight:700;cursor:pointer}.ed-open svg{width:16px;height:16px}
+  .ed-was{font-size:12.5px;border:1px solid var(--adm-border);border-radius:10px;padding:9px 12px;margin-bottom:6px;background:var(--adm-bg);color:var(--ink)}.ed-was summary{cursor:pointer;font-weight:700}.ed-was div{padding-top:6px;overflow-wrap:anywhere}
+  .ed{padding-bottom:12px;color:var(--ink)}.ed-tip{font-size:13px;color:var(--muted);margin:0 0 10px}.ed input,.ed select{border:1.5px solid var(--adm-border);border-radius:10px;background:var(--adm-card);color:var(--ink);font:600 16px inherit;font-family:inherit;min-height:44px;padding:0 10px;min-width:0}.ed input:focus,.ed select:focus{outline:2px solid var(--green);outline-offset:0}
+  .ed-it{padding:12px 0;border-bottom:1px solid var(--adm-border-soft)}.ed-it.new{animation:edNew 1.6s}@keyframes edNew{from{background:rgba(227,161,27,.28)}}.ed-nm{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:14px;margin-bottom:8px}.ed-nm small{color:var(--muted);flex:1}.ed-nm b{overflow-wrap:anywhere}.ed-x{margin-left:auto;border:0;background:none;color:var(--adm-red);font-size:13px;font-weight:700;padding:6px 0 6px 10px;cursor:pointer}
+  .ed-ctl{display:flex;align-items:center;gap:8px}.ed-q{display:flex;border:1.5px solid var(--adm-border);border-radius:10px;overflow:hidden}.ed-q button{width:40px;border:0;background:var(--adm-bg);color:var(--ink);font-size:20px;font-weight:700;cursor:pointer}.ed-q input{width:62px;border:0;border-radius:0;text-align:center;padding:0 2px}.ed-r{display:flex;align-items:center;gap:4px;color:var(--muted);font-weight:700}.ed-r input{width:86px}.ed-ctl strong{margin-left:auto;font-size:14.5px;white-space:nowrap}
+  .ed-add{margin:14px 0}.ed-add input{width:100%}#edS button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--adm-border-soft);background:none;color:var(--ink);padding:11px 6px;font-size:14px;cursor:pointer}#edS button:hover{background:var(--adm-bg)}#edS small{display:block;color:var(--muted)}
+  .ed-f{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13.5px;font-weight:600;padding:5px 0}.ed-f input,.ed-f select{width:58%}.ed-c{margin-top:8px}.ed-c summary{cursor:pointer;font-weight:700;font-size:13.5px;padding:10px 0;color:var(--green)}
+  .ed-bar{position:sticky;bottom:-32px;margin:0 -22px -32px;padding:12px 22px calc(14px + env(safe-area-inset-bottom));background:var(--adm-card);border-top:1px solid var(--adm-border);color:var(--ink)}.ed-tot{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--muted)}.ed-tot b{font-size:21px;color:var(--ink)}#edE{color:var(--adm-red);font-size:13px;font-weight:600;margin:4px 0 0}#edE:empty{display:none}.ed-b{display:flex;gap:8px;margin-top:10px}.ed-b .btn{flex:1;padding:12px 6px;font-size:14px;justify-content:center;white-space:nowrap}
   .od-item{display:flex;justify-content:space-between;gap:10px;padding:9px 0;font-size:12.5px;border-bottom:1px solid var(--adm-border-soft)}
   .od-item .odi-name{font-weight:600;color:var(--ink)}
   .od-item .odi-meta{color:var(--adm-soft);font-size:11.5px;margin-top:1px}
@@ -1966,6 +1974,7 @@ function orderCardHTML(o){
     <select class="st-sel" data-status="${st}" data-onum="${o.num}" data-prev="${st}">${STATUSES.map(s=>`<option value="${s}" ${st===s?"selected":""}>${SLABEL[s]}</option>`).join("")}</select>
     <div class="od-contact" style="margin-top:10px">
       <button data-view-order-drawer="${o.num}">${window.icon('receipt')}View</button>
+      ${st!=="cancelled"?`<button data-ed-open="${o.num}">Edit</button>`:""}
       ${st!=="cancelled"?`<button data-wabill="${o.num}">${window.icon('chat')}Send bill on WhatsApp</button>`:""}
       ${wa?`<a href="${wa}" target="_blank" rel="noopener">${window.icon('chat')}WhatsApp</a>`:""}
       ${o.mobile?`<a href="tel:${o.mobile}">${window.icon('phone')}Call</a>`:""}
@@ -2127,6 +2136,7 @@ function openOrderActionsMenu(btn,num){
   const wa=waLink(o);
   menu.innerHTML=`
     <button class="profile-menu-item" data-menu-view="${o.num}">${window.icon('receipt')}View order</button>
+    ${st!=="cancelled"?`<button class="profile-menu-item" data-ed-open="${o.num}">${window.icon('receipt')}Edit items, qty &amp; rate</button>`:""}
     <div class="dd-cap">Update status</div>
     <div style="padding:0 16px 10px"><select class="st-sel" data-status="${st}" data-onum="${o.num}" data-prev="${st}" style="width:100%">${STATUSES.map(s=>`<option value="${s}" ${st===s?"selected":""}>${SLABEL[s]}</option>`).join("")}</select></div>
     ${st!=="cancelled"?`<button class="profile-menu-item" data-wabill="${o.num}">${window.icon('chat')}Send bill on WhatsApp</button>`:""}
@@ -2169,6 +2179,7 @@ function renderOrderTimeline(status,reason){
     </div>`).join("")}</div>`;
 }
 function openOrderDrawer(num){
+  if(typeof edLeave==="function"&&!edLeave(()=>openOrderDrawer(num))) return;   // unsaved corrections: ask first (admin-edit.js)
   const o=currentOrders().find(x=>x.num===num); if(!o) return;
   const st=o.status||"received";
   $("#odTitle").textContent=`Order #${o.num}`;
@@ -2198,7 +2209,7 @@ function openOrderDrawer(num){
       ${o.loc?`<div class="od-contact"><a href="https://www.google.com/maps?q=${o.loc.lat},${o.loc.lng}" target="_blank" rel="noopener">Open shop on map</a></div>`:""}
     </div>
     <div class="od-section">
-      <h4>Items</h4>
+      <h4>Items</h4>${typeof edInfo==="function"?edInfo(o):""}
       ${(o.items||[]).map(i=>`<div class="od-item">
         <div><div class="odi-name">${i.name}</div><div class="odi-meta">${fmtQtyAdm(i.q)} × ${money(i.price)}${i.lp&&i.lp!==i.price?` <b style="color:var(--adm-amber)">list price ${money(i.lp)}</b>`:""}</div></div>
         <div class="odi-amt">${money(i.line)}</div>
@@ -2222,7 +2233,7 @@ function openOrderDrawer(num){
   $("#orderDrawer").classList.add("show");
   $("#orderDrawerScrim").classList.add("show");
 }
-function closeOrderDrawer(){ $("#orderDrawer").classList.remove("show"); $("#orderDrawerScrim").classList.remove("show"); }
+function closeOrderDrawer(){ if(typeof edLeave==="function"&&!edLeave(closeOrderDrawer)) return; $("#orderDrawer").classList.remove("show"); $("#orderDrawerScrim").classList.remove("show"); }
 $("#odClose").addEventListener("click",closeOrderDrawer);
 $("#orderDrawerScrim").addEventListener("click",closeOrderDrawer);
 $("#odBody").addEventListener("change", e=>{
@@ -3505,6 +3516,7 @@ $("#custNextBtn").addEventListener("click",()=>{custPage++; customersPage();});
 <script src="assets/js/admin-plus.js"></script>
 <script src="assets/js/bill-view.js"></script>
 <script src="assets/js/admin-bill.js"></script>
+<script src="assets/js/admin-edit.js"></script>
 <script src="assets/js/admin-staff.js"></script>
 <div class="ph-cam" id="phCam" hidden></div>
 <script src="assets/js/admin-photo.js"></script>
