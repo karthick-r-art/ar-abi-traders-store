@@ -35,7 +35,7 @@ $("#staffRoot").addEventListener("click",e=>{ const x=e.target.closest("[data-re
    Public document productOverrides/_staff = {mode, since, list:{id:{on,n}}}: no names or codes can be read from it.
    Names and codes are kept as records in "orders" (kind:"staff", long random id), because the live database rules let only
    the logged-in owner list that collection. subscribeOrders() takes them out, so they never show as orders. */
-const SF_URL="https://arabitraders.in/staff", SF_ABC="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const SF_URL="https://arabitraders-staff.vercel.app/staff", SF_ABC="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 let sfPeople=null, sfBusy=false, sfNew="";
 const sfEnc=t=>new TextEncoder().encode(t), sfHex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
 const sfSha=async t=>sfHex(await crypto.subtle.digest("SHA-256",sfEnc(t)));
@@ -71,8 +71,8 @@ async function sfMake(name,oldId){ const code=sfCode(), k=await sfKey(code), n=a
   updateDoc(doc(db,"orders",num),{status:"cancelled"}).catch(()=>{}); await sfSave(d=>{ const on=oldId&&d.list[oldId]?d.list[oldId].on!==false:true; if(oldId) delete d.list[oldId]; d.list[k.id]={on,n}; }); if(!sfPeople.some(p=>p.id===k.id)) sfPeople.push(rec); sfNew=k.id; }
 async function sfAdd(raw){ const n=sfName(raw); if(!n){ $("#sfName").focus(); return; } if(sfList().some(p=>p.name.toLowerCase()===n.toLowerCase())){ toast(`${n} is already in the list. Add an initial, e.g. ${n} K`,true); return; }
   if(await sfWrite(()=>sfMake(n),`${n} added. Now send the link`)){ $("#sfName").value=""; } }
-const sfLink=p=>`${SF_URL}?n=${encodeURIComponent(p.name)}#k=${p.code}`;
-const sfMsg=p=>`*A.R. Abi Traders – Staff*\n${p.name}, ஆர்டர் எடுக்க இந்த link-ஐ open பண்ணுங்க:\n${sfLink(p)}\n\nCode கேட்டால்: *${sfShow(p.code)}*\nஇது உங்களுக்கு மட்டும். யாருக்கும் அனுப்பாதீங்க.`;
+const sfLink=p=>`${SF_URL}?n=${encodeURIComponent(p.name)}#k=${p.code}&i=1`;
+const sfMsg=p=>`*A.R. Abi Traders – Staff*\n${p.name}, ஆர்டர் எடுக்க இந்த link-ஐ Chrome-ல் open பண்ணி, மஞ்சள் பட்டனை தொட்டு “Install” அழுத்துங்க:\n${sfLink(p)}\n\nCode கேட்டால்: *${sfShow(p.code)}*\nஇது உங்களுக்கு மட்டும். யாருக்கும் அனுப்பாதீங்க.`;
 $("#staffRoot").addEventListener("submit",e=>{ e.preventDefault(); if(e.target.id==="sfGive") sfAdd($("#sfName").value); });
 $("#staffRoot").addEventListener("click",async e=>{ const b=e.target.closest("#sfAcc button"); if(!b||b.disabled||b.type==="submit"&&b.closest("form")) return; const d=b.dataset;
   if(d.sfadd) return sfAdd(d.sfadd);
