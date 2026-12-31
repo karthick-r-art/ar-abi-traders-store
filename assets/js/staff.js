@@ -326,7 +326,7 @@ async function boot(){ const n=tidy(new URLSearchParams(location.search).get("n"
   if(n&&(!get("name","")||c||m)) put("name",n);
   if(location.hash) history.replaceState(null,"",location.pathname);
   if(c||m){ await useKey(()=>m?keyOf(m):keyFrom(c)); }
-  await applyAccess(); live(); if(h.get("i")&&!isApp&&!onShop){ const b=$$("[data-install]").find(x=>x.offsetParent); if(b){ b.classList.add("now"); if(b.closest("#instBox")){ $("#vShop").before(b.closest("#instBox")); scrollTo(0,0); } const p=b.nextElementSibling; p.textContent=T("instNow"); p.hidden=false; } } }
+  await applyAccess(); live(); if(h.get("i")&&!isApp&&!onShop){ const b=$$("[data-install]").find(x=>x.offsetParent); if(b){ b.classList.add("now"); if(b.closest("#instBox")){ const x=b.closest("#instBox"); x.classList.add("top"); $("#vShop").before(x); if(document.activeElement) document.activeElement.blur(); scrollTo(0,0); } const p=b.nextElementSibling; p.textContent=T("instNow"); p.hidden=false; } } }
 addEventListener("hashchange",()=>{ if(/[#&][km]=/.test(location.hash)) boot(); });
 boot();
 addEventListener("arfire-ready",live);

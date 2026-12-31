@@ -63,3 +63,4 @@ input.code{text-align:center;letter-spacing:3px;text-transform:uppercase;font-we
 .note{background:#FFF6DC;border:1px solid #E3B341;border-radius:12px;padding:10px 12px;font-size:14.5px;margin:0 0 10px}#vCust h2{margin-bottom:10px}
 .dt{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;margin-top:8px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-weight:700;font-size:15px;overflow:hidden}.dt svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}.dt.on{border-color:var(--g);color:var(--g);background:#EAF5EE}.dt input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;cursor:pointer}
 .inst.now{animation:instNow 1.2s ease-in-out 5;border-width:2.5px}@keyframes instNow{50%{box-shadow:0 0 0 6px rgba(227,161,27,.35)}}@media(prefers-reduced-motion:reduce){.inst.now{animation:none}}.inst:disabled{opacity:.6}
+#instBox.top{margin:0 auto;padding:0 12px 4px}
