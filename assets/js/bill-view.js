@@ -3,6 +3,7 @@
 const BILL_SIZES={roll:{w:72,n:"Bill printer, 80 mm paper"},roll58:{w:48,n:"Bill printer, 58 mm paper"},a4:{w:0,n:"Normal printer, A4 paper"}};
 const BILL_CH={visit:"Shop visit",phone:"Phone",whatsapp:"WhatsApp",counter:"Counter"};
 const billFmtQ=q=>String(Math.round(q*1000)/1000);
+const billRs=v=>Math.round(Math.round((+v||0)*100)/100);   // whole rupees on the bill only; the order keeps its exact amount
 const billClean=v=>String(v??"").replace(/</g,"\u2039").replace(/>/g,"\u203A").replace(/"/g,"\u201D").replace(/`/g,"\u2019").replace(/'/g,"\u2019").slice(0,600), billNum=v=>Number.isFinite(+v)?+v:0;
 /* an order as it was typed -> safe to put in the page (admin cleans its orders itself) */
 const billOrder=o=>({...o,...Object.fromEntries(["num","name","mobile","address","notes","byName","by"].map(k=>[k,billClean(o[k])])),by:billClean(o.by||o.byName),at:billNum(o.at),subtotal:billNum(o.subtotal),delivery:billNum(o.delivery),total:billNum(o.total),paid:billNum(o.paid),oldBal:billNum(o.oldBal),
@@ -16,7 +17,7 @@ const billIsTamil=t=>/[\u0B80-\u0BFF]/.test(t||"");   // a product without a Tam
 const billTa=i=>{ if(billIsTamil(i.ta)) return i.ta; const L=typeof P==="undefined"?window.PRODUCTS||[]:P, p=L.find(x=>x.name===i.name)||L.find(x=>x.id==i.id&&(typeof val==="function"?val(x,"name"):x.name)===i.name); return p&&billIsTamil(p.ta)?billClean(p.ta):""; };
 function billHTML(o,size,sharp){   // sharp: for a screen or PDF, with the full pictures instead of the printer-dot ones
   const w=BILL_SIZES[size].w, a4=!w, small=size==="roll58", n=v=>Number(v).toLocaleString("en-IN",{minimumFractionDigits:Number.isInteger(+v)?0:2,maximumFractionDigits:2});
-  const pay={upi:"UPI",credit:"CREDIT"}[o.pay]||"Cash", due=o.pay==="credit"?Math.max(0,Math.round((o.total-(+o.paid||0))*100)/100):0, old=o.pay==="credit"?+o.oldBal||0:0, cnt=o.items.length, d=new Date(o.at);
+  const pay={upi:"UPI",credit:"CREDIT"}[o.pay]||"Cash", due=o.pay==="credit"?Math.max(0,billRs(o.total-(+o.paid||0))):0, old=o.pay==="credit"&&+o.oldBal>0?Math.max(0,billRs(Math.max(0,o.total-(+o.paid||0))+ +o.oldBal)-due):0, cnt=o.items.length, d=new Date(o.at);
   const when=d.toLocaleDateString("en-GB",{day:"2-digit",month:"2-digit",year:"numeric"})+"  "+d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
   const by=o.by?`${o.byName||o.by} (${BILL_CH[o.ch]||"Staff"})`:"Website";
   const css=`*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}html,body{margin:0;background:#fff;-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -40,13 +41,13 @@ function billHTML(o,size,sharp){   // sharp: for a screen or PDF, with the full 
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bill ${o.num}</title><style>${css}</style><style>@page{margin:${a4?"12mm":"0"}}</style></head><body><div class="s">
   ${a4?`<div class="p">${pics}${head}${van}</div>`:`<div class="p">${pics}${van}</div>${head}`}
   <div class="t">ORDER BILL</div>
-  <div class="m"><span>Bill No</span><b>: ${o.num}</b><span>Date</span><b>: ${when}</b><span>Taken by</span><b>: ${by}</b><span>Payment</span><b>: ${pay}</b><span>Customer</span><b class="c">: ${o.name}</b>${o.address||o.mobile?`<span></span><b class="ad">${[o.address,o.mobile&&"Ph\u00A0"+o.mobile].filter(Boolean).join(", ")}</b>`:""}</div>
+  <div class="m"><span>Bill No</span><b>: ${o.num}</b><span>Date</span><b>: ${when}</b><span>Sales person</span><b>: ${by}</b><span>Payment</span><b>: ${pay}</b><span>Customer</span><b class="c">: ${o.name}</b>${o.address||o.mobile?`<span></span><b class="ad">${[o.address,o.mobile&&"Ph\u00A0"+o.mobile].filter(Boolean).join(", ")}</b>`:""}</div>
   ${o.notes?`<div class="nt">Note: ${o.notes}</div>`:""}
   <table><tr><th></th><th>Item</th><th class="q">Qty</th><th class="u">Rate</th><th class="r">Amount</th></tr>
   ${o.items.map(i=>`<tr><td class="x"><i></i></td><td class="nm">${i.name}${(t=>t?`<span>${t.replace(/ (?=₹)/g,"\u00A0")}</span>`:"")(billTa(i))}</td><td class="q">${billFmtQ(i.q)}</td><td class="u">x ${n(i.price)}</td><td class="r">${n(i.line)}</td></tr>`).join("")}</table>
   <div class="l"><span>Items: ${cnt}</span><span>${o.delivery?`Subtotal ${n(o.subtotal)}`:"Delivery Free"}</span></div>${o.delivery?`<div class="l" style="padding:0"><span></span><span>Delivery ${n(o.delivery)}</span></div>`:""}
-  <div class="l g"><span>TOTAL</span><span>₹${n(o.total)}</span></div>
-  ${o.pay==="credit"?`<div class="cd"><div class="l"><span>${due?"CREDIT BILL":"CREDIT BILL: PAID"}</span><span>${+o.paid?`Paid ₹${n(o.paid)}`:""}</span></div>${due?`<div class="l cb"><span>${old?"This bill balance":"BALANCE TO PAY"}</span><span>₹${n(due)}</span></div>`:""}${old?`<div class="l"><span>Older balance</span><span>₹${n(old)}</span></div><div class="l cb"><span>TOTAL BALANCE</span><span>₹${n(Math.round((due+old)*100)/100)}</span></div>`:""}</div>`:""}
+  <div class="l g"><span>TOTAL</span><span>₹${n(billRs(o.total))}</span></div>
+  ${o.pay==="credit"?`<div class="cd"><div class="l"><span>${due?"CREDIT BILL":"CREDIT BILL: PAID"}</span><span>${+o.paid?`Paid ₹${n(due?o.paid:billRs(o.paid))}`:""}</span></div>${due?`<div class="l cb"><span>${old?"This bill balance":"BALANCE TO PAY"}</span><span>₹${n(due)}</span></div>`:""}${old?`<div class="l"><span>Older balance</span><span>₹${n(old)}</span></div><div class="l cb"><span>TOTAL BALANCE</span><span>₹${n(due+old)}</span></div>`:""}</div>`:""}
   ${a4?"":`<div class="qr"><b>Scan &amp; order from home</b><img src="${billPic.qr}" alt=""><span>arabitraders.in</span><span>Free delivery above ₹500</span></div>`}
   <div class="k"><div class="c"><img src="${billPic.qr}" alt=""><b>Scan &amp; order</b></div><div class="w"><span>Packed by</span><span>Received by</span></div></div>
   <div class="f" style="display:none"><span>Packed by</span><span>Received by</span></div><p class="y">Thank you! Please visit again.</p></div></body></html>`;
@@ -97,6 +98,6 @@ async function billPDF(raw){
     return new File(parts,billName(o,".pdf"),{type:"application/pdf"});
 }
 /* message with a link to the same bill, straight to the customer's number */
-function billWa(o){ const d=String(o.mobile||"").replace(/\D/g,"").slice(-10); if(d.length<10) return ""; const t=billNum(o.total);
-  return `https://wa.me/91${d}?text=${encodeURIComponent(`*A.R. Abi Traders*\n${o.name}, உங்க ஆர்டர் bill தயார்.\n\nBill No: ${o.num}\n${(o.items||[]).length} பொருட்கள்\n*Total: ₹${t.toLocaleString("en-IN",{minimumFractionDigits:t%1?2:0,maximumFractionDigits:2})}* (${{upi:"UPI",credit:"Credit"}[o.pay]||"Cash"})${o.pay==="credit"&&t>billNum(o.paid)?`\n*பாக்கி (Balance): ₹${(Math.round((t-billNum(o.paid))*100)/100).toLocaleString("en-IN")}*`:""}\n\nBill பார்க்க இதை தொடுங்க:\n${billLink(o)}\n\nPhone: 95665 61558`)}`; }
+function billWa(o){ const d=String(o.mobile||"").replace(/\D/g,"").slice(-10); if(d.length<10) return ""; const t=billRs(o.total), owe=billRs(billNum(o.total)-billNum(o.paid));
+  return `https://wa.me/91${d}?text=${encodeURIComponent(`*A.R. Abi Traders*\n${o.name}, உங்க ஆர்டர் bill தயார்.\n\nBill No: ${o.num}\n${(o.items||[]).length} பொருட்கள்\n*Total: ₹${t.toLocaleString("en-IN",{maximumFractionDigits:0})}* (${{upi:"UPI",credit:"Credit"}[o.pay]||"Cash"})${o.pay==="credit"&&owe>0?`\n*பாக்கி (Balance): ₹${owe.toLocaleString("en-IN")}*`:""}\n\nBill பார்க்க இதை தொடுங்க:\n${billLink(o)}\n\nPhone: 95665 61558`)}`; }
 function billSave(f){ const a=document.createElement("a"); a.href=URL.createObjectURL(f); a.download=f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60000); }
